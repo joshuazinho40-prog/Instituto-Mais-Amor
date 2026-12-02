@@ -185,3 +185,30 @@ test('objetivos importados mantêm posição, chave composta e vínculo com o pr
   const rows = await pg.query('SELECT posicao,texto FROM projeto_objetivos WHERE projeto_id=$1', [importedProject]);
   assert.deepEqual(rows.rows, [{posicao: 1, texto: 'Novo objetivo'}]);
 });
+
+test('excluir post no PostgreSQL rejeita a versão antiga e preserva o projeto', async () => {
+  const privateRoute = true;
+  const path = '/api/admin/atualizacoes';
+  const {item} = await api(path, {privateRoute, status: 201, body: {
+    titulo: 'Relato fictício para excluir',
+    resumo: '',
+    conteudo: '',
+    data_realizacao: '2026-10-01',
+    projeto_publico_id: importedProject,
+    fotos_autorizadas: false,
+    publicada: false,
+    fotos: [],
+  }});
+  const confirmation = {id: item.id, versao: item.versao, confirmacao: item.id};
+  const deletionCount = async () => Number((await pg.query(
+    "SELECT count(*) AS total FROM auditoria WHERE registro_id=$1 AND acao='excluir_acao'", [item.id]
+  )).rows[0].total);
+  await api(path + '/excluir', {privateRoute, status: 409, body: {...confirmation, versao: item.versao + 1}});
+  assert.equal(await deletionCount(), 0);
+  assert.equal((await api(path + '?id=' + item.id, {privateRoute})).item.id, item.id);
+  await api(path + '/excluir', {privateRoute, body: confirmation});
+  await api(path + '?id=' + item.id, {privateRoute, status: 404});
+  const {items} = await api('/api/admin/projetos-site', {privateRoute});
+  assert.ok(items.some(project => project.id === importedProject));
+  assert.equal(await deletionCount(), 1);
+});

@@ -7,7 +7,10 @@ const PROJECT_ID = /^(?:[1-9]\d{0,8}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9
 const PROJECT_MEDIA = /^\/midia\/projetos\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/;
 const projectEscape = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const projectHref = id => '/projeto-'+id+'.html';
-const projectRow = ({objetivos_relacionais,...row}) => ({...row,objetivos:JSON.parse(objetivos_relacionais??row.objetivos),publicada:!!row.publicada,destaque:!!row.destaque});
+const defaultCoverCredits = new Set(['Imagem ilustrativa. Não representa uma atividade realizada pelo Instituto.','Ilustração institucional']);
+const projectRow = ({objetivos_relacionais,...row}) => ({...row,objetivos:JSON.parse(objetivos_relacionais??row.objetivos),publicada:!!row.publicada,destaque:!!row.destaque,
+ capa_alt:row.capa_alt.replace(/^Imagem ilustrativa do projeto /,'Capa do projeto '),
+ capa_credito:defaultCoverCredits.has(row.capa_credito.trim())?'':row.capa_credito});
 const projectSelect = env => 'SELECT p.*'+(env.NORMALIZED_DATA
  ? ",(SELECT COALESCE(json_agg(o.texto ORDER BY o.posicao)::text,'[]') FROM projeto_objetivos o WHERE o.projeto_id=p.id) AS objetivos_relacionais"
  : '')+' FROM projetos_publicos p';
@@ -19,10 +22,10 @@ const projectAudit = (env,req,action,id,version) => {
 async function ensurePublicProjects(env) {
  if(await env.DB.prepare("SELECT valor FROM site_configuracoes WHERE chave='projetos_importados_v1'").first())return;
  const now=new Date().toISOString();
- const inserts=ORIGINAL_PROJECTS.map(p=>env.DB.prepare("INSERT OR IGNORE INTO projetos_publicos(id,titulo,resumo,descricao,objetivos,situacao,capa,capa_alt,capa_credito,publicada,destaque,ordem,criado_em,atualizado_em) SELECT ?,?,?,?,?,?,?,?,?,1,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM site_configuracoes WHERE chave='projetos_importados_v1')").bind(p.id,p.titulo,p.resumo,p.descricao,JSON.stringify(p.objetivos),p.situacao,p.capa,p.capa_alt,'Imagem ilustrativa. Não representa uma atividade realizada pelo Instituto.',p.destaque?1:0,p.ordem,now,now));
+ const inserts=ORIGINAL_PROJECTS.map(p=>env.DB.prepare("INSERT OR IGNORE INTO projetos_publicos(id,titulo,resumo,descricao,objetivos,situacao,capa,capa_alt,capa_credito,publicada,destaque,ordem,criado_em,atualizado_em) SELECT ?,?,?,?,?,?,?,?,'',1,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM site_configuracoes WHERE chave='projetos_importados_v1')").bind(p.id,p.titulo,p.resumo,p.descricao,JSON.stringify(p.objetivos),p.situacao,p.capa,p.capa_alt,p.destaque?1:0,p.ordem,now,now));
  // Preserve projects already authorized for publication by the previous central.
  // Private notes are deliberately excluded from the public catalog.
- inserts.push(env.DB.prepare("INSERT OR IGNORE INTO projetos_publicos(id,titulo,resumo,descricao,objetivos,situacao,capa,capa_alt,capa_credito,publicada,destaque,ordem,data_inicio,data_fim,criado_em,atualizado_em) SELECT id,titulo,resumo,resumo,'[]',CASE situacao WHEN 'em_andamento' THEN 'atividade' ELSE situacao END,?,'Imagem ilustrativa do projeto '||titulo,'Imagem ilustrativa. Não representa uma atividade realizada pelo Instituto.',1,0,1000,data_inicio,data_fim,criado_em,atualizado_em FROM projetos_gestao WHERE publicado=1 AND NOT EXISTS (SELECT 1 FROM site_configuracoes WHERE chave='projetos_importados_v1')").bind(PROJECT_DEFAULT_COVERS[0]));
+ inserts.push(env.DB.prepare("INSERT OR IGNORE INTO projetos_publicos(id,titulo,resumo,descricao,objetivos,situacao,capa,capa_alt,capa_credito,publicada,destaque,ordem,data_inicio,data_fim,criado_em,atualizado_em) SELECT id,titulo,resumo,resumo,'[]',CASE situacao WHEN 'em_andamento' THEN 'atividade' ELSE situacao END,?,'Capa do projeto '||titulo,'',1,0,1000,data_inicio,data_fim,criado_em,atualizado_em FROM projetos_gestao WHERE publicado=1 AND NOT EXISTS (SELECT 1 FROM site_configuracoes WHERE chave='projetos_importados_v1')").bind(PROJECT_DEFAULT_COVERS[0]));
  inserts.push(env.DB.prepare("INSERT OR IGNORE INTO site_configuracoes(chave,valor) VALUES('projetos_importados_v1',?)").bind(now));
  await env.DB.batch(inserts);
 }

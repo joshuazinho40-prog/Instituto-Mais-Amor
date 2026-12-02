@@ -409,6 +409,9 @@ export function initCrmAdmin() {
  const isOpen=!['concluido','arquivado'].includes(row.etapa);
  const activeReferral=data.encaminhamentos.find(item=>['aguardando','aceito'].includes(item.status));
  if(isOpen){
+  if(row.servico_id)actions.append(activeReferral
+   ?button('Registrar retorno do destino',()=>openEdit('referral',activeReferral,row),'primary')
+   :button('Registrar encaminhamento',()=>openEdit('referral',{},row),'primary'));
   if(data.pode_concluir)actions.append(button('Concluir pedido',event=>concludeCase(row,event.currentTarget),'primary'));
   else if(row.servico_id)actions.append(button('Registrar apoio e concluir',()=>openEdit('complete',row),'primary'));
   actions.append(button('Registrar andamento',()=>openEdit('case',row)));
@@ -423,9 +426,7 @@ export function initCrmAdmin() {
  extras.append(el('summary','Realizações, tarefas e agenda'));
  if(isOpen&&row.servico_id){
   const more=el('div',undefined,'crm-actions');
-  more.append(activeReferral?button('Atualizar retorno externo',()=>openEdit('referral',activeReferral,row)):
-   button('Registrar encaminhamento externo',()=>openEdit('referral',{},row)),
-   button('Registrar apoio parcial',()=>openEdit('fulfillment',{},row)),
+  more.append(button('Registrar apoio parcial',()=>openEdit('fulfillment',{},row)),
    button('Adicionar tarefa',()=>openEdit('task',{},row)));
   extras.append(more);
  }
@@ -603,7 +604,11 @@ export function initCrmAdmin() {
    field('retorno_previsto','Previsão de retorno (opcional)','date',row.retorno_previsto||''),
    field('notas','O que foi combinado ou qual retorno chegou?','textarea',row.notas||'',{maxLength:600,full:true})
   );
-  $('#crm-editor-help').textContent='Registre um repasse já feito pela equipe. O painel guarda o destino e o retorno para consulta.';
+  $('#crm-editor-title').textContent=row.id?'Atualizar encaminhamento':'Registrar encaminhamento';
+  $('#crm-editor-help').textContent='Registre o repasse ou a resposta que chegou. A conclusão do pedido é uma etapa separada.';
+  const sent=form.elements.data_envio,expected=form.elements.retorno_previsto;
+  const setEarliestReturn=()=>{expected.min=sent.value;};
+  sent.addEventListener('input',setEarliestReturn);setEarliestReturn();
   if(!row.id&&unit.querySelector('select').options.length===1)
    fields.append(el('p','Selecione um destino cadastrado para este tipo de apoio. Para adicionar um local ou parceiro, abra Equipe e rede.','crm-help crm-full'));
  }

@@ -14,7 +14,6 @@ for file in dist.glob('*.html'):
  s=file.read_text().replace('<link rel="stylesheet" href="style.css">','<style>'+css+'</style>')
  s=re.sub(r'<link rel="icon".*?>','',s)
  s=re.sub(r'src="https://images.unsplash.com/[^\"]+"',lambda m:'src="'+image+'"',s)
- s=s.replace('alt="Família reunida ao ar livre em um momento de afeto"','alt="Ilustração de pessoas reunidas, simbolizando acolhimento e pertencimento"').replace('Imagem ilustrativa. Não representa atendimentos do Instituto.','Ilustração conceitual. Espaço preparado para fotografia autorizada.')
  s=s.replace('<script type="module" src="app.js"></script>' ,'<script>'+js+'\n'+bridge+'</script>')
  pages[file.name]=s
 bundle={'pages':pages,'files':{str(f.relative_to(dist)):base64.b64encode(f.read_bytes()).decode() for f in dist.rglob('*') if f.is_file()}}

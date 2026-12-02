@@ -7,6 +7,9 @@ async function request(path,options){const r=await fetch(path,options),d=await r
 const post=(path,body)=>request(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 function setBusy(value){busy=value;for(const b of form.querySelectorAll('button'))b.disabled=value||uploading;document.querySelector('#public-project-cover-file').disabled=value||uploading;document.querySelector('#public-project-cover-library').disabled=value||uploading;}
 function current(){return projects.find(p=>p.id===field('id').value);}
+function openPosts(project){
+ if(project)window.dispatchEvent(new CustomEvent('project-updates-open',{detail:{projectId:project.id}}));
+}
 function canLeave(){return !dirty||window.confirm('Há alterações ainda não salvas. Deseja descartá-las?');}
 function showCover(path){const image=document.querySelector('#public-project-cover-preview');image.hidden=!path;if(path)image.src=path;else image.removeAttribute('src');image.alt=field('capa_alt').value||'Prévia da capa escolhida';document.querySelector('#public-project-cover-caption').textContent=path?'Esta é a capa selecionada.':'A capa escolhida aparecerá aqui.';}
 function openProject(p){
@@ -19,6 +22,7 @@ function openProject(p){
  showCover(field('capa').value);document.querySelector('#public-project-editor-title').textContent=p?'Editar projeto: '+p.titulo:'Incluir novo projeto';
  document.querySelector('#public-project-publish').textContent=p?.publicada?'Salvar alterações no site':'Publicar projeto no site';document.querySelector('#public-project-draft').textContent=p?.publicada?'Retirar do site e salvar rascunho':'Salvar como rascunho';document.querySelector('#public-project-delete').hidden=!p;
  document.querySelector('#public-project-current-state').textContent=p?(p.publicada?'Publicado no site. Salvar alterações atualiza a página pública.':'Rascunho. Este projeto só aparece na administração.'):'Novo projeto. Nada será exibido ao público até você publicar.';
+ document.querySelector('#public-project-post-actions').hidden=!p;
  dirty=false;editor.open=true;editor.scrollIntoView({behavior:'smooth',block:'start'});field('titulo').focus({preventScroll:true});
 }
 function renderList(){
@@ -32,7 +36,7 @@ function renderList(){
   const actions=el('div',undefined,'actions'),edit=el('button','Editar','button secondary');edit.type='button';edit.onclick=()=>openProject(p);
   const view=el('a',p.publicada?'Ver no site ↗':'Ver rascunho ↗','text-link');view.href='/projeto-'+p.id+'.html'+(p.publicada?'':'?preview=1');view.target='_blank';view.rel='noopener';
   const remove=el('button','Excluir','project-delete-link');remove.type='button';remove.setAttribute('aria-label','Excluir projeto '+p.titulo);remove.onclick=()=>deleteProject(p);
-  const updates=el('button','Ações e fotos','button secondary');updates.type='button';updates.onclick=()=>window.dispatchEvent(new CustomEvent('project-updates-open',{detail:{projectId:p.id}}));actions.append(edit,updates,view,remove);body.append(actions);card.append(body);list.append(card);
+  const updates=el('button','Gerenciar posts','button secondary');updates.type='button';updates.onclick=()=>openPosts(p);actions.append(edit,updates,view,remove);body.append(actions);card.append(body);list.append(card);
  }
  if(!visible.length)list.append(el('p',projects.length?'Nenhum projeto corresponde à busca.':'Nenhum projeto cadastrado. Clique em Incluir novo projeto para começar.','empty'));
 }
@@ -55,6 +59,7 @@ async function deleteProject(p){
 document.querySelector('#public-project-new').onclick=()=>openProject(null);document.querySelector('#public-project-refresh').onclick=loadProjects;document.querySelector('#public-project-search').oninput=renderList;document.querySelector('#public-project-filter').onchange=renderList;
 document.querySelector('#public-project-cancel').onclick=()=>{if(canLeave()){dirty=false;editor.open=false;}};
 document.querySelector('#public-project-delete').onclick=()=>deleteProject(current());
+document.querySelector('#public-project-posts').onclick=()=>openPosts(current());
 document.querySelector('#public-project-cover-library').onchange=e=>{if(!e.target.value)return;field('capa').value=e.target.value;document.querySelector('#public-project-cover-file').value='';showCover(e.target.value);dirty=true;document.querySelector('#public-project-cover-feedback').textContent='Imagem da biblioteca selecionada. Salve o projeto para aplicar.';};
 document.querySelector('#public-project-cover-file').onchange=async e=>{
  const file=e.target.files[0],status=document.querySelector('#public-project-cover-feedback');if(!file)return;

@@ -17,14 +17,13 @@ async function handleProjectUpdates(req,env,path,url){
    const old=await env.DB.prepare('SELECT id,data_realizacao FROM acoes WHERE id=?').bind(b.id).first();
    if(!old)return json({error:'Este relato não foi encontrado. Atualize a lista de ações.'},404);
    const auditId=crypto.randomUUID(),now=new Date().toISOString();
-   // All removals share the same version guard inside one transaction. A stale
-   // editor cannot remove a newer report or its photos, nor leave a false audit.
+   // The versioned delete owns the gallery cascade. Only a successful
+   // delete can create an audit entry, and both operations commit together.
    const result=await env.DB.batch([
-    env.DB.prepare('INSERT INTO auditoria(id,ator,acao,registro_id,criado_em) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM acoes WHERE id=? AND versao=?)').bind(auditId,req.headers.get('oai-authenticated-user-id'),'excluir_acao',b.id,now,b.id,b.versao),
-    env.DB.prepare('DELETE FROM acoes_fotos WHERE acao_id=? AND EXISTS(SELECT 1 FROM auditoria WHERE id=?)').bind(b.id,auditId),
-    env.DB.prepare('DELETE FROM acoes WHERE id=? AND versao=? AND EXISTS(SELECT 1 FROM auditoria WHERE id=?)').bind(b.id,b.versao,auditId)
+    env.DB.prepare('DELETE FROM acoes WHERE id=? AND versao=?').bind(b.id,b.versao),
+    env.DB.prepare('INSERT INTO auditoria(id,ator,acao,registro_id,criado_em) SELECT ?,?,?,?,? WHERE changes()=1').bind(auditId,req.headers.get('oai-authenticated-user-id'),'excluir_acao',b.id,now)
    ]);
-   if(!result[2].meta.changes)return json({error:'Este relato foi alterado em outra edição. Feche e reabra o relato antes de excluir.'},409);
+   if(!result[0].meta.changes)return json({error:'Este post foi alterado em outra edição. Reabra o post antes de excluir.'},409);
    return json({ok:true,id:b.id,periodo:old.data_realizacao.slice(0,7)});
   }
   if(path!=='/api/admin/atualizacoes')return json({error:'Recurso não encontrado.'},404);
