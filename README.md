@@ -1,36 +1,53 @@
-# Instituto Mais Amor — Site e evolução tecnológica
+# Instituto Mais Amor
 
-Repositório de especificações e futuras integrações do **site existente** do Instituto Mais Amor.
+Código-fonte do portal institucional e da central administrativa do Instituto Mais Amor. Este repositório inclui a versão do site publicada em 2 de dezembro de 2026, com a nova foto de abertura, o vídeo sem faixas laterais, as páginas de projetos e ações, os formulários, o painel e as migrações do banco.
 
-**Site de referência publicado:** https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site/
+[Site publicado](https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site/)
 
-> **Importante:** o site publicado não foi recriado nem substituído por este repositório. Aqui estão as especificações para alterações incrementais. O código-fonte integral do site atual não está neste repositório até que sua exportação/integração seja confirmada.
+## Onde está o código
 
-## Objetivo
-Preservar a identidade e as páginas já construídas e evoluir, por etapas, os módulos:
-- Acolhimento e solicitações;
-- Acompanhamento e encaminhamentos humanos;
-- Profissionais e serviços de referência verificados;
-- Notícias, projetos e transparência;
-- Campanhas, doações e voluntariado, após validação operacional.
+| Pasta | Conteúdo |
+| --- | --- |
+| `dist/` | Páginas, estilos, JavaScript de interface, fontes e mídias públicas. |
+| `worker/` | Rotas públicas e administrativas, autenticação, formulários e regras de negócio. |
+| `drizzle/` | Migrações SQL que definem a estrutura do banco. |
+| `scripts/` | Build, testes, prévia local e templates do painel. |
 
-## Primeira decisão técnica
-- Acolhimento feito pelo responsável pelo projeto **e uma pequena equipe** do Instituto.
-- Cadastro inicial = **solicitação de contato**; não exige vinculação prévia a "família acompanhada".
-- Não solicitar CPF, laudos, CID, diagnósticos e documentos de crianças no primeiro contato.
-- Não prometer vaga, terapia, benefício ou encaminhamento confirmado automaticamente.
-- Site público e backoffice privado separados, mas integrados ao projeto existente.
-- Implantação com dados fictícios, teste de permissões e aprovação antes de produção.
+## Executar localmente
 
-## Documentação
-- [01 — Integração incremental no site atual](docs/01-integracao-site-existente.md)
-- [02 — Fluxo de acolhimento e responsabilidades](docs/02-fluxo-acolhimento-v1.md)
-- [03 — Backlog técnico e critérios de aceite](docs/03-backlog-priorizado.md)
+Use Node.js 22.13 ou mais recente. Instale Python 3 para a verificação estrutural.
 
-## Identidade visual
-Preservar a logomarca institucional aprovada e o design atual como ponto de partida. Cores de referência: azul `#1469BD`, amarelo `#FFD447`, branco `#FFFFFF`, vermelho coral `#EA4E55`, azul-escuro `#173552`. Efeitos 3D devem ser leves, acessíveis e não substituir fotografias humanas.
+```sh
+npm ci
+npm run build
+npm test
+npm run check
+npm run dev
+```
 
-## Segurança
-Nenhum cadastro real, token, senha, chave de API, dado de saúde ou informação de beneficiário deve ser commitado neste repositório, que é **público**.
+A prévia usa SQLite em memória e uma conta fictícia em `http://127.0.0.1:8765`. É apenas para testes locais. O build normal gera `dist/server/index.js`. Por padrão, o administrador fica desabilitado no build público. No ambiente original do Sites, configure `IMA_ADMIN_EMAIL` durante o build e use o gateway que verifica a identidade da conta. Preserve esse valor e o documento interno fora do repositório.
 
-**Situação:** especificação inicial. Integrações com banco de dados e publicação do site dependem de acesso ao projeto original e aprovação de segurança.
+## Migração para a Hostinger
+
+Aponte a análise do hPanel para a branch **`main`**. O projeto atual usa um **Cloudflare Worker** no ChatGPT Sites. `npm run build` gera esse Worker. A entrada `dist/server/index.js` não é um servidor HTTP Node.js autônomo.
+
+| Componente | O que a migração precisa tratar |
+| --- | --- |
+| Formulários, painel, projetos e ações | Adaptar as rotas do Worker ao novo ambiente ou mantê-las no serviço atual com uma integração explícita. Servir `dist/` como HTML estático não ativa as APIs. |
+| Banco D1 | Migrar a estrutura e os registros por um canal privado. O Git contém somente o esquema e os dados de inicialização do código. |
+| Arquivos do R2 | Transferir os arquivos enviados pela equipe por um canal privado e conferir as referências. O repositório inclui as mídias públicas que acompanham o código. |
+| Login da equipe | Integrar autenticação confiável no novo ambiente e testar as permissões. O Worker atual recebe cabeçalhos do gateway do Sites. A aplicação migrada deve rejeitar cabeçalhos de identidade fornecidos pelo visitante. |
+
+Teste o recebimento de formulários, o acesso de cada função, as permissões de arquivos, a leitura do histórico e as páginas de projetos e ações antes de mudar o domínio de produção. Se o novo banco for Supabase, revise as migrações SQLite/D1 para PostgreSQL e valide a autorização antes de importar registros.
+
+## Dados protegidos
+
+Este repositório é público. Cadastros reais, backups, anexos internos, senhas e chaves ficam fora do Git. O estatuto pode ser fornecido ao build privado, quando aplicável, em `private/documentos/estatuto-social-instituto-mais-amor.pdf`. O build público funciona sem esse arquivo.
+
+## Documentação do projeto
+
+- [Integração com o site existente](docs/01-integracao-site-existente.md)
+- [Fluxo inicial de acolhimento e responsabilidades](docs/02-fluxo-acolhimento-v1.md)
+- [Backlog técnico e critérios de aceite](docs/03-backlog-priorizado.md)
+- [Manual da administração](ADMINISTRACAO.md)
+- [Modelagem dos dados](MODELAGEM-DADOS.md)

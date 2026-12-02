@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Equipe | Instituto Mais Amor</title>
+  <link rel="stylesheet" href="equipe.css">
+  <script type="module" src="equipe.js"></script>
+</head>
+<body>
+  <header class="team-header">
+    <div class="team-wrap">
+      <a href="index.html"><img src="assets/logo-instituto-mais-amor.jpeg" alt="Instituto Mais Amor" width="96" height="65"></a>
+      <a id="team-admin-link" href="/admin-pedidos" hidden>Voltar ao painel</a>
+      <a href="/signout-with-chatgpt?return_to=%2F" target="_top">Sair</a>
+    </div>
+  </header>
+  <main class="team-wrap">
+    <h1 id="team-title">Equipe do Instituto</h1>
+    <p id="team-description"></p>
+    <p id="team-status" role="status">Carregando…</p>
+    <nav id="team-work-queues" aria-label="Listas da equipe" hidden>
+      <button type="button" data-team-list="assigned" aria-pressed="true">Meus pedidos</button>
+      <button type="button" data-team-list="triage" aria-pressed="false">Caixa de entrada</button>
+    </nav>
+    <section id="team-management" hidden aria-labelledby="team-management-title">
+      <h2 id="team-management-title">Integrantes cadastrados</h2>
+      <p>Se a pessoa ainda não aparecer, <a href="admin#equipe-rede">cadastre um integrante em Equipe e rede</a> e indique os tipos de apoio que ele acompanha. Depois volte aqui e use o e-mail da conta do ChatGPT do integrante em <strong>Liberar acesso</strong>.</p>
+      <form id="team-search">
+        <label for="team-search-input">Nome ou e-mail</label>
+        <input type="search" id="team-search-input" maxlength="120">
+        <button type="submit">Buscar</button>
+      </form>
+    </section>
+    <section id="team-list" aria-label="Resultados"></section>
+    <nav id="team-pagination" aria-label="Paginação" hidden>
+      <button type="button" id="team-previous">Anterior</button>
+      <span id="team-page"></span>
+      <button type="button" id="team-next">Próxima</button>
+    </nav>
+  </main>
+</body>
+</html>

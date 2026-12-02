@@ -1,0 +1,50 @@
+:root {
+  color: #17264b;
+  background: #edf4ff;
+  font: 100%/1.55 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+a { color: #144398; }
+:focus-visible { outline: 3px solid #136de5; outline-offset: 3px; }
+.team-wrap { width: min(100% - 2rem, 65rem); margin: auto; }
+.team-header { background: #fff; border-bottom: 1px solid #c3d3ef; }
+.team-header .team-wrap { display: flex; align-items: center; gap: 1.2rem; min-height: 76px; }
+.team-header a:first-child { margin-right: auto; }
+.team-header img { display: block; object-fit: contain; }
+main { padding-block: 1.2rem 3rem; }
+h1, h2, h3 { line-height: 1.2; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.65rem); margin-bottom: .45rem; }
+h2 { font-size: 1.2rem; margin: 0 0 .5rem; }
+#team-list { display: grid; gap: 1rem; }
+.team-card { background: #fff; border: 1px solid #c3d3ef; border-radius: 12px; padding: 1rem 1.25rem; overflow-wrap: anywhere; }
+.team-card button { margin-block: .35rem; }
+.team-card p { margin: .3rem 0 .75rem; }
+#team-search, #team-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-block: 1rem; }
+.team-card form { display: grid; gap: .5rem; margin-top: .65rem; }
+.team-card form button { justify-self: start; }
+.team-card form label { display: block; }
+input:not([type="checkbox"]), textarea, button { font: inherit; padding: .55rem .75rem; border: 1px solid #758eaf; border-radius: 7px; }
+input, textarea { max-width: 100%; }
+textarea { width: 100%; background: #fff; }
+button { min-height: 44px; color: #fff; background: #164395; border-color: #164395; cursor: pointer; }
+button:disabled { opacity: .65; cursor: default; }
+.team-secondary { background: #fff; color: #16387c; }
+.team-history { margin-top: .8rem; padding-left: 1.2rem; }
+.team-history li + li { margin-top: .4rem; }
+
+.team-actions, #team-work-queues { display: flex; flex-wrap: wrap; gap: .75rem; }
+#team-work-queues[hidden] { display: none; }
+#team-work-queues button[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: 2px; }
+.team-card fieldset { border: 1px solid #b5c7ed; padding: .8rem; border-radius: .6rem; }
+
+.intake-message-highlight {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border-inline-start: 5px solid #3569cb;
+  background: #eaf2ff;
+  color: #152844;
+}
+.intake-message-highlight h3 { margin: 0 0 .4rem; }
+.intake-message-highlight strong { white-space: pre-wrap; overflow-wrap: anywhere; }

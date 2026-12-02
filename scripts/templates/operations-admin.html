@@ -1,0 +1,113 @@
+<section id="acompanhamento" class="view" hidden aria-label="Agenda do Instituto">
+ <section class="panel calendar-today" aria-labelledby="calendar-today-title">
+  <div class="calendar-today-heading">
+   <h2 id="calendar-today-title">O que acontece hoje</h2>
+   <p id="calendar-today-date"></p>
+  </div>
+  <div id="calendar-today-items"><p>Carregando a programação de hoje…</p></div>
+ </section>
+
+ <section class="panel calendar-panel" aria-labelledby="calendar-month-title">
+  <div class="calendar-toolbar">
+   <div class="calendar-month-controls" aria-label="Navegar pelo calendário">
+    <button class="button secondary calendar-arrow" type="button" id="calendar-prev" aria-label="Mês anterior">‹</button>
+    <h2 id="calendar-month-title" aria-live="polite">Calendário</h2>
+    <button class="button secondary calendar-arrow" type="button" id="calendar-next" aria-label="Próximo mês">›</button>
+    <button class="button secondary" type="button" id="calendar-now">Hoje</button>
+   </div>
+   <button class="button primary" type="button" id="calendar-add" disabled>Adicionar à agenda</button>
+  </div>
+  <p id="calendar-status" role="status"></p>
+  <button class="button secondary" type="button" id="calendar-retry" hidden>Carregar novamente</button>
+  <div class="calendar-weekdays" aria-hidden="true"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div>
+  <div id="calendar-days" class="calendar-days" role="group" aria-label="Dias do mês"></div>
+ </section>
+
+ <section class="panel calendar-day-panel" aria-labelledby="calendar-day-title">
+  <div class="calendar-toolbar"><h2 id="calendar-day-title">Programação do dia</h2></div>
+  <div id="calendar-day-items"></div>
+ </section>
+
+ <dialog id="calendar-choice" aria-labelledby="calendar-choice-title">
+  <div class="dialog-header">
+   <h2 id="calendar-choice-title">O que você quer adicionar?</h2>
+   <button class="icon-button" type="button" id="calendar-choice-close" aria-label="Fechar opções da agenda">×</button>
+  </div>
+  <div class="dialog-body calendar-choice-list">
+   <button class="calendar-item" type="button" id="calendar-choose-item">
+    <strong>Evento ou compromisso</strong>
+    <small>Para reuniões, bazares, ocasiões e outros registros do Instituto.</small>
+   </button>
+   <button class="calendar-item" type="button" id="calendar-choose-support">
+    <strong>Atendimento a uma pessoa</strong>
+    <small>Vincule uma pessoa cadastrada, um responsável e, se houver, um pedido de apoio.</small>
+   </button>
+  </div>
+ </dialog>
+
+ <dialog id="calendar-delete-dialog" aria-labelledby="calendar-delete-title" aria-describedby="calendar-delete-message">
+  <form id="calendar-delete-form">
+   <div class="dialog-header"><h2 id="calendar-delete-title">Excluir da agenda?</h2></div>
+   <div class="dialog-body">
+    <p id="calendar-delete-message"></p>
+    <p class="form-feedback" id="calendar-delete-feedback" role="status"></p>
+   </div>
+   <div class="dialog-footer">
+    <button class="button secondary" type="button" id="calendar-delete-cancel" autofocus>Voltar</button>
+    <button class="button danger" type="submit">Confirmar exclusão</button>
+   </div>
+  </form>
+ </dialog>
+
+ <dialog id="calendar-dialog" aria-labelledby="calendar-dialog-title">
+  <form id="calendar-form">
+   <div class="dialog-header">
+    <h2 id="calendar-dialog-title">Novo item da agenda</h2>
+    <button class="icon-button" type="button" data-calendar-close aria-label="Fechar item da agenda">×</button>
+   </div>
+   <div class="dialog-body record-fields">
+    <label>Título<input name="titulo" type="text" maxlength="120" minlength="2" required autofocus></label>
+    <label>Categoria<select name="categoria" required>
+     <option value="evento">Evento</option>
+     <option value="compromisso">Compromisso</option>
+     <option value="ocasiao">Ocasião</option>
+     <option value="fato">Fato ou registro</option>
+     <option value="outro">Outro</option>
+    </select></label>
+    <label>Data<input name="data_local" type="date" min="2000-01-01" max="2099-12-31" required></label>
+    <label>Horário de Brasília (opcional)<input name="hora_local" type="time"></label>
+    <label>Local (opcional)<input name="local" type="text" maxlength="180"></label>
+    <label>Situação<select name="situacao">
+     <option value="planejado">Planejado</option>
+     <option value="realizado">Realizado</option>
+     <option value="cancelado">Cancelado</option>
+    </select></label>
+    <label class="calendar-wide">Detalhes (opcional)<textarea name="descricao" maxlength="1000" rows="3"></textarea></label>
+    <p class="calendar-wide form-feedback" id="calendar-feedback" role="status"></p>
+   </div>
+   <div class="dialog-footer">
+    <button class="button danger calendar-delete-action" type="button" id="calendar-item-delete" hidden>Excluir</button>
+    <button class="button secondary" type="button" data-calendar-close>Fechar</button>
+    <button class="button primary" type="submit">Salvar na agenda</button>
+   </div>
+  </form>
+ </dialog>
+
+ <dialog id="op-editor-dialog" aria-labelledby="op-editor-title">
+  <form id="op-form">
+   <div class="dialog-header">
+    <h2 id="op-editor-title">Agendar atendimento</h2>
+    <button class="icon-button" type="button" id="op-close" aria-label="Fechar atendimento">×</button>
+   </div>
+   <div class="dialog-body">
+    <div id="op-fields" class="record-fields"></div>
+    <p id="op-feedback" class="form-feedback" role="status"></p>
+   </div>
+   <div class="dialog-footer">
+    <button class="button danger calendar-delete-action" type="button" id="calendar-support-delete" hidden>Excluir</button>
+    <button class="button secondary" type="button" id="op-cancel">Fechar</button>
+    <button class="button primary" type="submit" id="op-save">Salvar atendimento</button>
+   </div>
+  </form>
+ </dialog>
+</section>

@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+output/
+node_modules/
+.env
+.env.*
+!.env.example
+private/
+dist/server/
+dist/.openai/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*

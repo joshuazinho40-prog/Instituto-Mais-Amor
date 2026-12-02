@@ -1,0 +1,118 @@
+.ima-blue-site main .impact-intro {
+  background: var(--brand-background);
+  padding-block: clamp(1.8rem, 5vw, 3.5rem);
+}
+.impact-intro h1 {
+  font-size: clamp(2rem, 4.7vw, 3.65rem);
+  line-height: 1.12;
+  margin-bottom: .6rem;
+}
+.ima-blue-site main .impact-dashboard {
+  background: #102a69;
+  padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 5vw, 4rem);
+}
+.ima-blue-site main .impact-dashboard::before {
+  content: none;
+}
+.impact-dashboard .impact-group-title {
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  line-height: 1.25;
+  margin: 0 0 .9rem;
+}
+.impact-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0 0 clamp(1.8rem, 4vw, 2.75rem);
+}
+.impact-kpi {
+  background: var(--brand-card);
+  border: 1px solid var(--brand-line);
+  border-top: 4px solid #a7caff;
+  border-radius: 15px;
+  padding: clamp(1.1rem, 2.7vw, 1.7rem);
+  box-shadow: 0 9px 20px #06162f45;
+}
+.impact-kpi [data-metric] {
+  display: block;
+  color: var(--brand-yellow);
+  font-size: clamp(2.5rem, 5vw, 3.65rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  margin-bottom: .8rem;
+}
+.ima-blue-site .impact-kpi h3 {
+  color: #fff;
+  font-size: 1.12rem;
+  line-height: 1.3;
+  margin: 0 0 .35rem;
+}
+.ima-blue-site .impact-kpi p,
+.ima-blue-site .impact-partnerships p {
+  color: var(--brand-copy);
+  font-size: .96rem;
+  line-height: 1.5;
+  margin: 0;
+}
+.impact-partnerships {
+  border-top: 1px solid var(--brand-line);
+  padding-top: clamp(1.2rem, 3vw, 1.8rem);
+}
+.impact-partners {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: .85rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.ima-blue-site .impact-partners .impact-partner {
+  padding: .9rem 1rem;
+  color: #fff;
+  background: var(--brand-card);
+  border: 1px solid var(--brand-line);
+  border-radius: 12px;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}
+.ima-blue-site .impact-partner p {
+  margin: .3rem 0 0;
+}
+#impact-status {
+  margin: 0 0 1rem;
+}
+#impact-status:empty {
+  display: none;
+}
+@media (max-width: 740px) {
+  .impact-kpis {
+    grid-template-columns: 1fr;
+    gap: .75rem;
+  }
+  .impact-kpi {
+    display: grid;
+    grid-template-columns: minmax(0, min(29%, 6rem)) minmax(0, 1fr);
+    column-gap: .9rem;
+    align-items: start;
+  }
+  .impact-kpi [data-metric] {
+    grid-row: span 2;
+    font-size: clamp(1.65rem, 7vw, 2.35rem);
+    margin: 0;
+  }
+}
+.impact-partners .impact-partner {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+}
+.impact-partner img {
+  flex: 0 0 auto;
+  width: 3.65rem;
+  height: 3.65rem;
+  padding: .25rem;
+  object-fit: contain;
+  border-radius: .5rem;
+  background: #f4f8ff;
+}

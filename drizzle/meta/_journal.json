@@ -1,0 +1,174 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1794140000000,
+      "tag": "0000_cadastros",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1794150000000,
+      "tag": "0001_impacto",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1794160000000,
+      "tag": "0002_acoes",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1794170000000,
+      "tag": "0003_projetos_gestao",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1794180000000,
+      "tag": "0004_registros_operacionais",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1794190000000,
+      "tag": "0005_tipo_registro",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1794236012569,
+      "tag": "0006_central_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1794300000000,
+      "tag": "0007_projetos_publicos",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1794941478660,
+      "tag": "0008_site_media",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1794941478661,
+      "tag": "0009_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1794941478662,
+      "tag": "0010_site_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1795104000000,
+      "tag": "0011_crm",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1795435200000,
+      "tag": "0012_atualizacoes_projetos",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1795456800000,
+      "tag": "0013_agenda_responsaveis",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1795618800000,
+      "tag": "0014_formularios",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1795618800001,
+      "tag": "0015_acessos_equipe",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "6",
+      "when": 1795618800002,
+      "tag": "0016_rastreio_encaminhamentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1795618800003,
+      "tag": "0017_triagem_simples",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1795618800004,
+      "tag": "0018_central_formularios",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1795618800005,
+      "tag": "0019_areas_voluntarios",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1795618800006,
+      "tag": "0020_fichas_voluntarios",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1795618800007,
+      "tag": "0021_agenda_calendario",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1795618800008,
+      "tag": "0022_impacto_acumulado",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1795618800009,
+      "tag": "0023_logos_e_publicacao_acoes",
+      "breakpoints": true
+    }
+  ]
+}

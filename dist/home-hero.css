@@ -1,0 +1,182 @@
+.ima-home .portal-hero {
+  --hero-navy: #081c3b;
+  --hero-gold: #ffe286;
+  position: relative;
+  isolation: isolate;
+  background: var(--hero-navy);
+  color: #fff;
+  overflow: hidden;
+}
+
+.home-hero-visual {
+  position: absolute;
+  inset: 0 0 0 14%;
+  margin: 0;
+  overflow: hidden;
+}
+
+.home-hero-visual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 50%;
+}
+
+.home-hero-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, var(--hero-navy) 0%, #081c3bf5 12%, #081c3bcb 24%, #081c3b66 36%, #081c3b00 53%),
+    linear-gradient(0deg, #081c3b94, #081c3b00 24%);
+  pointer-events: none;
+}
+
+.ima-home .home-hero-visual figcaption {
+  position: absolute;
+  z-index: 1;
+  inset: auto 20px 18px auto;
+  max-width: calc(100% - 40px);
+  padding: .23rem .58rem;
+  border-radius: 6px;
+  background: #081c3bd9;
+  color: #f3f6fd;
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+.ima-home .portal-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-block-size: clamp(34rem, 46vw, 45rem);
+  padding-block: clamp(3rem, 6vw, 6rem);
+}
+
+.portal-hero-copy {
+  max-inline-size: min(42vw, 32rem);
+  text-shadow: 0 2px 18px #031026a0;
+}
+
+.ima-home .portal-hero .portal-label {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-block-end: .9rem;
+  color: var(--hero-gold);
+  font-size: .875rem;
+}
+
+.portal-hero-copy .portal-label::before {
+  content: "";
+  inline-size: 2rem;
+  block-size: 2px;
+  background: currentColor;
+  transform-origin: left;
+}
+
+.ima-home .portal-hero h1 {
+  font-size: clamp(2.65rem, 4.05vw, 4.2rem);
+  font-weight: 700;
+  letter-spacing: -.04em;
+  line-height: 1.04;
+  text-wrap: initial;
+}
+
+.portal-hero-copy h1 span {
+  display: block;
+  color: var(--hero-gold);
+}
+
+.ima-home .portal-hero-copy > p:not(.portal-label) {
+  max-inline-size: 41ch;
+  margin-block: 1.15rem 0;
+  color: #f1f5ff;
+  font-size: clamp(1rem, 1.23vw, 1.125rem);
+  line-height: 1.62;
+}
+
+.portal-hero-copy .portal-actions {
+  gap: .8rem;
+  text-shadow: none;
+}
+
+.ima-home .portal-hero .portal-button-secondary {
+  background: #102b55e6;
+  border-color: #b0ccf4ba;
+}
+
+.ima-home .portal-hero .portal-button-secondary:hover {
+  background: #21487b;
+}
+
+@media (max-width: 900px) {
+  .home-hero-visual {
+    inset: 0 0 auto;
+    height: clamp(15rem, 73vw, 34rem);
+  }
+
+  .home-hero-visual img {
+    object-position: right 43%;
+  }
+
+  .home-hero-visual::after {
+    background: linear-gradient(0deg, var(--hero-navy) 0%, #081c3bed 13%, #081c3b66 34%, #081c3b00 60%);
+  }
+
+  .ima-home .home-hero-visual figcaption {
+    inset-block: 12px auto;
+    inset-inline-end: 12px;
+  }
+
+  .ima-home .portal-hero-grid {
+    min-block-size: auto;
+    padding-block: clamp(12rem, 64vw, 27rem) 3rem;
+  }
+
+  .portal-hero-copy { max-inline-size: min(100%, 32rem); }
+
+  .ima-home .portal-hero h1 {
+    font-size: clamp(2.3rem, 6.5vw, 3.65rem);
+  }
+}
+
+@media (max-width: 370px) {
+  .ima-home .portal-hero h1 { font-size: clamp(1.9rem, 9.2vw, 2.3rem); }
+
+  .portal-hero-copy .portal-button {
+    padding-inline: .85rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .portal-hero-copy .portal-actions { flex-direction: column; align-items: stretch; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero-visual img {
+    animation: home-hero-image-in 1.35s cubic-bezier(.22,.61,.36,1) both;
+    transform-origin: right 50%;
+  }
+
+  .portal-hero-copy > * {
+    animation: home-hero-content-in .58s cubic-bezier(.2,.65,.3,1) both;
+  }
+
+  .portal-hero-copy h1 { animation-delay: .06s; }
+  .portal-hero-copy > p:not(.portal-label) { animation-delay: .11s; }
+  .portal-hero-copy .portal-actions { animation-delay: .17s; }
+  .portal-hero-copy .portal-actions:focus-within { animation: none; }
+}
+
+@keyframes home-hero-image-in {
+  from { transform: scale(1.025); }
+  to { transform: scale(1); }
+}
+
+@keyframes home-hero-content-in {
+  from { opacity: .58; transform: translateY(9px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,57 @@
+<section id="acoes-projetos" class="view" hidden aria-label="Ações e novidades dos projetos">
+ <div class="panel updates-intro"><div><span class="eyebrow">O INSTITUTO EM MOVIMENTO</span><h2>Conte o que aconteceu</h2><p>Escolha o projeto, escreva sobre a atividade e acrescente as fotos. Cada publicação aparece em <strong>Ações e novidades</strong>, na página do projeto.</p></div><button type="button" class="button primary" id="update-new">Registrar uma ação</button></div>
+ <section class="panel updates-impact" aria-labelledby="updates-impact-title">
+  <h2 id="updates-impact-title">Atualizar a página de Impacto</h2>
+  <p id="impact-project-hint"></p>
+  <div class="updates-impact-actions">
+   <button type="button" class="button primary" id="impact-basket-new">Registrar entrega de cestas</button>
+   <button type="button" class="button secondary" id="impact-partner-new">Cadastrar parceria</button>
+  </div>
+  <p id="impact-admin-status" role="status"></p>
+  <div class="updates-impact-records">
+   <details><summary>Entregas de cestas recentes</summary><div id="impact-basket-list"></div></details>
+   <details><summary>Parcerias cadastradas</summary><div id="impact-partner-list"></div></details>
+  </div>
+ </section>
+ <dialog id="impact-basket-dialog" aria-labelledby="impact-basket-title">
+  <form>
+   <div class="dialog-header"><h2 id="impact-basket-title">Registrar entrega de cestas</h2><button class="icon-button" type="button" aria-label="Fechar entrega" data-impact-close>×</button></div>
+   <div class="dialog-body record-fields">
+    <label>Data da entrega<input type="date" name="data_ocorrencia" required></label>
+    <label>Quantidade de cestas entregues<input type="number" min="1" max="100000" step="1" name="quantidade" required></label>
+    <label class="impact-full-field">Observações internas (opcional)<textarea name="notas" rows="3" maxlength="600"></textarea></label>
+    <p class="impact-full-field form-feedback" role="status"></p>
+   </div>
+   <div class="dialog-footer"><button class="button secondary" type="button" data-impact-close>Cancelar</button><button class="button primary" type="submit">Salvar entrega</button></div>
+  </form>
+ </dialog>
+ <dialog id="impact-partner-dialog" aria-labelledby="impact-partner-title">
+  <form>
+   <div class="dialog-header"><h2 id="impact-partner-title">Cadastrar parceria</h2><button class="icon-button" type="button" aria-label="Fechar parceria" data-impact-close>×</button></div>
+   <div class="dialog-body record-fields">
+    <label class="impact-full-field">Nome da parceria<input name="nome" maxlength="150" minlength="2" required></label>
+    <label class="impact-full-field">Anotação interna (opcional)<textarea name="contribuicao" rows="3" maxlength="350"></textarea></label>
+    <div class="impact-full-field impact-logo-controls">
+     <label>Logo da loja ou do parceiro (opcional)<input type="file" name="logo_file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP de até 5 MB.</small></label>
+     <img id="impact-partner-logo-preview" class="impact-logo-preview" alt="Prévia da logo da parceria" hidden>
+     <button class="button secondary" type="button" id="impact-partner-logo-remove" hidden>Remover logo</button>
+    </div>
+    <label class="check-label impact-full-field"><input type="checkbox" name="publicada"><span>Exibir o nome e a logo na página de Impacto</span></label>
+    <p class="impact-full-field form-feedback" role="status"></p>
+   </div>
+   <div class="dialog-footer"><button class="button secondary" type="button" data-impact-close>Cancelar</button><button class="button update-delete-control" type="button" id="impact-partner-delete" hidden>Excluir parceria</button><button class="button primary" type="submit">Salvar parceria</button></div>
+  </form>
+ </dialog>
+ <form id="updates-filters" class="panel updates-filters"><label>Projeto<select name="projeto" id="updates-project-filter"><option value="">Todos os projetos</option></select></label><label>Buscar ação<input type="search" name="busca" maxlength="150" placeholder="Título da atividade"></label><label>Publicação<select name="situacao"><option value="">Todas</option><option value="publicado">Publicadas</option><option value="rascunho">Rascunhos</option></select></label><button type="submit" class="button secondary">Buscar</button></form>
+ <p id="updates-status" role="status">Abra esta área para consultar as ações.</p><div id="updates-list" class="updates-list"></div>
+ <nav class="updates-pagination" aria-label="Páginas de ações"><button id="updates-prev" type="button" class="button secondary">Anterior</button><span id="updates-page"></span><button id="updates-next" type="button" class="button secondary">Próxima</button></nav>
+ <dialog id="update-dialog" class="update-dialog" aria-labelledby="update-title"><form id="update-form" novalidate>
+  <div class="dialog-header"><div><span class="eyebrow">AÇÕES E NOVIDADES</span><h2 id="update-title">Nova ação</h2></div><button type="button" class="icon-button" id="update-close" aria-label="Fechar edição">×</button></div>
+  <div class="dialog-body"><ol class="update-steps" aria-label="Etapas do relato"><li aria-current="step">Atividade</li><li>Relato</li><li>Fotos e revisão</li></ol>
+   <fieldset data-update-step="0"><legend>Qual atividade foi realizada?</legend><label>Projeto<select name="projeto_publico_id" required><option value="" disabled>Escolha o projeto</option></select><small>O relato ganha uma página própria e também aparece no projeto escolhido.</small></label><label>Título da ação *<input name="titulo" required minlength="3" maxlength="150" placeholder="Ex.: Entrega de cestas em Samambaia"></label><label>Data da atividade *<input type="date" name="data_realizacao" required></label></fieldset>
+   <fieldset data-update-step="1" hidden><legend>O que você quer compartilhar?</legend><label>Resumo *<textarea name="resumo" maxlength="500" rows="3" placeholder="Diga o que aconteceu e, quando fizer sentido, onde."></textarea><small>Para publicar, escreva entre 10 e 500 caracteres.</small></label><label>Relato completo (opcional)<textarea name="conteudo" maxlength="10000" rows="7" placeholder="O que aconteceu? Qual foi o propósito? O que essa ação tornou possível?"></textarea></label><p class="update-hint">Conte a ação com respeito às pessoas. Use apenas as informações que podem ser divulgadas ao público.</p></fieldset>
+   <fieldset data-update-step="2" hidden><legend>Fotos da ação e revisão</legend><label class="update-upload">Adicionar fotos<input type="file" id="update-files" multiple accept="image/jpeg,image/png,image/webp"><small>Até 8 fotos por ação, com no máximo 5 MB cada. JPG, PNG ou WebP. Prefira fotos de 1600 × 1200 px; fotos verticais também aparecem inteiras.</small></label><p id="update-upload-status" role="status"></p><div id="update-photos" class="update-photo-grid"></div><label class="check-label update-consent"><input type="checkbox" name="fotos_autorizadas"><span>Conferi a autorização para publicar estas imagens, incluindo a do responsável quando houver crianças.</span></label><details class="update-review"><summary>Conferir prévia do relato</summary><div id="update-preview"></div></details><div class="update-search-preview" aria-labelledby="update-search-title"><h3 id="update-search-title">Prévia para a busca</h3><strong id="update-search-headline"></strong><p id="update-search-description"></p><small>O endereço e os dados de SEO são gerados ao publicar. A primeira foto é usada na prévia de compartilhamento.</small></div></fieldset>
+   <p id="update-feedback" class="form-feedback" role="status" tabindex="-1"></p>
+  </div><div class="dialog-footer"><button type="button" class="button update-delete-control" id="update-delete" hidden>Excluir relato</button><button type="button" class="button secondary" id="update-back">Voltar</button><button type="submit" value="rascunho" class="button secondary" id="update-draft">Salvar rascunho</button><button type="button" class="button primary" id="update-continue">Continuar</button><button type="submit" value="publicar" class="button primary" id="update-publish" hidden>Publicar ação</button></div>
+ </form></dialog>
+</section>

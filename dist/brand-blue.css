@@ -1,0 +1,378 @@
+/* One blue identity across the public site. Decoration stays behind content. */
+.ima-blue-site {
+  --brand-ink: #fff;
+  --brand-copy: #e3edff;
+  --brand-muted: #d6e5ff;
+  --brand-line: #99c1ff57;
+  --brand-yellow: #ffe57a;
+  --brand-background: radial-gradient(ellipse at 95% 10%, #7651c5bb, transparent 55%),
+    radial-gradient(ellipse at 15% 100%, #008eaa80, transparent 60%),
+    linear-gradient(125deg, #064aa8, #2451bf 55%, #474099);
+  --brand-card: linear-gradient(145deg, #2c63ba, #2153b4 52%, #263e91);
+  --brand-shadow: inset 0 1px 0 #d4eaff35, inset 0 -2px 0 #092c733d,
+    0 6px 0 #102d775c, 0 22px 42px #061c6240;
+  --portal-navy: #fff;
+  --portal-copy: var(--brand-copy);
+  --portal-blue: var(--brand-yellow);
+  --portal-sky: #285cba;
+  --portal-line: var(--brand-line);
+  --portal-surface: var(--brand-background);
+  --ink: #fff;
+  --copy: var(--brand-copy);
+  --muted: var(--brand-muted);
+  --light: #2454b3;
+  --line: var(--brand-line);
+  --navy: #fff;
+  color-scheme: dark;
+  color: #fff;
+  background: #164aaf;
+}
+.ima-blue-site .utility { background: #102a69; color: #dceaff; }
+.ima-blue-site header {
+  position: relative;
+  z-index: 5;
+  background: linear-gradient(115deg, #123c8e, #244eac 65%, #3a4698);
+  border-color: var(--brand-line);
+  box-shadow: 0 8px 28px #081e6138;
+}
+.ima-blue-site header .header-row > a:first-child,
+.ima-blue-site .footer-grid > div:first-child > a:first-child {
+  display: inline-block;
+  padding: 4px 9px;
+  background: #f5f9ff;
+  border: 1px solid #d9eaff;
+  border-radius: 20px;
+  box-shadow: 0 5px 0 #09245466, 0 13px 26px #061c6233;
+}
+.ima-blue-site :is(header, .footer) .brand-official,
+.ima-blue-site :is(header, .footer) .brand-official img {
+  background: transparent;
+  mix-blend-mode: normal;
+  filter: none;
+}
+.ima-blue-site header nav a { color: #eef5ff; }
+.ima-blue-site header nav a:is(:hover, [aria-current="page"]) { color: #ffe57a; }
+.ima-blue-site header nav a[aria-current="page"] { border-bottom-color: #ffe57a; }
+.ima-blue-site header nav a::after { background: #ffe57a; }
+.ima-blue-site :is(header .menu-toggle, header nav.open) {
+  background: #163e8c;
+  border-color: #91b9ff80;
+  color: #fff;
+}
+.ima-blue-site header .header-cta {
+  background: linear-gradient(145deg, #ff638e, #cc1859);
+  border-color: #ff9db9;
+  color: #fff;
+  box-shadow: 0 5px 0 #6c124b55, 0 12px 24px #071e5a33;
+}
+.ima-blue-site header .site-admin-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+  padding-bottom: 12px;
+}
+.ima-blue-site header .site-admin-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid #bbd6ff;
+  border-radius: 999px;
+  background: #102a69;
+  color: #fff;
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ima-blue-site header .site-admin-link:hover {
+  background: #edf5ff;
+  color: #102a69;
+}
+.ima-blue-site main { background: #164aaf; }
+.ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer) {
+  --ink: #fff;
+  --copy: var(--brand-copy);
+  --accent: var(--brand-yellow);
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  background: var(--brand-background);
+  border-color: var(--brand-line);
+}
+.ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer) > .wrap {
+  position: relative;
+  z-index: 1;
+}
+.ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url('assets/puzzle-vivid.svg') center top / max(1100px, 100%) auto repeat-y;
+  opacity: .85;
+  filter: none;
+  --reading-edge: max(40px, calc((100% - 1280px) / 2 + 40px));
+  mask-image: linear-gradient(90deg, #000, #000a calc(var(--reading-edge) / 2),
+    #0000 var(--reading-edge), #0000 calc(100% - var(--reading-edge)),
+    #000a calc(100% - var(--reading-edge) / 2), #000);
+}
+.ima-blue-site :is(.portal-section, .section):nth-of-type(even)::before { background-position: center -260px; }
+.ima-blue-site :is(.portal-projects, .projects-section)::before { background-position: center -490px; }
+.ima-blue-site .footer::before { background-position: center -120px; }
+.ima-blue-site .page-intro::after { content: none; }
+.ima-blue-site :is(.portal-section, .section) {
+  border-top: 1px solid #a6c8ff30;
+}
+.ima-blue-site :is(.portal-plans, .section.soft) {
+  background: radial-gradient(ellipse at 5% 15%, #137eb365, transparent 60%),
+    linear-gradient(125deg, #104aa5, #2850b3 58%, #44449b);
+}
+.ima-blue-site :is(.portal-projects, .projects-section, .project-updates-section) {
+  background: radial-gradient(ellipse at 95% 10%, #7165c550, transparent 55%),
+    linear-gradient(125deg, #0b48a2, #2454b5 58%, #45429c);
+}
+.ima-blue-site :is(.portal-institute, .section.navy, .inclusion-section) {
+  background: radial-gradient(ellipse at 10% 100%, #098aa64d, transparent 65%),
+    linear-gradient(125deg, #103d8e, #244ba6 55%, #414194);
+}
+.ima-blue-site :is(.portal-call, .footer) {
+  background: radial-gradient(ellipse at 100% 0%, #6359bf50, transparent 60%),
+    linear-gradient(125deg, #123b89, #21499f 58%, #373d88);
+}
+.ima-blue-site main :is(h1, h2, h3, h4),
+.ima-blue-site .page-intro h1 { color: #fff; }
+.ima-blue-site main :is(p, li, dd, label, legend),
+.ima-blue-site :is(.breadcrumb, .page-intro p) { color: var(--brand-copy); }
+.ima-blue-site :is(.eyebrow, .section-kicker, .section-heading .eyebrow),
+.ima-blue-site main .portal-label { color: #ffe57a; }
+.ima-blue-site :is(.portal-link, .portal-back, .text-link, .article a, .document-row a),
+.ima-blue-site main .portal-form .check a { color: #ffeb97; }
+.ima-blue-site :is(.portal-link, .portal-back, .text-link):hover { color: #fff8cb; }
+.ima-blue-site main :is(small, figcaption, .image-caption, .institutional-photo-note) {
+  color: var(--brand-muted);
+}
+.ima-blue-site :is(.editorial-photo > img, .inclusion-image img) {
+  border-color: #ffeaa1;
+  box-shadow: 0 8px 0 #8c6cce, 0 17px 0 #13357880, 0 30px 48px #061c624d;
+}
+.ima-blue-site :is(.portal-form, .portal-aside, .card, .program-card, .project-card,
+  .institutional-gallery figure, .institutional-governance article, .institutional-document,
+  .project-facts, .project-detail-aside figure, .project-update, .impact-panel,
+  .impact-metric, .impact-invite, .impact-toolbar, .impact-partner,
+  .portal-impact-history, .welcome-steps, .care-description, .admin-access-card),
+.ima-blue-site #impact-confirmed,
+.ima-blue-site .card:not(.project-card),
+.ima-blue-site .portal-support-grid li,
+.ima-blue-site form[data-interest]:not(.intake-form) fieldset {
+  --ink: #fff;
+  --copy: var(--brand-copy);
+  background: var(--brand-card);
+  color: #fff;
+  border: 1px solid var(--brand-line);
+  border-radius: 24px;
+  box-shadow: var(--brand-shadow);
+}
+.ima-blue-site .portal-support-grid li { border-top: 4px solid #ffe071; }
+.ima-blue-site .portal-support-grid li:nth-child(2) { border-top-color: #ff93ac; }
+.ima-blue-site .portal-support-grid li:nth-child(3) { border-top-color: #74dfef; }
+.ima-blue-site :is(.card, .program-card, .project-card, .path-card) {
+  /* The older visual layer marks these card backgrounds as important. */
+  background: var(--brand-card) !important;
+}
+.ima-blue-site :is(.project-body, .program-body) {
+  background: transparent;
+  color: #fff;
+}
+.ima-blue-site :is(.project-body, .program-body) h3 { color: #fff !important; }
+.ima-blue-site :is(.project-body, .program-body) p { color: var(--brand-copy) !important; }
+.ima-blue-site :is(.project-body, .program-body) .text-link { color: #ffe998 !important; }
+.ima-blue-site .program-body > span { color: #a9eaff !important; }
+.ima-blue-site .portal-projects .project-card { box-shadow: var(--brand-shadow); }
+.ima-blue-site :is(.card, .project-update) .icon {
+  color: #ffe57a;
+  background: #133b8a;
+  box-shadow: inset 0 1px 0 #abcaff40, 0 4px 0 #0e2c714d;
+}
+.ima-blue-site .portal-plan-list > div {
+  border-left-color: #88deee;
+  border-top-color: var(--brand-line);
+}
+.ima-blue-site :is(.portal-button, .button),
+.ima-blue-site .portal-hero .portal-button-primary {
+  background: linear-gradient(140deg, #fff4a3, #ffd33f);
+  border: 1px solid #fff0a4;
+  color: #142d67;
+  border-radius: 15px;
+  box-shadow: 0 5px 0 #b9821d80, 0 14px 25px #081d5b38;
+  transition: transform .2s, box-shadow .2s, background .2s;
+}
+.ima-blue-site :is(.portal-button, .button):hover {
+  color: #142d67;
+  background: #fff0a0;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 0 #b9821d70, 0 18px 30px #081d5b40;
+}
+.ima-blue-site :is(.portal-button-secondary, .button.light),
+.ima-blue-site .portal-hero .portal-button-secondary {
+  background: linear-gradient(140deg, #3b71c4, #264c9e);
+  border-color: #9ec5ff99;
+  color: #fff;
+  box-shadow: inset 0 1px 0 #c1ddff40, 0 5px 0 #09286570, 0 14px 25px #081d5b30;
+}
+.ima-blue-site :is(.portal-button-secondary, .button.light):hover {
+  background: #376cc0;
+  color: #fff;
+}
+.ima-blue-site main :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select),
+.ima-blue-site .portal-form :is(input:not([type="checkbox"]), textarea) {
+  background: #153b85;
+  color: #fff;
+  border: 1px solid #9abdf2b3;
+  border-radius: 12px;
+  box-shadow: inset 0 2px 6px #051c4940, 0 1px 0 #aacaff20;
+  min-height: 46px;
+}
+.ima-blue-site main :is(input, textarea)::placeholder { color: #c5d8f5; }
+.ima-blue-site main :is(input[type="checkbox"], input[type="radio"]) { accent-color: #ffe57a; }
+.ima-blue-site main :is(input, textarea, select):focus-visible { border-color: #ffe57a; }
+.ima-blue-site main input:autofill {
+  -webkit-text-fill-color: #fff;
+  box-shadow: inset 0 0 0 100px #153b85;
+}
+.ima-blue-site :is(.notice, .quote, .empty, .institutional-place, .inclusion-explanation,
+  .value-explanation, .impact-partners > p) {
+  background: #163e89;
+  color: var(--brand-copy);
+  border-color: #8ec6ef80;
+  box-shadow: inset 0 1px 0 #c9e2ff20, 0 12px 26px #071e5d24;
+}
+.ima-blue-site :is(.notice, .quote, .inclusion-explanation, .value-explanation) :is(h3, p, svg) {
+  color: var(--brand-copy);
+}
+.ima-blue-site .quote { border-left-color: #ffe57a; }
+.ima-blue-site :is(.values span, .status, .impact-status, .document-version) {
+  background: #163c80;
+  color: #ffe99b;
+  border-color: #d6c47c9c;
+}
+.ima-blue-site .status::before { background: #ffe57a; }
+.ima-blue-site .filters button {
+  background: #1a4695;
+  color: #edf4ff;
+  border-color: #91b7f0a6;
+  box-shadow: inset 0 1px 0 #cce2ff1a;
+}
+.ima-blue-site .filters button:is(:hover, [aria-pressed="true"]) {
+  background: #ffe57a;
+  color: #18346d;
+  border-color: #ffec9c;
+}
+.ima-blue-site :is(.step, .document-row, .faq details) { border-color: var(--brand-line); }
+.ima-blue-site :is(.faq summary, .portal-impact-history summary) { color: #ffeb9a; }
+.ima-blue-site :is(.project-update time, .project-facts dt, .impact-metric-index) { color: #b6e8ff; }
+.ima-blue-site :is(.impact-metric > strong, .impact-bar-row strong, .impact-panel summary) { color: #fff; }
+.ima-blue-site .impact-bar-track { background: #163976; }
+.ima-blue-site .impact-metric::after { background: none; }
+.ima-blue-site .impact-chart { border-color: var(--brand-line); }
+.ima-blue-site .impact-chart > p { color: var(--brand-copy); }
+.ima-blue-site .impact-table-wrap :is(th, td) { border-color: #8db2ee66; }
+.ima-blue-site .impact-table-wrap th { background: #123778; color: #fff; }
+.ima-blue-site .impact-table-wrap tr:nth-child(even) { background: #21498d; }
+.ima-blue-site .visual-block {
+  background: linear-gradient(140deg, #3372c8, #35499b);
+  color: #fff;
+  border-color: #8cbcf7;
+  box-shadow: var(--brand-shadow);
+}
+.ima-blue-site .visual-block :is(.big-word, .eyebrow, p) { color: #fff !important; }
+.ima-blue-site .visual-block .big-word span[style] { color: #ffe57a !important; }
+.ima-blue-site .portal-video .video-frame {
+  background: #123879;
+  box-shadow: 0 7px 0 #112d6b80, 0 22px 40px #061c6240;
+}
+.ima-blue-site .footer :is(p, a:not(.brand), .footer-bottom) { color: #dceaff; }
+.ima-blue-site .footer-grid h4 { color: #ffe57a; }
+.ima-blue-site .footer a:hover { color: #ffeb9a; }
+.ima-blue-site .footer-bottom { border-color: var(--brand-line); }
+.ima-blue-site .program-photo-context { color: var(--brand-copy); }
+.ima-blue-site .form-result { color: #e3f3ff !important; }
+.ima-blue-site .intake-form :is(.intake-heading h2, legend, .intake-section h3,
+  .intake-field, .intake-consent, .intake-profile strong) { color: #fff; }
+.ima-blue-site .intake-form :is(p, small, .intake-hint) { color: var(--brand-copy); }
+.ima-blue-site .intake-form .intake-kicker { color: #ffe57a; }
+.ima-blue-site .intake-form fieldset {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.ima-blue-site .intake-form .intake-section {
+  border-top: 1px solid var(--brand-line);
+  padding-top: 25px;
+}
+.ima-blue-site .intake-form .intake-number { background: #ffe57a; color: #18346d; }
+.ima-blue-site .intake-form label.intake-profile {
+  color: #fff;
+  background: #173f8a;
+  border-color: #91b8f19c;
+  box-shadow: inset 0 1px 0 #cce4ff25;
+}
+.ima-blue-site .intake-form .intake-profile:has(input:checked) {
+  background: linear-gradient(145deg, #366abe, #224b9d);
+  border-color: #ffe57a;
+  box-shadow: inset 0 0 0 1px #ffe57a, 0 5px 12px #0d2c7040;
+}
+.ima-blue-site .intake-form .intake-consent a { color: #ffeb97; }
+.ima-blue-site .intake-form button[type="submit"] {
+  background: linear-gradient(140deg, #fff4a3, #ffd33f);
+  border-color: #fff0a4;
+  color: #142d67;
+}
+.ima-blue-site .intake-form .form-result:not(:empty) { background: #153b85; }
+.ima-blue-site .intake-form :is(input, select, textarea, button, a):focus-visible,
+.ima-blue-site .intake-form .intake-profile:has(input:focus-visible) {
+  outline-color: #ffe57a;
+}
+.ima-blue-site .back-top { background: #ffe57a; color: #153774; }
+.ima-blue-site :focus-visible {
+  outline: 3px solid #ffe57a;
+  outline-offset: 4px;
+}
+@keyframes brand-puzzle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ima-blue-site :is(.portal-intro, .page-intro)::before {
+    animation: brand-puzzle-float 16s ease-in-out infinite;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ima-blue-site :is(.portal-support-grid li, .project-card, .institutional-gallery figure) {
+    transition: transform .25s, box-shadow .25s;
+  }
+  .ima-blue-site :is(.portal-support-grid li, .project-card, .institutional-gallery figure):hover {
+    transform: translateY(-5px);
+    box-shadow: inset 0 1px 0 #d4eaff40, 0 8px 0 #102d7755, 0 28px 48px #061c6255;
+  }
+}
+@media (max-width: 660px) {
+  .ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer)::before {
+    --reading-edge: 20px;
+    background-size: 100% auto;
+    background-position: center top;
+    opacity: .85;
+    mask-image: linear-gradient(90deg, #000, #000a 10px, #0000 22px,
+      #0000 calc(100% - 22px), #000a calc(100% - 10px), #000);
+  }
+  .ima-blue-site :is(.portal-form, .portal-aside, .impact-panel) { border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ima-blue-site *, .ima-blue-site *::before, .ima-blue-site *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

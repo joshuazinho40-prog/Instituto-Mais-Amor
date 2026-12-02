@@ -1,0 +1,49 @@
+<section id="voluntarios" class="view" hidden aria-label="Voluntários">
+ <section class="panel" aria-labelledby="volunteer-roster-title">
+  <div class="panel-heading"><div><h2 id="volunteer-roster-title">Integrantes</h2>
+   <p>Voluntários aprovados, com a área em que atuam.</p></div>
+   <div class="volunteer-actions">
+    <a href="#crm" class="button secondary">Abrir candidaturas na Central</a>
+    <button type="button" class="button primary" id="volunteer-new">Cadastrar voluntário</button>
+   </div>
+  </div>
+  <form id="volunteer-search" class="filters">
+   <label>Buscar por nome, área ou projeto<input type="search" name="busca" maxlength="120"></label>
+   <button class="button primary" type="submit">Buscar</button>
+  </form>
+  <p id="volunteer-status" role="status"></p>
+  <div id="volunteer-roster"></div>
+  <div id="volunteer-pages" class="record-pagination" hidden>
+   <button type="button" class="button secondary" id="volunteer-prev">Anterior</button>
+   <span id="volunteer-page-number"></span>
+   <button type="button" class="button secondary" id="volunteer-next">Próxima</button>
+  </div>
+ </section>
+ <dialog id="volunteer-editor" aria-labelledby="volunteer-editor-title">
+  <form id="volunteer-create">
+   <div class="dialog-header"><h2 id="volunteer-editor-title">Cadastrar voluntário</h2>
+    <button type="button" class="icon-button" id="volunteer-close" aria-label="Fechar cadastro">×</button>
+   </div>
+   <div class="dialog-body volunteer-form">
+    <fieldset><legend>Dados da pessoa</legend>
+     <label>Nome completo<input name="nome" maxlength="100" minlength="2" required></label>
+     <label>Telefone com DDD ou e-mail<input name="contato" maxlength="150" required></label>
+     <label>Bairro e cidade<input name="regiao" maxlength="100" minlength="2" required></label>
+     <label>Profissão ou ocupação (opcional)<input name="profissao" maxlength="100"></label>
+     <label>Por que quer ajudar?<textarea name="motivacao" maxlength="400" minlength="3" rows="3" required></textarea></label>
+     <label>Habilidades ou experiência (opcional)<textarea name="habilidades" maxlength="400" rows="3"></textarea></label>
+     <label>CPF (opcional, quando necessário)<input name="cpf" inputmode="numeric" maxlength="14" autocomplete="off"></label>
+    </fieldset>
+    <fieldset><legend>Conversa inicial</legend>
+     <p>Confirme com a pessoa a área, a disponibilidade e a primeira atividade antes de cadastrar.</p>
+     <label>Data da conversa<input name="conversa_data" type="date" required></label>
+     <label>Área combinada<input name="area_atuacao" maxlength="100" minlength="2" required></label>
+     <label>Disponibilidade combinada<input name="disponibilidade" maxlength="300" minlength="3" required></label>
+     <label>Primeira atividade combinada<input name="primeira_atividade" maxlength="300" minlength="3" required></label>
+    </fieldset>
+    <p id="volunteer-create-status" role="status"></p>
+   </div>
+   <div class="dialog-footer"><button type="submit" class="button primary" id="volunteer-save">Cadastrar integrante</button></div>
+  </form>
+ </dialog>
+</section>

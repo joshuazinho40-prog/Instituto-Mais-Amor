@@ -1,0 +1,105 @@
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync,readdirSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import worker from '../dist/server/index.js';
+const db=new DatabaseSync(':memory:');
+for(const name of readdirSync('drizzle').filter(name=>name.endsWith('.sql')).sort()){
+ if(name.startsWith('0022_'))db.prepare('INSERT INTO impacto_publicacoes VALUES(?,?,?,?,?,?,?,?,?,?)')
+  .run('2026-09',500,500,500,500,500,500,'["Parceria histórica fictícia"]','Somente teste','2026-09-30T12:00:00Z');
+ db.exec(readFileSync('drizzle/'+name,'utf8').replaceAll('--> statement-breakpoint',''));
+}
+db.exec('PRAGMA foreign_keys=ON');
+class Q{
+ constructor(sql){this.sql=sql;this.args=[];}
+ bind(...args){this.args=args;return this;}
+ async first(){return db.prepare(this.sql).get(...this.args)||null;}
+ async all(){return {results:db.prepare(this.sql).all(...this.args)};}
+ async run(){return /^\s*(SELECT|WITH)/i.test(this.sql)?this.all():{meta:{changes:Number(db.prepare(this.sql).run(...this.args).changes)}};}
+}
+const env={DB:{prepare:sql=>new Q(sql),async batch(queries){
+ db.exec('BEGIN');
+ try{const results=[];for(const q of queries)results.push(await q.run());db.exec('COMMIT');return results;}
+ catch(error){db.exec('ROLLBACK');throw error;}
+}}};
+const origin='https://impact.test',owner={'oai-authenticated-user-id':'test-owner','oai-authenticated-user-email':'owner@example.test'};
+const today=new Date(Date.now()-3*60*60*1000).toISOString().slice(0,10);
+async function call(path,{body,headers=owner,expected=200}={}){
+ const response=await worker.fetch(new Request(origin+path,{method:body?'POST':'GET',headers:{Origin:origin,'Content-Type':'application/json',...headers},
+  body:body?JSON.stringify(body):undefined}),env);
+ const result=await response.json();
+ assert.equal(response.status,expected,JSON.stringify(result));
+ return result;
+}
+const publicTotals=async()=> (await call('/api/impacto',{headers:{}})).totais;
+assert.deepEqual(await publicTotals(),{cadastros:0,pessoas:0,atendimentos:0,cestas:0,voluntarios:0,acoes:0});
+assert.deepEqual((await call('/api/impacto')).parcerias,[{nome:'Parceria histórica fictícia',logo:null}]);
+const original={tipo:'acolhimento',nome:'Solicitante fictício',contato:'ficticio@example.org',mensagem:'Motivo privado de teste',organizacao:'',ciente:true};
+const request=async(extra={})=> (await call('/api/cadastros',{headers:{},expected:201,body:{...original,...extra}})).protocolo;
+const first=await request();
+const second=await request({nome:'Mesmo solicitante com outro pedido'});
+await call('/api/admin/entries',{expected:201,body:{...original,nome:'Cadastro interno'}});
+assert.equal((await publicTotals()).cadastros,2);
+await call('/api/admin/crm/ficha-recebida',{body:{id:first}});
+assert.equal((await publicTotals()).atendimentos,0);
+const base=await call('/api/admin/crm/base');
+const service=base.servicos.find(item=>item.tipo==='cesta');
+const identity=(await call('/api/admin/crm/pessoas',{body:{nome:original.nome,ativo:true,contatos:[]}})).id;
+for(const id of [first,second])await call('/api/admin/crm/vinculos',{body:{cadastro_id:id,pessoa_id:identity}});
+const classify=body=>call('/api/admin/crm/casos',{body:{iniciar_triagem:true,etapa:'em_analise',prioridade:'normal',servico_id:service.id,...body}});
+const classified=await classify({cadastro_id:first});
+assert.equal((await publicTotals()).atendimentos,1);
+assert.equal((await publicTotals()).pessoas,0);
+const close=record=>call('/api/admin/crm/casos/concluir',{body:{id:record.id,atualizado_em:record.atualizado_em,
+ realizacao:{data_ocorrencia:'2026-09-16',quantidade:4,notas:'Confirmação fictícia'}}});
+await close(classified);
+assert.equal((await publicTotals()).pessoas,1);
+await close(await classify({cadastro_id:second}));
+assert.equal((await publicTotals()).pessoas,1);
+assert.equal((await publicTotals()).atendimentos,2);
+assert.equal((await publicTotals()).cestas,0,'Cestas usam as entregas registradas pela equipe no painel');
+const basket={id:crypto.randomUUID(),tipo:'cesta',data_ocorrencia:'2026-09-16',quantidade:4,notas:'Nota interna',descricao_tipo:'Entrega de teste'};
+await call('/api/admin/operacoes',{body:basket});
+await call('/api/admin/operacoes',{body:{...basket,quantidade:5}});
+await call('/api/admin/operacoes',{body:{...basket,id:crypto.randomUUID(),data_ocorrencia:'2026-10-16',quantidade:3}});
+assert.equal((await publicTotals()).cestas,8);
+await request({tipo:'voluntariado'});
+assert.equal((await publicTotals()).voluntarios,0);
+await call('/api/admin/crm/voluntarios/cadastrar',{expected:201,body:{id:crypto.randomUUID(),nome:'Integrante fictício',contato:'voluntario@example.org',
+ regiao:'Samambaia, Brasília',motivacao:'Ajudar na organização de eventos',area_atuacao:'Ação social',
+ disponibilidade:'Sábado de manhã',primeira_atividade:'Organizar doações',conversa_data:today}});
+assert.equal((await publicTotals()).voluntarios,1);
+assert.equal((await publicTotals()).cadastros,3);
+const management=await call('/api/admin/impacto/gestao');
+assert.equal(management.cestas.length,2);
+assert.equal(management.projeto.titulo,'Ações Mais Amor');
+assert.equal(management.projeto.publicada,0);
+const catalog=await call('/api/admin/projetos-site');
+let project=catalog.items.find(row=>row.id===management.projeto.id);
+project=(await call('/api/admin/projetos-site',{body:{...project,publicada:true}})).item;
+const action={projeto_publico_id:project.id,titulo:'Ação fictícia',resumo:'Resumo fictício de uma ação realizada.',conteudo:'',
+ data_realizacao:'2026-09-16',fotos:[],fotos_autorizadas:false,publicada:false};
+const draft=(await call('/api/admin/atualizacoes',{body:action,expected:201})).item;
+await call('/api/admin/atualizacoes',{body:{...action,projeto_publico_id:'1',publicada:true},expected:201});
+assert.equal((await publicTotals()).acoes,0);
+await call('/api/admin/atualizacoes',{body:{...draft,publicada:true}});
+assert.equal((await publicTotals()).acoes,1);
+await call('/api/admin/projetos-site',{body:{...project,publicada:false}});
+assert.equal((await publicTotals()).acoes,0);
+
+const partner={id:crypto.randomUUID(),nome:'Parceiro fictício',contribuicao:'Coleta de doações',publicada:false,versao:0};
+await call('/api/admin/impacto/parcerias',{body:partner,headers:{},expected:403});
+await call('/api/admin/impacto/parcerias',{body:partner,headers:{...owner,Origin:'https://other.test'},expected:403});
+await call('/api/admin/impacto/parcerias',{body:partner});
+assert.equal((await call('/api/impacto')).parcerias.length,1);
+await call('/api/admin/impacto/parcerias',{body:{...partner,versao:1,publicada:true}});
+const visible=await call('/api/impacto');
+assert.deepEqual(visible.parcerias.find(row=>row.nome===partner.nome),{nome:partner.nome,logo:null});
+assert.deepEqual(visible,await call('/api/impacto?periodo=2026-11'));
+assert.deepEqual(visible,await call('/api/admin/overview'));
+assert.ok(!JSON.stringify(visible).includes(original.mensagem));
+assert.ok(!JSON.stringify(visible).includes('familia'));
+await call('/api/admin/impacto/parcerias',{body:{...partner,id:crypto.randomUUID()},expected:409});
+await call('/api/admin/impacto/parcerias',{body:{...partner,versao:1},expected:409});
+await call('/api/admin/impacto/parcerias',{body:{...partner,versao:2,publicada:false}});
+assert.equal((await call('/api/impacto')).parcerias.length,1);
+console.log('PASS: cumulative public and admin totals, request classification and deduplicated completed reach, donations, active approved volunteers, designated project, and partner publishing.');
