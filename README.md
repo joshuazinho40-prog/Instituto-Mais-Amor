@@ -25,13 +25,13 @@ npm run check
 npm run dev
 ```
 
-A prévia usa SQLite em memória e uma conta fictícia em `http://127.0.0.1:8765`. É apenas para testes locais. O build normal gera `dist/server/index.js`. Por padrão, o administrador fica desabilitado no build público. No ambiente original do Sites, configure `IMA_ADMIN_EMAIL` durante o build e use o gateway que verifica a identidade da conta. Preserve esse valor e o documento interno fora do repositório.
+A prévia usa SQLite em memória e uma conta fictícia em `http://127.0.0.1:8765`. É apenas para testes locais. O comando `npm run build:sites` gera `dist/server/index.js`. Por padrão, o administrador fica desabilitado no build público. No ambiente original do Sites, configure `IMA_ADMIN_EMAIL` durante o build e use o gateway que verifica a identidade da conta. Preserve esse valor e o documento interno fora do repositório.
 
 ## Migração para a Hostinger
 
 A [prévia de implantação na Hostinger](docs/04-previa-hostinger.md) tem um servidor Node.js próprio e configurações para um endereço temporário.
 
-Aponte a análise do hPanel para a branch **`main`**. O projeto atual usa um **Cloudflare Worker** no ChatGPT Sites. `npm run build` gera esse Worker. A entrada `dist/server/index.js` não é um servidor HTTP Node.js autônomo.
+Para a prévia no hPanel, selecione a branch **`hostinger-teste`**. Nessa branch, `npm run build` prepara a prévia Node.js. O site oficial usa um **Cloudflare Worker** no ChatGPT Sites, compilado separadamente com `npm run build:sites`.
 
 | Componente | O que a migração precisa tratar |
 | --- | --- |

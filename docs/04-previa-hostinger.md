@@ -8,7 +8,7 @@ No hPanel, abra **Sites → Adicionar site → Aplicação Web Node.js** e escol
 | Node version | 22.x (22.13 ou superior) |
 | Root directory | ./ |
 | Package manager | npm |
-| Build command | npm run build:hostinger |
+| Build command | npm run build |
 | Output directory | hostinger-dist |
 | Entry file | server.cjs |
 | Environment variables | Em branco |
