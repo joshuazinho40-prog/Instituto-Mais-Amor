@@ -1,6 +1,7 @@
 const {DatabaseSync} = require('node:sqlite');
 const {readdirSync, readFileSync} = require('node:fs');
 const {join} = require('node:path');
+const {normalizedTables, normalizationStatements} = require('./normalization.cjs');
 
 const identifier = (name) => '"' + name.replaceAll('"', '""') + '"';
 const schemaName = 'instituto';
@@ -50,10 +51,12 @@ function portableSchema(migrations) {
       " THEN RAISE EXCEPTION 'formulario_original_somente_leitura'; END IF; RETURN NEW; END; $$",
       'CREATE TRIGGER cadastros_preservar_formulario BEFORE UPDATE ON cadastros ' +
       'FOR EACH ROW EXECUTE FUNCTION preservar_formulario()',
-      'REVOKE ALL ON SCHEMA instituto FROM PUBLIC',
-      ...Object.keys(tables).map(table => 'ALTER TABLE ' + identifier(table) + ' ENABLE ROW LEVEL SECURITY')
+      ...normalizationStatements,
+      'REVOKE ALL ON SCHEMA instituto FROM PUBLIC'
     );
-    return {tables, statements};
+    const protectedTables = [...Object.keys(tables), ...normalizedTables];
+    statements.push(...protectedTables.map(table => 'ALTER TABLE ' + identifier(table) + ' ENABLE ROW LEVEL SECURITY'));
+    return {tables, protectedTables, statements};
   } finally {
     sqlite.close();
   }

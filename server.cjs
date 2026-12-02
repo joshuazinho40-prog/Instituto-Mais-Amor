@@ -37,7 +37,8 @@ const app = createApp({
   auth: {supabaseUrl, publishableKey: required('SUPABASE_PUBLISHABLE_KEY'), ownerEmail, ownerId},
   env: {
     DB: database(pool), BUCKET: privateBucket({supabaseUrl, secretKey, bucket}), VOLUNTEER_CPF_KEY: cpfKey,
-    LOGIN_PATH: '/entrar', VIDEO_MAX_BYTES: Number(process.env.IMA_VIDEO_MAX_BYTES || 50 * 1024 * 1024),
+    LOGIN_PATH: '/entrar', NORMALIZED_DATA: true,
+    VIDEO_MAX_BYTES: Number(process.env.IMA_VIDEO_MAX_BYTES || 50 * 1024 * 1024),
   },
 });
 const port = Number(process.env.PORT || 3000);

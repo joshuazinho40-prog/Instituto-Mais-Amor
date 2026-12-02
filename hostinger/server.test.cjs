@@ -9,6 +9,7 @@ const definition = require('../hostinger-dist/hostinger/schema.json');
 
 const publicOrigin = 'https://instituto.example.test';
 const owner = {id: 'f051be9b-69ea-4e0f-8fe8-70a0c37420f3', email: 'owner@example.test', role: 'authenticated', email_confirmed_at: '2026-11-25'};
+const importedProject = 'a31da3dc-eca9-445b-b380-542417598b8b';
 const pg = new PGlite();
 const query = (sql, args) => pg.query(sql, args).catch(error => {
   if (process.env.IMA_TEST_SQL === '1') console.error(error.code, error.message, sql);
@@ -27,14 +28,22 @@ before(async () => {
   await pg.exec('CREATE ROLE instituto_web LOGIN NOSUPERUSER NOBYPASSRLS; CREATE ROLE visitante LOGIN');
   const tables = Object.fromEntries(Object.keys(definition.tables).map(table => [table, []]));
   tables.site_configuracoes = [{chave: 'implantacao', valor: 'conferida'}];
+  tables.projetos_publicos = [{
+    id: importedProject, titulo: 'Projeto importado fictício', resumo: '', descricao: '',
+    objetivos: '["Organizar oficinas","Preparar a agenda"]', publico_alvo: '', atividades: '',
+    local: '', horarios: '', como_participar: '', data_inicio: null, data_fim: null,
+    situacao: 'planejamento', capa: '', capa_alt: '', capa_credito: '', publicada: 0,
+    destaque: 0, ordem: 0, versao: 1, criado_em: '2026-10-01', atualizado_em: '2026-10-01',
+  }];
   await importRows(migration, {version: 1, tables, files: []}, definition, 'instituto_web');
   await pg.exec('SET ROLE visitante');
   await assert.rejects(pg.query('SELECT * FROM instituto.cadastros'), {code: '42501'});
+  await assert.rejects(pg.query('SELECT * FROM instituto.cadastro_opcoes'), {code: '42501'});
   await pg.exec('SET ROLE instituto_web; SET search_path TO instituto');
   process.env.IMA_ADMIN_EMAIL = owner.email;
   const worker = (await import('../hostinger-dist/hostinger/site.mjs')).default;
   server = createApp({
-    worker, origin: publicOrigin, env: {DB: database(pool), LOGIN_PATH: '/entrar'},
+    worker, origin: publicOrigin, env: {DB: database(pool), LOGIN_PATH: '/entrar', NORMALIZED_DATA: true},
     auth: {ownerId: owner.id, ownerEmail: owner.email, supabaseUrl: 'https://auth.example.test',
       publishableKey: 'public-test-key', request: async (url, options) => {
         if (url.pathname.endsWith('/token')) {
@@ -111,6 +120,8 @@ test('formulário público segue da entrada até a conclusão no PostgreSQL', as
   const list = '/api/admin/crm/pedidos';
   assert.equal((await api(list + '?fila=recebidos', {privateRoute})).items[0].cadastro_id, protocolo);
   assert.equal((await api('/api/admin/formularios?interesse=projetos', {privateRoute})).total, 1);
+  assert.deepEqual((await pg.query('SELECT campo,codigo FROM cadastro_opcoes WHERE cadastro_id=$1', [protocolo])).rows,
+    [{campo: 'assunto', codigo: 'projetos'}]);
   await assert.rejects(pg.query('UPDATE cadastros SET mensagem=$1 WHERE id=$2', ['Alterada', protocolo]),
     /formulario_original_somente_leitura/);
   await api('/api/admin/crm/ficha-recebida', {privateRoute, body: {id: protocolo}});
@@ -149,4 +160,20 @@ test('agenda, voluntariado, parcerias e auditoria gravam no próprio banco', asy
     disponibilidade: 'Sábado de manhã', primeira_atividade: 'Organizar doações', conversa_data: today,
   }});
   assert.equal((await api('/api/impacto')).totais.voluntarios, 1);
+});
+
+test('objetivos importados mantêm posição, chave composta e vínculo com o projeto', async () => {
+  const privateRoute = true;
+  const path = '/api/admin/projetos-site';
+  const {items} = await api(path, {privateRoute});
+  const project = items.find(item => item.id === importedProject);
+  assert.deepEqual(project.objetivos, ['Organizar oficinas', 'Preparar a agenda']);
+  assert.deepEqual((await pg.query('SELECT posicao,texto FROM projeto_objetivos WHERE projeto_id=$1 ORDER BY posicao', [importedProject])).rows,
+    [{posicao: 1, texto: 'Organizar oficinas'}, {posicao: 2, texto: 'Preparar a agenda'}]);
+  await assert.rejects(pg.query('INSERT INTO projeto_objetivos VALUES ($1,1,$2)', [importedProject, 'Outro objetivo']), {code: '23505'});
+  await assert.rejects(pg.query('INSERT INTO projeto_objetivos VALUES ($1,1,$2)', [crypto.randomUUID(), 'Sem projeto']), {code: '23503'});
+  const saved = await api(path, {privateRoute, body: {...project, objetivos: ['Novo objetivo']}});
+  assert.deepEqual(saved.item.objetivos, ['Novo objetivo']);
+  const rows = await pg.query('SELECT posicao,texto FROM projeto_objetivos WHERE projeto_id=$1', [importedProject]);
+  assert.deepEqual(rows.rows, [{posicao: 1, texto: 'Novo objetivo'}]);
 });

@@ -7,7 +7,10 @@ const PROJECT_ID = /^(?:[1-9]\d{0,8}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9
 const PROJECT_MEDIA = /^\/midia\/projetos\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/;
 const projectEscape = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const projectHref = id => '/projeto-'+id+'.html';
-const projectRow = row => ({...row,objetivos:JSON.parse(row.objetivos),publicada:!!row.publicada,destaque:!!row.destaque});
+const projectRow = ({objetivos_relacionais,...row}) => ({...row,objetivos:JSON.parse(objetivos_relacionais??row.objetivos),publicada:!!row.publicada,destaque:!!row.destaque});
+const projectSelect = env => 'SELECT p.*'+(env.NORMALIZED_DATA
+ ? ",(SELECT COALESCE(json_agg(o.texto ORDER BY o.posicao)::text,'[]') FROM projeto_objetivos o WHERE o.projeto_id=p.id) AS objetivos_relacionais"
+ : '')+' FROM projetos_publicos p';
 const projectAudit = (env,req,action,id,version) => {
  const values=[crypto.randomUUID(),req.headers.get('oai-authenticated-user-id'),action,id,new Date().toISOString()];
  return Number.isSafeInteger(version)?env.DB.prepare('INSERT INTO auditoria(id,ator,acao,registro_id,criado_em) SELECT ?,?,?,?,? WHERE EXISTS (SELECT 1 FROM projetos_publicos WHERE id=? AND versao=?)').bind(...values,id,version):env.DB.prepare('INSERT INTO auditoria(id,ator,acao,registro_id,criado_em) VALUES(?,?,?,?,?)').bind(...values);
@@ -58,7 +61,7 @@ async function projectAdminApi(req,env,path) {
  }
  await ensurePublicProjects(env);
  if(path==='/api/admin/projetos-site'&&req.method==='GET'){
-  const result=await env.DB.prepare('SELECT * FROM projetos_publicos ORDER BY ordem,criado_em,id').all();
+  const result=await env.DB.prepare(projectSelect(env)+' ORDER BY ordem,criado_em,id').all();
   return json({items:result.results.map(projectRow),capas:PROJECT_DEFAULT_COVERS});
  }
  if(path==='/api/admin/projetos-site/excluir'&&req.method==='POST'){
@@ -93,7 +96,7 @@ async function projectAdminApi(req,env,path) {
    const sqlFields=['id',...Object.keys(fields),'objetivos','situacao','data_inicio','data_fim','publicada','destaque','ordem','criado_em','atualizado_em'];
    await env.DB.batch([env.DB.prepare('INSERT INTO projetos_publicos('+sqlFields.join(',')+') VALUES('+sqlFields.map(()=>'?').join(',')+')').bind(id,...Object.values(values),JSON.stringify(b.objetivos.map(v=>v.trim())),b.situacao,b.data_inicio||null,b.data_fim||null,b.publicada?1:0,b.destaque?1:0,b.ordem,now,now),projectAudit(env,req,b.publicada?'publicar_projeto':'salvar_rascunho_projeto',id)]);
   }
-  const item=await env.DB.prepare('SELECT * FROM projetos_publicos WHERE id=?').bind(id).first();return json({ok:true,item:projectRow(item),url:projectHref(id)},b.id?200:201);
+  const item=await env.DB.prepare(projectSelect(env)+' WHERE p.id=?').bind(id).first();return json({ok:true,item:projectRow(item),url:projectHref(id)},b.id?200:201);
  }
  return json({error:'Recurso não encontrado.'},404);
  }catch(e){if(e instanceof RangeError)return json({error:e.message},413);if(e instanceof SyntaxError)return json({error:'Dados inválidos. Confira o formulário.'},400);throw e;}
@@ -131,13 +134,13 @@ async function publicProjectPage(req,env,url) {
  await ensurePublicProjects(env);
  if(detail){
   const id=detail[1],preview=url.searchParams.get('preview')==='1'&&admin(req);
-  const row=PROJECT_ID.test(id)?await env.DB.prepare('SELECT * FROM projetos_publicos WHERE id=?'+(preview?'':' AND publicada=1')).bind(id).first():null;
+  const row=PROJECT_ID.test(id)?await env.DB.prepare(projectSelect(env)+' WHERE p.id=?'+(preview?'':' AND publicada=1')).bind(id).first():null;
   let html=projectAssetText('/projeto-1.html');
   if(!row){html=html.replace(/<title>[\s\S]*?<\/title>/,'<title>Projeto não disponível | Instituto Mais Amor</title>').replace(/<main\b[^>]*>[\s\S]*?<\/main>/,'<main id="conteudo" tabindex="-1"><section class="section"><div class="wrap"><h1>Projeto não disponível</h1><p>Este projeto não está publicado. Explore os projetos disponíveis do Instituto.</p><a class="button" href="/projetos.html">Conhecer os projetos ↗</a></div></section></main>');return projectHtml(req,html,404);}
   const p=projectRow(row),updates=await projectUpdatesHtml(env,p,preview,url);html=html.replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+projectEscape(p.titulo)+' | Instituto Mais Amor</title>').replace(/<meta name="description" content="[^"]*">/,()=>'<meta name="description" content="'+projectEscape(p.resumo)+'">').replace(/<meta property="og:title" content="[^"]*">/,()=>'<meta property="og:title" content="'+projectEscape(p.titulo)+' | Instituto Mais Amor">').replace(/<meta property="og:description" content="[^"]*">/,()=>'<meta property="og:description" content="'+projectEscape(p.resumo)+'">').replace(/<main\b[^>]*>[\s\S]*?<\/main>/,()=>'<main id="conteudo" tabindex="-1">'+projectDetail(p,preview)+updates+'</main>');
   html=html.replace('</head>',()=>'<link rel="canonical" href="'+projectEscape(url.origin+projectHref(p.id))+'">'+(p.capa?'<meta property="og:image" content="'+projectEscape(url.origin+p.capa)+'">':'')+'</head>');return projectHtml(req,html,200,preview);
  }
- const rows=(await env.DB.prepare('SELECT * FROM projetos_publicos WHERE publicada=1 ORDER BY ordem,criado_em,id').all()).results.map(projectRow);
+ const rows=(await env.DB.prepare(projectSelect(env)+' WHERE publicada=1 ORDER BY ordem,criado_em,id').all()).results.map(projectRow);
  if(isSitemap){let xml=projectAssetText('/sitemap.xml').replace(/<url>\s*<loc>[^<]*\/(?:projeto-[^<]*|(?:admin|transparencia)(?:\.html)?)<\/loc>[\s\S]*?<\/url>/g,'');xml=xml.replace('</urlset>',rows.map(p=>'<url><loc>'+projectEscape(url.origin+projectHref(p.id))+'</loc><lastmod>'+p.atualizado_em.slice(0,10)+'</lastmod></url>').join('')+await publicUpdateSitemap(env,url.origin)+'</urlset>');return new Response(req.method==='HEAD'?null:xml,{headers:{...safeHeaders,'Content-Type':'application/xml; charset=utf-8'}});}
  let html=projectAssetText(isHome?'/index.html':'/projetos.html');
  const items=isHome?rows.filter(p=>p.destaque).slice(0,3):rows;

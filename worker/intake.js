@@ -41,7 +41,10 @@ function intakeValidate(body){
 async function handleIntakeAdmin(req,env,path,url){
  if(path!=='/api/admin/formularios'||req.method!=='GET')return;
  const type=(url.searchParams.get('tipo')||'').slice(0,30),state=(url.searchParams.get('situacao')||'').slice(0,30),region=(url.searchParams.get('regiao')||'').trim().slice(0,100),interest=(url.searchParams.get('interesse')||'').slice(0,100),search=(url.searchParams.get('busca')||'').trim().slice(0,100),page=Math.max(1,Math.min(10000,Math.floor(Number(url.searchParams.get('pagina'))||1)));
- const where=`WHERE c.tipo IN ('voluntariado','ajudante','acolhimento','parcerias','contato') AND (?='' OR c.tipo=?) AND (?='' OR c.situacao=?) AND (?='' OR c.regiao LIKE ?) AND (?='' OR EXISTS (SELECT 1 FROM json_tree(CASE WHEN json_valid(c.dados_formulario) THEN c.dados_formulario ELSE '{}' END) WHERE atom=?)) AND (?='' OR c.nome LIKE ? OR c.contato LIKE ? OR c.organizacao LIKE ?)`;
+ const interestFilter=env.NORMALIZED_DATA
+  ?'SELECT 1 FROM cadastro_opcoes opcao WHERE opcao.cadastro_id=c.id AND opcao.codigo=?'
+  :"SELECT 1 FROM json_tree(CASE WHEN json_valid(c.dados_formulario) THEN c.dados_formulario ELSE '{}' END) WHERE atom=?";
+ const where=`WHERE c.tipo IN ('voluntariado','ajudante','acolhimento','parcerias','contato') AND (?='' OR c.tipo=?) AND (?='' OR c.situacao=?) AND (?='' OR c.regiao LIKE ?) AND (?='' OR EXISTS (${interestFilter})) AND (?='' OR c.nome LIKE ? OR c.contato LIKE ? OR c.organizacao LIKE ?)`;
  const args=[type,type,state,state,region,'%'+region+'%',interest,interest,search,...Array(3).fill('%'+search+'%')];
  const rows=await env.DB.prepare('SELECT c.* FROM cadastros c '+where+' ORDER BY c.criado_em DESC,c.id LIMIT 30 OFFSET ?').bind(...args,(page-1)*30).all();
  const count=await env.DB.prepare('SELECT count(*) AS total FROM cadastros c '+where).bind(...args).first();

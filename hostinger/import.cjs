@@ -76,7 +76,7 @@ async function importRows(client, snapshot, definition, role) {
     const roleName = identifier(role);
     await client.query('GRANT USAGE ON SCHEMA ' + schemaName + ' TO ' + roleName);
     await client.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ' + schemaName + ' TO ' + roleName);
-    for (const table of Object.keys(definition.tables)) {
+    for (const table of definition.protectedTables) {
       await client.query('CREATE POLICY hostinger_application ON ' + identifier(table) + ' FOR ALL TO ' +
         roleName + ' USING (true) WITH CHECK (true)');
     }
