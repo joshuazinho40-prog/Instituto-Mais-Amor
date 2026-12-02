@@ -12,3 +12,5 @@ dist/.openai/
 *.sqlite-*
 *.db
 *.db-*
+
+hostinger-dist/

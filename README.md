@@ -29,6 +29,8 @@ A prévia usa SQLite em memória e uma conta fictícia em `http://127.0.0.1:8765
 
 ## Migração para a Hostinger
 
+A [prévia de implantação na Hostinger](docs/04-previa-hostinger.md) tem um servidor Node.js próprio e configurações para um endereço temporário.
+
 Aponte a análise do hPanel para a branch **`main`**. O projeto atual usa um **Cloudflare Worker** no ChatGPT Sites. `npm run build` gera esse Worker. A entrada `dist/server/index.js` não é um servidor HTTP Node.js autônomo.
 
 | Componente | O que a migração precisa tratar |
