@@ -21,7 +21,8 @@ cpSync(join(source, 'assets'), join(publicDir, 'assets'), {
   recursive: true,
   filter: (path) => !path.endsWith('/chamada-instituto-vertical.mp4'),
 });
-for (const file of ['server.cjs', 'package.json', 'package-lock.json']) {
+mkdirSync(join(output, 'hostinger'));
+for (const file of ['server.cjs', 'hostinger/app.cjs', 'package.json', 'package-lock.json']) {
   copyFileSync(join(root, file), join(output, file));
 }
 console.log('Prévia pública preparada em hostinger-dist.');

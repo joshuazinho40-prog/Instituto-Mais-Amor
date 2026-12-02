@@ -1,7 +1,8 @@
 const assert = require('node:assert/strict');
+const {spawn} = require('node:child_process');
 const {once} = require('node:events');
 const {after, before, test} = require('node:test');
-const {createApp} = require('./../hostinger-dist/server.cjs');
+const {createApp} = require('../hostinger-dist/hostinger/app.cjs');
 
 let server;
 let origin;
@@ -76,4 +77,23 @@ test('vídeo mantém a requisição por intervalo e o catálogo tem página de r
   const catalog = await fetch(origin + '/projetos.html');
   assert.equal(catalog.status, 200);
   assert.match(await catalog.text(), /Prévia da Hostinger/);
+});
+
+test('o arquivo de entrada inicia o servidor ao ser carregado por outro processo', {timeout: 5000}, async () => {
+  const child = spawn(process.execPath, ['-e', 'require("./hostinger-dist/server.cjs")'], {
+    env: {...process.env, PORT: '0'},
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  const exit = once(child, 'exit');
+  try {
+    const [line] = await once(child.stdout, 'data');
+    const port = line.toString().match(/porta (\d+)/)?.[1];
+    assert.ok(port);
+    const response = await fetch('http://127.0.0.1:' + port + '/healthz');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {status: 'ok', ambiente: 'teste'});
+  } finally {
+    child.kill();
+    await exit;
+  }
 });
