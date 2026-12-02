@@ -2,6 +2,7 @@ const {createHash} = require('node:crypto');
 const {readFile, stat} = require('node:fs/promises');
 const {join, resolve, sep} = require('node:path');
 const {identifier, schemaName} = require('./schema.cjs');
+const {bootstrapMarker, schemaMarkerStatement} = require('./bootstrap.cjs');
 const {poolFor} = require('./database.cjs');
 const {privateBucket} = require('./storage.cjs');
 
@@ -60,7 +61,18 @@ async function importRows(client, snapshot, definition, role) {
   validateSnapshot(snapshot, definition.tables);
   await client.query('BEGIN');
   try {
-    for (const sql of definition.statements) await client.query(sql);
+    await client.query("SELECT pg_advisory_xact_lock(hashtext('instituto_importacao_hostinger'))");
+    if (await verifyTarget(client, definition)) {
+      const tables = definition.protectedTables.map(table => identifier(schemaName) + '.' + identifier(table));
+      await client.query('LOCK TABLE ' + tables.join(', ') + ' IN SHARE ROW EXCLUSIVE MODE');
+      for (const table of tables) {
+        const [{ocupada}] = (await client.query('SELECT EXISTS(SELECT 1 FROM ' + table + ') AS ocupada')).rows;
+        if (ocupada) throw new Error('O esquema preparado já contém registros. A importação foi interrompida.');
+      }
+      await client.query('SET LOCAL search_path = ' + identifier(schemaName));
+    } else {
+      for (const sql of definition.statements) await client.query(sql);
+    }
     for (const name of importOrder(definition.tables)) {
       const {columns} = definition.tables[name];
       const rows = snapshot.tables[name];
@@ -82,11 +94,24 @@ async function importRows(client, snapshot, definition, role) {
     }
     const [{name}] = (await client.query('SELECT current_database() AS name')).rows;
     await client.query('ALTER ROLE ' + roleName + ' IN DATABASE ' + identifier(name) + ' SET search_path TO ' + schemaName);
+    await client.query(schemaMarkerStatement(definition, 'importado'));
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
   }
+}
+
+async function verifyTarget(client, definition) {
+  const {rows} = await client.query(
+    "SELECT obj_description(oid, 'pg_namespace') AS marker FROM pg_namespace WHERE nspname = $1",
+    [schemaName]
+  );
+  if (!rows.length) return false;
+  if (rows[0].marker !== bootstrapMarker(definition) + ':preparado') {
+    throw new Error('O destino não contém uma instalação vazia compatível com esta versão.');
+  }
+  return true;
 }
 
 async function verifyUpload(bucket, root, snapshot, objects) {
@@ -132,8 +157,7 @@ async function main() {
   let client;
   try {
     client = await pool.connect();
-    const [{exists}] = (await client.query("SELECT EXISTS(SELECT 1 FROM pg_namespace WHERE nspname='instituto')")).rows;
-    if (exists) throw new Error('O banco de destino já contém o esquema do Instituto.');
+    await verifyTarget(client, definition);
     await verifyUpload(bucket, filesDirectory, snapshot, objects);
     await importRows(client, snapshot, definition, process.env.IMA_DB_ROLE);
     console.log(Object.keys(definition.tables).length + ' tabelas conferidas e ' + objects.length + ' arquivos verificados.');

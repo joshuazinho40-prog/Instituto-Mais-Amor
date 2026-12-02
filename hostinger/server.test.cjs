@@ -1,9 +1,12 @@
 const assert = require('node:assert/strict');
 const {once} = require('node:events');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
 const {after, before, test} = require('node:test');
 const {PGlite} = require('@electric-sql/pglite');
 const {createApp} = require('./app.cjs');
 const {database} = require('./database.cjs');
+const {bootstrapSql} = require('./bootstrap.cjs');
 const {importRows} = require('./import.cjs');
 const definition = require('../hostinger-dist/hostinger/schema.json');
 
@@ -35,7 +38,12 @@ before(async () => {
     situacao: 'planejamento', capa: '', capa_alt: '', capa_credito: '', publicada: 0,
     destaque: 0, ordem: 0, versao: 1, criado_em: '2026-10-01', atualizado_em: '2026-10-01',
   }];
-  await importRows(migration, {version: 1, tables, files: []}, definition, 'instituto_web');
+  const bootstrap = readFileSync(join(__dirname, 'estrutura-inicial.sql'), 'utf8');
+  assert.equal(bootstrap, bootstrapSql(definition));
+  await pg.exec(bootstrap);
+  const snapshot = {version: 1, tables, files: []};
+  await importRows(migration, snapshot, definition, 'instituto_web');
+  await assert.rejects(importRows(migration, snapshot, definition, 'instituto_web'), /instalação vazia compatível/);
   await pg.exec('SET ROLE visitante');
   await assert.rejects(pg.query('SELECT * FROM instituto.cadastros'), {code: '42501'});
   await assert.rejects(pg.query('SELECT * FROM instituto.cadastro_opcoes'), {code: '42501'});

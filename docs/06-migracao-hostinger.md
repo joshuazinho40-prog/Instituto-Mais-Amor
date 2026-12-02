@@ -11,7 +11,9 @@ A aplicação Node.js serve o site público, a Central de Pedidos, o voluntariad
 
 Execute `npm ci`, `npm run build` e `node hostinger/import.cjs /pasta-protegida/inventario.json /pasta-protegida/objetos`. O primeiro argumento contém `version: 1`, `tables` com uma lista por tabela e `files` com `key`, `size` e `sha256`. O segundo contém os objetos nos caminhos do inventário. O estatuto usa `institucional/estatuto-social.pdf`.
 
-O importador verifica as cópias dos objetos antes de criar o esquema e importar as linhas em uma transação. A importação usa `MIGRATION_DATABASE_URL` com a conexão administrativa e `IMA_DB_ROLE` com o nome da role exclusiva da aplicação. Use as demais variáveis de conexão e armazenamento da tabela abaixo. As credenciais administrativas do PostgreSQL são necessárias apenas na importação.
+O [SQL de instalação](../hostinger/estrutura-inicial.sql) do mesmo commit pode ser executado no SQL Editor. Ele instala o esquema privado sem dados e registra a versão da estrutura. Para atualizar esse arquivo após mudar o esquema, execute `node hostinger/bootstrap.cjs > hostinger/estrutura-inicial.sql`. O importador verifica as cópias dos objetos e importa as linhas em uma transação. Ele cria o esquema quando necessário ou usa a instalação compatível previamente criada, desde que todas as tabelas estejam vazias. O importador recusa versões diferentes e esquemas já preenchidos.
+
+A importação usa `MIGRATION_DATABASE_URL` com a conexão administrativa e `IMA_DB_ROLE` com o nome da role exclusiva da aplicação. Use as demais variáveis de conexão e armazenamento da tabela abaixo. As credenciais administrativas do PostgreSQL são necessárias apenas na importação.
 
 ## Publicação
 
