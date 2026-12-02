@@ -116,7 +116,7 @@ async function crmRequestList(env,url){
  const page=crmPagination(url);
  const group=url.searchParams.get('fila')||'todos';
  const groups={
-  todos:'1',recebidos:"a.id IS NULL AND "+crmReceiptStage+"='novo'",
+  todos:'1=1',recebidos:"a.id IS NULL AND "+crmReceiptStage+"='novo'",
   pendentes:crmRequestStage+" NOT IN ('novo','arquivado','concluido')",
   concluidos:crmRequestStage+"='concluido'",arquivados:crmRequestStage+"='arquivado'",
  };
@@ -462,7 +462,7 @@ async function crmCreateVolunteer(req,env,body){
    VALUES(?,'voluntariado','voluntario',?,?,?,?,?,'concluido',?,?)`)
    .bind(cid,nome,contato,regiao,JSON.stringify(answers),'cadastro-administrativo-2026-11',now,now),
   crmGuardedInsert(env,'op_voluntarios',['id','cadastro_id','etapa',...Object.keys(conversation),'criado_em','atualizado_em'],
-   [id,cid,'aprovado',...Object.values(conversation),now,now],'1'),
+   [id,cid,'aprovado',...Object.values(conversation),now,now],'1=1'),
   crmUpsert(env,'op_apoios',caseId,{cadastro_id:cid,etapa:'concluido',formulario_geral:1},now),
   crmMovement(env,req,caseId,'crm_voluntario_cadastro_manual','Voluntário cadastrado após a conversa inicial. Área: '+conversation.area_atuacao+'.',now),
   crmAudit(env,req,'crm_voluntario_cadastro_manual',id,now),
@@ -625,13 +625,13 @@ async function crmSaveCase(req,env,b,triageAccount=null){
  if(area)stmts.push(opsInsertResponsibleArea(env,area,now));
  // Claim a per-attempt nonce before any dependent write. Timestamp equality alone is not a race-safe token.
  if(old){if(oldDetails)stmts.push(env.DB.prepare('UPDATE crm_apoio_detalhes SET servico_id=?,prioridade=?,prazo=?,versao=? WHERE apoio_id=? AND versao=? AND EXISTS(SELECT 1 FROM op_apoios WHERE id=? AND atualizado_em=?)'+identityGuard).bind(service.id,priority,deadline,attempt,id,oldDetails.versao,id,old.atualizado_em,...identityArgs));else stmts.push(env.DB.prepare('INSERT INTO crm_apoio_detalhes(apoio_id,servico_id,prioridade,prazo,versao) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM op_apoios WHERE id=? AND atualizado_em=?)'+identityGuard+' ON CONFLICT(apoio_id) DO NOTHING').bind(id,service.id,priority,deadline,attempt,id,old.atualizado_em,...identityArgs));}
- const beforeGuard=old?claimGuard:'1',beforeArgs=old?claimArgs:[];
+ const beforeGuard=old?claimGuard:'1=1',beforeArgs=old?claimArgs:[];
  if(newPerson){stmts.push(crmGuardedInsert(env,'crm_pessoas',['id','nome','ativo','criado_em','atualizado_em'],[personID,personName,1,now,now],beforeGuard,beforeArgs),...contacts.map(c=>crmGuardedInsert(env,'crm_pessoa_contatos',['pessoa_id','tipo','valor'],[personID,c.tipo,c.valor],beforeGuard,beforeArgs)));}
  if(newSource)stmts.push(crmNewSource(env,sourceID,personName,contacts,now));
  const values={cadastro_id:sourceID,projeto_id:projectID,projeto_publico_id:publicProjectID,profissional_id:professionalID,etapa,proxima_acao:nextAction,notas:notes};const coreIndex=stmts.length;
  if(old)stmts.push(env.DB.prepare('UPDATE op_apoios SET '+Object.keys(values).map(k=>k+'=?').join(',')+',atualizado_em=? WHERE id=? AND atualizado_em=? AND '+claimGuard).bind(...Object.values(values),now,id,old.atualizado_em,...claimArgs));else if(triage||mapping){
   const access=triageAccount?' AND '+teamTriagePermission:'';
-  const sourceGuard=triage?'EXISTS(SELECT 1 FROM cadastros c WHERE c.id=? AND '+crmReceivedScope+access+')':'1';
+  const sourceGuard=triage?'EXISTS(SELECT 1 FROM cadastros c WHERE c.id=? AND '+crmReceivedScope+access+')':'1=1';
   stmts.push(crmGuardedInsert(env,'op_apoios',['id',...Object.keys(values),'criado_em','atualizado_em'],
    [id,...Object.values(values),now,now],sourceGuard+identityGuard,[...(triage?[sourceID]:[]),...(triageAccount?[triageAccount]:[]),...identityArgs]));
  }else stmts.push(crmUpsert(env,'op_apoios',id,values,now));
@@ -683,7 +683,7 @@ async function crmSaveReferral(req,env,body){
   crmAssert(!existing,'Já existe um encaminhamento ativo. Atualize-o antes de criar outro.',409);
  }
  const now=new Date(Math.max(Date.now(),Date.parse(support.atualizado_em)+1,(old?Date.parse(old.atualizado_em)+1:0))).toISOString();
- const caseGuard=active?"EXISTS(SELECT 1 FROM op_apoios WHERE id=? AND etapa NOT IN ('arquivado','concluido'))":'1';
+ const caseGuard=active?"EXISTS(SELECT 1 FROM op_apoios WHERE id=? AND etapa NOT IN ('arquivado','concluido'))":'1=1';
  const guardArgs=active?[caseID]:[];
  const values=[caseID,unitID,professionalID,status,returnDate,notes,channel,sentOn];
  const write=old

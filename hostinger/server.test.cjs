@@ -1,99 +1,152 @@
 const assert = require('node:assert/strict');
-const {spawn} = require('node:child_process');
 const {once} = require('node:events');
 const {after, before, test} = require('node:test');
-const {createApp} = require('../hostinger-dist/hostinger/app.cjs');
+const {PGlite} = require('@electric-sql/pglite');
+const {createApp} = require('./app.cjs');
+const {database} = require('./database.cjs');
+const {importRows} = require('./import.cjs');
+const definition = require('../hostinger-dist/hostinger/schema.json');
 
+const publicOrigin = 'https://instituto.example.test';
+const owner = {id: 'f051be9b-69ea-4e0f-8fe8-70a0c37420f3', email: 'owner@example.test', role: 'authenticated', email_confirmed_at: '2026-11-25'};
+const pg = new PGlite();
+const query = (sql, args) => pg.query(sql, args).catch(error => {
+  if (process.env.IMA_TEST_SQL === '1') console.error(error.code, error.message, sql);
+  throw error;
+});
+const pool = {query, connect: async () => ({
+  query,
+  release() {},
+})};
 let server;
 let origin;
-const requests = [];
-const live = 'https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site';
+let authCookie;
 
 before(async () => {
-  server = createApp({fetchPublic: async (url, options) => {
-    requests.push({url, options});
-    if (url.pathname === '/') {
-      return new Response('<html><body><h1>Instituto Mais Amor</h1></body></html>', {
-        headers: {'content-type': 'text/html', 'Set-Cookie': 'sessao=ignorar'},
-      });
-    }
-    if (url.pathname === '/api/impacto') {
-      return Response.json({indicadores: []});
-    }
-    if (url.pathname === '/media/chamada.mp4') {
-      return new Response('abc', {status: 206, headers: {
-        'content-type': 'video/mp4', 'content-range': 'bytes 0-2/32', 'accept-ranges': 'bytes',
-      }});
-    }
-    throw new Error('Falha simulada');
-  }}).listen(0, '127.0.0.1');
+  const migration = await pool.connect();
+  await pg.exec('CREATE ROLE instituto_web LOGIN NOSUPERUSER NOBYPASSRLS; CREATE ROLE visitante LOGIN');
+  const tables = Object.fromEntries(Object.keys(definition.tables).map(table => [table, []]));
+  tables.site_configuracoes = [{chave: 'implantacao', valor: 'conferida'}];
+  await importRows(migration, {version: 1, tables, files: []}, definition, 'instituto_web');
+  await pg.exec('SET ROLE visitante');
+  await assert.rejects(pg.query('SELECT * FROM instituto.cadastros'), {code: '42501'});
+  await pg.exec('SET ROLE instituto_web; SET search_path TO instituto');
+  process.env.IMA_ADMIN_EMAIL = owner.email;
+  const worker = (await import('../hostinger-dist/hostinger/site.mjs')).default;
+  server = createApp({
+    worker, origin: publicOrigin, env: {DB: database(pool), LOGIN_PATH: '/entrar'},
+    auth: {ownerId: owner.id, ownerEmail: owner.email, supabaseUrl: 'https://auth.example.test',
+      publishableKey: 'public-test-key', request: async (url, options) => {
+        if (url.pathname.endsWith('/token')) {
+          const credentials = JSON.parse(options.body);
+          if (credentials.email === owner.email && credentials.password === 'Senha fictícia') {
+            return Response.json({user: owner, access_token: 'ficticio.validado.jwt', expires_in: 1800});
+          }
+        }
+        if (url.pathname.endsWith('/user') && options.headers.Authorization === 'Bearer ficticio.validado.jwt') {
+          return Response.json(owner);
+        }
+        return new Response(null, {status: 401});
+      },
+    },
+  }).listen(0, '127.0.0.1');
   await once(server, 'listening');
   origin = 'http://127.0.0.1:' + server.address().port;
 });
+
 after(async () => {
-  if (server) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  if (server) await new Promise(resolve => server.close(resolve));
+  await pg.close();
 });
 
-test('página inicial exibe a prévia e os módulos locais ficam disponíveis', async () => {
-  const home = await fetch(origin + '/', {headers: {Cookie: 'sessao=teste'}});
-  assert.equal(home.status, 200);
-  assert.equal(home.headers.get('x-robots-tag'), 'noindex, nofollow');
-  assert.equal(home.headers.get('set-cookie'), null);
-  assert.match(await home.text(), /Prévia da Hostinger/);
-  assert.equal(requests.at(-1).options.headers.Cookie, undefined);
-  for (const file of ['app.js', 'config.js', 'intake.js', 'intake-options.js', 'hero-video.js', 'brand-blue.css']) {
-    assert.equal((await fetch(origin + '/' + file)).status, 200, file);
-  }
-});
-
-test('formulários e painel abrem no site oficial', async () => {
-  for (const [path, destination] of [
-    ['/acolhimento.html', '/acolhimento.html'], ['/parcerias', '/parcerias.html'],
-    ['/voluntariado.html', '/voluntariado.html'], ['/contato', '/contato.html'],
-    ['/admin.html', '/admin'], ['/equipe', '/equipe'],
-  ]) {
-    const response = await fetch(origin + path, {redirect: 'manual'});
-    assert.equal(response.status, 302);
-    assert.equal(response.headers.get('location'), live + destination);
-  }
-});
-
-test('somente consultas públicas chegam ao site oficial', async () => {
-  const count = requests.length;
-  const write = await fetch(origin + '/api/cadastros', {method: 'POST', body: '{}'});
-  assert.equal(write.status, 405);
-  for (const path of ['/api/admin/documentos', '/api/anexos/123', '/server.cjs']) {
-    assert.equal((await fetch(origin + path)).status, 404);
-  }
-  assert.equal(requests.length, count);
-  assert.deepEqual(await (await fetch(origin + '/api/impacto')).json(), {indicadores: []});
-});
-
-test('vídeo mantém a requisição por intervalo e o catálogo tem página de reserva', async () => {
-  const video = await fetch(origin + '/media/chamada.mp4', {headers: {Range: 'bytes=0-2'}});
-  assert.equal(video.status, 206);
-  assert.equal(await video.text(), 'abc');
-  assert.equal(requests.at(-1).options.headers.Range, 'bytes=0-2');
-  const catalog = await fetch(origin + '/projetos.html');
-  assert.equal(catalog.status, 200);
-  assert.match(await catalog.text(), /Prévia da Hostinger/);
-});
-
-test('o arquivo de entrada inicia o servidor ao ser carregado por outro processo', {timeout: 5000}, async () => {
-  const child = spawn(process.execPath, ['-e', 'require("./hostinger-dist/server.cjs")'], {
-    env: {...process.env, PORT: '0'},
-    stdio: ['ignore', 'pipe', 'inherit'],
+async function api(path, {body, method = body ? 'POST' : 'GET', privateRoute = false, status = 200} = {}) {
+  const response = await fetch(origin + path, {method,
+    headers: {Origin: publicOrigin, 'Content-Type': 'application/json', ...(privateRoute ? {Cookie: authCookie} : {})},
+    ...(body ? {body: JSON.stringify(body)} : {}),
   });
-  const exit = once(child, 'exit');
-  try {
-    const [line] = await once(child.stdout, 'data');
-    const port = line.toString().match(/porta (\d+)/)?.[1];
-    assert.ok(port);
-    const response = await fetch('http://127.0.0.1:' + port + '/healthz');
-    assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), {status: 'ok', ambiente: 'teste'});
-  } finally {
-    child.kill();
-    await exit;
+  const data = await response.json();
+  assert.equal(response.status, status, path + ' ' + JSON.stringify(data));
+  return data;
+}
+
+test('site público, formulários e sitemap usam o próprio servidor', async () => {
+  assert.match(await (await fetch(origin + '/')).text(), /Instituto Mais Amor/);
+  for (const path of ['/acolhimento', '/parcerias', '/voluntariado.html', '/contato', '/projetos', '/acoes']) {
+    assert.equal((await fetch(origin + path, {redirect: 'manual'})).status, 200, path);
   }
+  const sitemap = await (await fetch(origin + '/sitemap.xml')).text();
+  assert.match(sitemap, /instituto\.example\.test/);
+  assert.doesNotMatch(sitemap, /chatgpt\.site/);
+  assert.equal((await fetch(origin + '/healthz')).status, 200);
+});
+
+test('login próprio valida a sessão e rejeita identidade fornecida pelo visitante', async () => {
+  const redirect = await fetch(origin + '/admin', {redirect: 'manual'});
+  assert.equal(redirect.headers.get('location'), publicOrigin + '/entrar?return_to=%2Fadmin');
+  const spoofed = await fetch(origin + '/api/admin/overview',
+    {headers: {'oai-authenticated-user-id': owner.id, 'oai-authenticated-user-email': owner.email}});
+  assert.equal(spoofed.status, 403);
+  const login = await fetch(origin + '/entrar', {
+    method: 'POST', redirect: 'manual', headers: {Origin: publicOrigin},
+    body: new URLSearchParams({email: owner.email, senha: 'Senha fictícia', destino: '/admin'}),
+  });
+  assert.equal(login.status, 303);
+  const setCookie = login.headers.get('set-cookie');
+  assert.match(setCookie, /HttpOnly/);
+  assert.match(setCookie, /Secure/);
+  authCookie = setCookie.split(';')[0];
+  const admin = await fetch(origin + '/admin', {headers: {Cookie: authCookie}});
+  assert.equal(admin.status, 200);
+  assert.match(await admin.text(), /Sair da conta/);
+});
+
+test('formulário público segue da entrada até a conclusão no PostgreSQL', async () => {
+  const mensagem = 'Mensagem fictícia sobre o projeto.';
+  const {protocolo} = await api('/api/cadastros', {status: 201, body: {
+    nome: 'Pessoa fictícia', contato: 'pessoa@example.test', organizacao: '', mensagem, ciente: true,
+    tipo: 'contato', perfil: 'contato', regiao: '', canal_retorno: 'email', horario_retorno: 'tarde',
+    formulario_versao: '2026-11-25.1', dados_formulario: {assunto: 'projetos'},
+  }});
+  const privateRoute = true;
+  const list = '/api/admin/crm/pedidos';
+  assert.equal((await api(list + '?fila=recebidos', {privateRoute})).items[0].cadastro_id, protocolo);
+  assert.equal((await api('/api/admin/formularios?interesse=projetos', {privateRoute})).total, 1);
+  await assert.rejects(pg.query('UPDATE cadastros SET mensagem=$1 WHERE id=$2', ['Alterada', protocolo]),
+    /formulario_original_somente_leitura/);
+  await api('/api/admin/crm/ficha-recebida', {privateRoute, body: {id: protocolo}});
+  const path = '/api/admin/crm/formularios/andamento';
+  const {id} = await api(path, {privateRoute, body: {
+    cadastro_id: protocolo, acao: 'analisar', destino: 'Equipe de projetos', registro: 'Confirmar disponibilidade.',
+  }});
+  const ongoing = await api('/api/admin/crm/casos/' + id, {privateRoute});
+  assert.equal(ongoing.cadastro.mensagem, mensagem);
+  await api(path, {privateRoute, body: {
+    id, atualizado_em: ongoing.item.atualizado_em, acao: 'concluir', registro: 'Orientações concluídas.',
+  }});
+  const complete = await api(list + '?fila=concluidos', {privateRoute});
+  assert.equal(complete.items[0].id, id);
+  assert.equal((await api('/api/impacto')).totais.cadastros, 1);
+});
+
+test('agenda, voluntariado, parcerias e auditoria gravam no próprio banco', async () => {
+  const privateRoute = true;
+  const today = new Date().toISOString().slice(0, 10);
+  const {id} = await api('/api/admin/operacao-calendario', {privateRoute, body: {
+    criar_id: crypto.randomUUID(), titulo: 'Oficina fictícia', data_local: today, hora_local: '09:30',
+    situacao: 'planejado', categoria: 'compromisso', local: 'Sala de teste', descricao: '',
+  }});
+  assert.ok(id);
+  const audit = await api('/api/admin/atividade', {privateRoute});
+  assert.ok(audit.items.some(row => row.registro_id === id));
+  const partnerPath = '/api/admin/impacto/parcerias';
+  const partner = {id: crypto.randomUUID(), nome: 'Parceiro fictício', contribuicao: 'Doações', publicada: false, versao: 0};
+  await api(partnerPath, {privateRoute, body: partner});
+  await api(partnerPath, {privateRoute, body: {...partner, versao: 1, publicada: true}});
+  assert.deepEqual((await api('/api/impacto')).parcerias, [{nome: partner.nome, logo: null}]);
+  await api('/api/admin/crm/voluntarios/cadastrar', {privateRoute, status: 201, body: {
+    id: crypto.randomUUID(), nome: 'Voluntário fictício', contato: 'voluntario@example.test',
+    regiao: 'Samambaia, Brasília', motivacao: 'Ajudar na organização de eventos', area_atuacao: 'Ação social',
+    disponibilidade: 'Sábado de manhã', primeira_atividade: 'Organizar doações', conversa_data: today,
+  }});
+  assert.equal((await api('/api/impacto')).totais.voluntarios, 1);
 });

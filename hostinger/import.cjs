@@ -1,0 +1,151 @@
+const {createHash} = require('node:crypto');
+const {readFile, stat} = require('node:fs/promises');
+const {join, resolve, sep} = require('node:path');
+const {identifier, schemaName} = require('./schema.cjs');
+const {poolFor} = require('./database.cjs');
+const {privateBucket} = require('./storage.cjs');
+
+const version = 1;
+
+function importOrder(tables) {
+  const ordered = [];
+  const visiting = new Set();
+  function visit(table) {
+    if (ordered.includes(table)) return;
+    if (visiting.has(table)) throw new Error('Referência circular no esquema.');
+    visiting.add(table);
+    for (const dependency of tables[table].foreignKeys) {
+      if (dependency !== table) visit(dependency);
+    }
+    visiting.delete(table);
+    ordered.push(table);
+  }
+  for (const table of Object.keys(tables)) visit(table);
+  return ordered;
+}
+
+function validateSnapshot(snapshot, tables) {
+  if (snapshot.version !== version || !snapshot.tables || !snapshot.files || Array.isArray(snapshot.tables)) {
+    throw new Error('Formato de exportação inválido.');
+  }
+  const names = Object.keys(tables);
+  if (Object.keys(snapshot.tables).length !== names.length) throw new Error('A exportação deve incluir todas as tabelas.');
+  for (const name of names) {
+    const rows = snapshot.tables[name];
+    if (!Array.isArray(rows)) throw new Error('Tabela ausente na exportação: ' + name);
+    for (const row of rows) {
+      if (Object.keys(row).length !== tables[name].columns.length || tables[name].columns.some(column => !Object.hasOwn(row, column))) {
+        throw new Error('Colunas incompatíveis na tabela ' + name + '.');
+      }
+    }
+  }
+  const objects = [
+    ...snapshot.tables.projetos_capas.map(row => ({key: row.chave, size: row.tamanho, type: row.tipo})),
+    ...snapshot.tables.anexos.map(row => ({key: row.chave, size: row.tamanho, type: row.mime})),
+    ...snapshot.tables.site_media.map(row => ({key: row.object_key, size: row.tamanho, type: row.mime})),
+  ];
+  const statute = Array.isArray(snapshot.files) && snapshot.files.find(file => file.key === 'institucional/estatuto-social.pdf');
+  if (statute) objects.push({key: statute.key, size: statute.size, type: 'application/pdf'});
+  if (!Array.isArray(snapshot.files) || new Set(snapshot.files.map(item => item.key)).size !== snapshot.files.length ||
+      objects.some(object => !snapshot.files.some(item => item.key === object.key && item.size === object.size))) {
+    throw new Error('Faltam arquivos referenciados no inventário.');
+  }
+  return objects;
+}
+
+async function importRows(client, snapshot, definition, role) {
+  if (!/^[a-z][a-z0-9_]{0,50}$/.test(role) || ['postgres', 'anon', 'authenticated', 'service_role', 'public'].includes(role)) {
+    throw new Error('Defina uma conta de banco exclusiva para a aplicação.');
+  }
+  validateSnapshot(snapshot, definition.tables);
+  await client.query('BEGIN');
+  try {
+    for (const sql of definition.statements) await client.query(sql);
+    for (const name of importOrder(definition.tables)) {
+      const {columns} = definition.tables[name];
+      const rows = snapshot.tables[name];
+      const sql = 'INSERT INTO ' + identifier(name) + '(' + columns.map(identifier).join(',') +
+        ') VALUES (' + columns.map((_, index) => '$' + (index + 1)).join(',') + ')';
+      for (const row of rows) {
+        const values = columns.map(column => name === 'equipe_acessos' && column === 'conta_id' ? null : row[column]);
+        await client.query(sql, values);
+      }
+      const [{total}] = (await client.query('SELECT count(*) AS total FROM ' + identifier(name))).rows;
+      if (Number(total) !== rows.length) throw new Error('Contagem divergente na tabela ' + name + '.');
+    }
+    const roleName = identifier(role);
+    await client.query('GRANT USAGE ON SCHEMA ' + schemaName + ' TO ' + roleName);
+    await client.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA ' + schemaName + ' TO ' + roleName);
+    for (const table of Object.keys(definition.tables)) {
+      await client.query('CREATE POLICY hostinger_application ON ' + identifier(table) + ' FOR ALL TO ' +
+        roleName + ' USING (true) WITH CHECK (true)');
+    }
+    const [{name}] = (await client.query('SELECT current_database() AS name')).rows;
+    await client.query('ALTER ROLE ' + roleName + ' IN DATABASE ' + identifier(name) + ' SET search_path TO ' + schemaName);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  }
+}
+
+async function verifyUpload(bucket, root, snapshot, objects) {
+  for (const file of snapshot.files) {
+    const expected = objects.find(object => object.key === file.key);
+    if (!expected || !/^[a-zA-Z0-9_/-]+\.[a-zA-Z0-9]+$/.test(file.key) ||
+        file.key.split('/').some(segment => !segment) || !/^[a-f0-9]{64}$/.test(file.sha256)) {
+      throw new Error('Inventário contém um arquivo incompatível.');
+    }
+    const path = resolve(root, file.key);
+    if (!path.startsWith(resolve(root) + sep) || (await stat(path)).size !== expected.size) {
+      throw new Error('Arquivo ausente ou incompleto.');
+    }
+    const bytes = await readFile(path);
+    if (createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw new Error('Arquivo divergente da exportação.');
+    const old = await bucket.get(file.key);
+    if (!old) {
+      await bucket.put(file.key, bytes, {httpMetadata: {contentType: expected.type, contentLength: bytes.length}});
+    }
+    const uploaded = old || await bucket.get(file.key);
+    const digest = createHash('sha256');
+    if (!uploaded?.body) throw new Error('O arquivo enviado está indisponível.');
+    for await (const chunk of uploaded.body) digest.update(chunk);
+    if (digest.digest('hex') !== file.sha256) throw new Error('Arquivo divergente no armazenamento de destino.');
+  }
+}
+
+async function main() {
+  const [snapshotPath, filesDirectory] = process.argv.slice(2);
+  if (!snapshotPath || !filesDirectory) throw new Error('Informe o manifesto e a pasta de arquivos.');
+  const needed = ['IMA_DB_ROLE', 'MIGRATION_DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_STORAGE_SECRET_KEY', 'SUPABASE_STORAGE_BUCKET'];
+  for (const variable of needed) if (!process.env[variable]) throw new Error('Variável obrigatória: ' + variable);
+  const snapshot = JSON.parse(await readFile(snapshotPath, 'utf8'));
+  const definition = JSON.parse(await readFile(join(__dirname, '../hostinger-dist/hostinger/schema.json'), 'utf8'));
+  const objects = validateSnapshot(snapshot, definition.tables);
+  const bucket = privateBucket({
+    supabaseUrl: process.env.SUPABASE_URL, secretKey: process.env.SUPABASE_STORAGE_SECRET_KEY, bucket: process.env.SUPABASE_STORAGE_BUCKET,
+  });
+  const connection = new URL(process.env.MIGRATION_DATABASE_URL);
+  for (const setting of ['sslmode', 'sslrootcert', 'sslcert', 'sslkey']) connection.searchParams.delete(setting);
+  const ca = process.env.DATABASE_CA_BASE64 && Buffer.from(process.env.DATABASE_CA_BASE64, 'base64').toString('utf8');
+  const pool = poolFor(connection.href, {rejectUnauthorized: true, ...(ca ? {ca} : {})});
+  let client;
+  try {
+    client = await pool.connect();
+    const [{exists}] = (await client.query("SELECT EXISTS(SELECT 1 FROM pg_namespace WHERE nspname='instituto')")).rows;
+    if (exists) throw new Error('O banco de destino já contém o esquema do Instituto.');
+    await verifyUpload(bucket, filesDirectory, snapshot, objects);
+    await importRows(client, snapshot, definition, process.env.IMA_DB_ROLE);
+    console.log(Object.keys(definition.tables).length + ' tabelas conferidas e ' + objects.length + ' arquivos verificados.');
+  } finally {
+    client?.release();
+    await pool.end();
+  }
+}
+
+if (require.main === module) main().catch(error => {
+  console.error(error.code ? 'Falha na importação. Código ' + error.code + '.' : error.message);
+  process.exitCode = 1;
+});
+
+module.exports = {importRows, validateSnapshot};
