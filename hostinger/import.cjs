@@ -1,4 +1,5 @@
 const {createHash} = require('node:crypto');
+const {createReadStream} = require('node:fs');
 const {readFile, stat} = require('node:fs/promises');
 const {join, resolve, sep} = require('node:path');
 const {identifier, schemaName} = require('./schema.cjs');
@@ -114,7 +115,14 @@ async function verifyTarget(client, definition) {
   return true;
 }
 
-async function verifyUpload(bucket, root, snapshot, objects) {
+async function digestOf(stream) {
+  const digest = createHash('sha256');
+  for await (const chunk of stream) digest.update(chunk);
+  return digest.digest('hex');
+}
+
+async function verifyLocalFiles(root, snapshot, objects) {
+  const files = [];
   for (const file of snapshot.files) {
     const expected = objects.find(object => object.key === file.key);
     if (!expected || !/^[a-zA-Z0-9_/-]+\.[a-zA-Z0-9]+$/.test(file.key) ||
@@ -125,28 +133,42 @@ async function verifyUpload(bucket, root, snapshot, objects) {
     if (!path.startsWith(resolve(root) + sep) || (await stat(path)).size !== expected.size) {
       throw new Error('Arquivo ausente ou incompleto.');
     }
-    const bytes = await readFile(path);
-    if (createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw new Error('Arquivo divergente da exportação.');
+    if (await digestOf(createReadStream(path)) !== file.sha256) throw new Error('Arquivo divergente da exportação.');
+    files.push({...expected, path, sha256: file.sha256});
+  }
+  return files;
+}
+
+async function verifyUpload(bucket, files) {
+  for (const file of files) {
     const old = await bucket.get(file.key);
     if (!old) {
-      await bucket.put(file.key, bytes, {httpMetadata: {contentType: expected.type, contentLength: bytes.length}});
+      const bytes = await readFile(file.path);
+      if (createHash('sha256').update(bytes).digest('hex') !== file.sha256) throw new Error('Arquivo alterado durante a importação.');
+      await bucket.put(file.key, bytes, {httpMetadata: {contentType: file.type, contentLength: bytes.length}});
     }
     const uploaded = old || await bucket.get(file.key);
-    const digest = createHash('sha256');
     if (!uploaded?.body) throw new Error('O arquivo enviado está indisponível.');
-    for await (const chunk of uploaded.body) digest.update(chunk);
-    if (digest.digest('hex') !== file.sha256) throw new Error('Arquivo divergente no armazenamento de destino.');
+    if (await digestOf(uploaded.body) !== file.sha256) throw new Error('Arquivo divergente no armazenamento de destino.');
   }
 }
 
 async function main() {
-  const [snapshotPath, filesDirectory] = process.argv.slice(2);
-  if (!snapshotPath || !filesDirectory) throw new Error('Informe o manifesto e a pasta de arquivos.');
-  const needed = ['IMA_DB_ROLE', 'MIGRATION_DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_STORAGE_SECRET_KEY', 'SUPABASE_STORAGE_BUCKET'];
-  for (const variable of needed) if (!process.env[variable]) throw new Error('Variável obrigatória: ' + variable);
+  const [snapshotPath, filesDirectory, mode] = process.argv.slice(2);
+  if (!snapshotPath || !filesDirectory || (mode !== undefined && mode !== '--conferir')) {
+    throw new Error('Informe o manifesto, a pasta de arquivos e, se quiser apenas conferir a cópia, --conferir.');
+  }
   const snapshot = JSON.parse(await readFile(snapshotPath, 'utf8'));
   const definition = JSON.parse(await readFile(join(__dirname, '../hostinger-dist/hostinger/schema.json'), 'utf8'));
   const objects = validateSnapshot(snapshot, definition.tables);
+  const files = await verifyLocalFiles(filesDirectory, snapshot, objects);
+  if (mode === '--conferir') {
+    const total = Object.values(snapshot.tables).reduce((count, rows) => count + rows.length, 0);
+    console.log(Object.keys(snapshot.tables).length + ' tabelas, ' + total + ' registros e ' + files.length + ' arquivos conferidos localmente.');
+    return;
+  }
+  const needed = ['IMA_DB_ROLE', 'MIGRATION_DATABASE_URL', 'SUPABASE_URL', 'SUPABASE_STORAGE_SECRET_KEY', 'SUPABASE_STORAGE_BUCKET'];
+  for (const variable of needed) if (!process.env[variable]) throw new Error('Variável obrigatória: ' + variable);
   const bucket = privateBucket({
     supabaseUrl: process.env.SUPABASE_URL, secretKey: process.env.SUPABASE_STORAGE_SECRET_KEY, bucket: process.env.SUPABASE_STORAGE_BUCKET,
   });
@@ -158,7 +180,7 @@ async function main() {
   try {
     client = await pool.connect();
     await verifyTarget(client, definition);
-    await verifyUpload(bucket, filesDirectory, snapshot, objects);
+    await verifyUpload(bucket, files);
     await importRows(client, snapshot, definition, process.env.IMA_DB_ROLE);
     console.log(Object.keys(definition.tables).length + ' tabelas conferidas e ' + objects.length + ' arquivos verificados.');
   } finally {

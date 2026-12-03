@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+const {createHash} = require('node:crypto');
 const {once} = require('node:events');
-const {readFileSync} = require('node:fs');
+const {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} = require('node:fs');
+const {tmpdir} = require('node:os');
 const {join} = require('node:path');
 const {after, before, test} = require('node:test');
 const {PGlite} = require('@electric-sql/pglite');
@@ -211,4 +214,29 @@ test('excluir post no PostgreSQL rejeita a versão antiga e preserva o projeto',
   const {items} = await api('/api/admin/projetos-site', {privateRoute});
   assert.ok(items.some(project => project.id === importedProject));
   assert.equal(await deletionCount(), 1);
+});
+
+test('confere os arquivos da migração localmente sem credenciais e rejeita alteração', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ima-conferencia-'));
+  try {
+    const files = join(root, 'files');
+    mkdirSync(join(files, 'institucional'), {recursive: true});
+    const key = 'institucional/estatuto-social.pdf';
+    const document = Buffer.from('estatuto fictício');
+    writeFileSync(join(files, key), document);
+    const manifest = join(root, 'inventario.json');
+    writeFileSync(manifest, JSON.stringify({
+      version: 1,
+      tables: Object.fromEntries(Object.keys(definition.tables).map(table => [table, []])),
+      files: [{key, size: document.length, sha256: createHash('sha256').update(document).digest('hex')}],
+    }));
+    const args = [join(__dirname, 'import.cjs'), manifest, files, '--conferir'];
+    const run = () => execFileSync(process.execPath, args, {env: {}, encoding: 'utf8', stdio: 'pipe'});
+    assert.match(run(), /1 arquivos conferidos localmente/);
+    document[0] ^= 1;
+    writeFileSync(join(files, key), document);
+    assert.throws(run, error => error.status === 1 && error.stderr.includes('Arquivo divergente da exportação.'));
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
 });
