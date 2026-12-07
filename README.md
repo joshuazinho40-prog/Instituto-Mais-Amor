@@ -15,7 +15,7 @@ Código-fonte do portal institucional e da central administrativa do Instituto M
 
 ## Abrir no Claude Code
 
-Abra a pasta do repositório na branch que deseja editar. O arquivo [CLAUDE.md](CLAUDE.md) registra o contexto e as regras do projeto. Execute `npm run dev` para conferir os projetos, as ações e as parcerias do [catálogo público](referencias/editorial/catalogo.json) em `http://127.0.0.1:8765`. A prévia busca as mídias referenciadas no site e mantém os registros de teste em memória.
+Abra a pasta do repositório na branch que deseja editar. O arquivo [CLAUDE.md](CLAUDE.md) registra o contexto e as regras do projeto. Execute `npm ci` e `npm run dev` para conferir os projetos, as ações e as parcerias do [catálogo público](referencias/editorial/catalogo.json) em `http://127.0.0.1:8765`. As mídias públicas estão incluídas no repositório; a prévia usa esses arquivos e mantém os registros de teste em memória. O [guia para continuar no Claude](docs/08-continuar-no-claude.md) explica como atualizar a pasta e levar o conteúdo publicado para uma instalação nova.
 
 ## Executar localmente
 

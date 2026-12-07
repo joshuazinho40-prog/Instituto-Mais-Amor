@@ -22,6 +22,8 @@ for name,c in checks.items():
   if u.scheme:continue
   if u.path in ['/signout-with-chatgpt','/signin-with-chatgpt']:continue
   target=u.path.lstrip('/') or name
+  # A listagem de ações é renderizada pelo servidor e verificada nos testes HTTP.
+  if target=='acoes.html' and not u.fragment:continue
   if target=='admin-pedidos':target='admin.html'
   if target in ['admin','impacto']:target+='.html'
   assert (dist/target).is_file(),(name,href)

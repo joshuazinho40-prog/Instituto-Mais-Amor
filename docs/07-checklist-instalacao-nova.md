@@ -2,6 +2,8 @@
 
 Os dados do ambiente anterior eram apenas de teste. Esta instalação começa vazia: não há exportação do D1 nem do R2. O importador ainda é usado, com um inventário inicial, porque é ele que libera o acesso da role da aplicação ao esquema `instituto`.
 
+Para manter os projetos, as imagens e o vídeo já publicados, use o [inventário editorial](08-continuar-no-claude.md#levar-o-conteúdo-publicado-para-a-hostinger) no lugar do inventário vazio desta página.
+
 Guarde senhas, chaves e a pasta protegida fora do GitHub. Marque cada item ao concluir.
 
 ## 1. Projeto Supabase

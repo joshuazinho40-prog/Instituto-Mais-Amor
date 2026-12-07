@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync, readdirSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import worker from '../dist/server/index.js';
+import {loadEditorialPreview} from './editorial-preview.mjs';
+import {editorialSnapshot} from '../hostinger/inventario-editorial.cjs';
+import {portableSchema} from '../hostinger/schema.cjs';
+
+const catalog = JSON.parse(readFileSync('referencias/editorial/catalogo.json', 'utf8'));
+const db = new DatabaseSync(':memory:');
+for (const file of readdirSync('drizzle').filter(file => file.endsWith('.sql')).sort()) {
+  db.exec(readFileSync('drizzle/' + file, 'utf8'));
+}
+class Query {
+  constructor(sql) { this.sql = sql; this.args = []; }
+  bind(...args) { this.args = args; return this; }
+  async first() { return db.prepare(this.sql).get(...this.args) || null; }
+  async all() { return {results: db.prepare(this.sql).all(...this.args)}; }
+}
+const cache = new Map();
+const load = loadEditorialPreview(db, cache);
+const env = {DB: {prepare: sql => new Query(sql)}, BUCKET: {async get(key, options) {
+  const object = cache.get(key) || await load(key);
+  if (!object) return null;
+  const bytes = options?.range ? object.body.subarray(options.range.offset, options.range.offset + options.range.length) : object.body;
+  return {body: new Response(bytes).body};
+}}};
+const request = (path, options) => worker.fetch(new Request('http://127.0.0.1' + path, options), env);
+const network = globalThis.fetch;
+globalThis.fetch = () => { throw new Error('A prévia editorial não pode depender de rede.'); };
+try {
+  const projects = await (await request('/projetos.html')).text();
+  assert.equal((await request('/acoes.html')).status, 200);
+  for (const title of ['Mais Amor News', 'Mais Amor Educa', 'Mais Amor em Ação']) assert.ok(projects.includes(title), title);
+  for (const media of catalog.midias) {
+    const response = await request(media.caminho);
+    assert.equal(response.status, 200, media.caminho);
+    const bytes = Buffer.from(await response.arrayBuffer());
+    assert.equal(bytes.length, media.tamanho);
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), media.sha256);
+  }
+  const descriptor = await (await request('/api/midia/chamada')).json();
+  assert.equal(descriptor.configurado, true);
+  assert.equal(descriptor.largura, 608);
+  assert.equal(descriptor.altura, 1080);
+  for (const path of ['/media/chamada.mp4', '/media/chamada-vertical.mp4']) {
+    const response = await request(path, {headers: {Range: 'bytes=4-31'}});
+    assert.equal(response.status, 206, path);
+    assert.equal((await response.arrayBuffer()).byteLength, 28);
+  }
+  const definition = portableSchema('drizzle');
+  const snapshot = editorialSnapshot(definition, catalog, '2026-12-07T12:00:00.000Z');
+  for (const [name, table] of Object.entries(definition.tables)) {
+    for (const row of snapshot.tables[name]) assert.deepEqual(Object.keys(row), table.columns, name);
+  }
+  assert.equal(snapshot.tables.projetos_publicos.length, 3);
+  assert.equal(snapshot.files.length, 5);
+  for (const name of ['cadastros', 'anexos', 'auditoria', 'equipe_acessos', 'op_apoios', 'crm_pessoas']) {
+    assert.deepEqual(snapshot.tables[name], [], name);
+  }
+  assert.equal(snapshot.tables.site_configuracoes.find(row => row.chave === 'projeto_acoes_impacto').valor, '6');
+  console.log('PASS editorial: projetos, quatro imagens e vídeos com byte ranges sem rede; inventário público com tabelas privadas vazias.');
+} finally {
+  globalThis.fetch = network;
+  db.close();
+}
