@@ -1,0 +1,174 @@
+// Visual cinematográfico: palco de fundo em camadas (parallax), anéis 3D,
+// partículas de luz, revelação dos blocos ao rolar e inclinação 3D dos cartões.
+// Só usa transform e opacity, pausa quando a aba fica escondida e respeita
+// quem prefere menos movimento. Sem JavaScript, o site aparece normal.
+const body = document.body;
+if (body && body.classList.contains('ima-blue-site') && !document.querySelector('.cine-stage')) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const small = window.matchMedia('(max-width: 760px)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const root = document.documentElement;
+
+  // ---------- Palco ----------
+  const stage = document.createElement('div');
+  stage.className = 'cine-stage';
+  stage.setAttribute('aria-hidden', 'true');
+  const layer = (depth, html) => {
+    const el = document.createElement('div');
+    el.className = 'cine-layer';
+    el.style.setProperty('--depth', depth);
+    el.innerHTML = html;
+    stage.append(el);
+    return el;
+  };
+  const glow = (x, y, s, c, t) => `<span class="cine-glow" style="--x:${x};--y:${y};--s:${s};--c:${c};--t:${t}"></span>`;
+  const heart = (x, y, s, c, o, t) => `<span class="cine-heart" style="--x:${x};--y:${y};--s:${s};--c:${c};--o:${o};--t:${t}"></span>`;
+
+  const far = layer(.05,
+    glow('55%', '-5%', '70vmax', 'var(--cine-glow-sky)', '46s') +
+    glow('-15%', '40%', '60vmax', 'var(--cine-glow-teal)', '52s') +
+    glow('40%', '70%', '55vmax', 'var(--cine-glow-coral)', '58s'));
+  const mid = layer(.12,
+    '<div class="cine-rings"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div>' +
+    glow('70%', '30%', '38vmax', 'var(--cine-glow-yellow)', '38s'));
+  const near = layer(.28,
+    heart('8%', '22%', '70px', '#FDC300', .3, '16s') +
+    heart('86%', '58%', '110px', '#FF6B78', .26, '21s') +
+    heart('18%', '78%', '54px', '#8FC1FF', .34, '14s') +
+    heart('62%', '12%', '40px', '#4FB3A6', .4, '19s') +
+    heart('42%', '92%', '80px', '#FDC300', .22, '24s'));
+  const canvas = document.createElement('canvas');
+  canvas.className = 'cine-dust';
+  stage.append(canvas);
+  body.prepend(stage);
+  root.classList.add('cine-on');
+
+  // ---------- Partículas de luz subindo devagar ----------
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const colors = ['255,226,122', '143,193,255', '255,255,255', '79,179,166'];
+  let dots = [];
+  const resize = () => {
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+    const count = reduce ? 0 : small ? 18 : 42;
+    dots = Array.from({length: count}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: (Math.random() * 1.8 + .6) * dpr,
+      v: (Math.random() * .25 + .08) * dpr,
+      d: Math.random() * .6 + .2,
+      a: Math.random() * .5 + .2,
+      c: colors[Math.floor(Math.random() * colors.length)],
+      p: Math.random() * Math.PI * 2,
+    }));
+  };
+  resize();
+  addEventListener('resize', resize, {passive: true});
+
+  // ---------- Rolagem e mouse ----------
+  let sy = scrollY, mx = 0, my = 0, tx = 0, ty = 0, running = true, last = 0;
+  addEventListener('scroll', () => { sy = scrollY; }, {passive: true});
+  if (finePointer && !reduce) {
+    addEventListener('pointermove', e => {
+      tx = (e.clientX / innerWidth - .5);
+      ty = (e.clientY / innerHeight - .5);
+    }, {passive: true});
+  }
+  document.addEventListener('visibilitychange', () => {
+    running = !document.hidden;
+    if (running) requestAnimationFrame(frame);
+  });
+
+  const frame = time => {
+    if (!running) return;
+    requestAnimationFrame(frame);
+    if (time - last < (small ? 33 : 16)) return; // ~30 qps no celular
+    last = time;
+    root.style.setProperty('--sy', reduce ? 0 : Math.round(sy));
+    mx += (tx - mx) * .06;
+    my += (ty - my) * .06;
+    far.style.setProperty('--px', (mx * -10).toFixed(1) + 'px');
+    far.style.setProperty('--py', (my * -8).toFixed(1) + 'px');
+    mid.style.setProperty('--px', (mx * -26).toFixed(1) + 'px');
+    mid.style.setProperty('--py', (my * -18).toFixed(1) + 'px');
+    near.style.setProperty('--px', (mx * -48).toFixed(1) + 'px');
+    near.style.setProperty('--py', (my * -34).toFixed(1) + 'px');
+    if (!dots.length) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of dots) {
+      p.y -= p.v;
+      p.p += .02;
+      if (p.y < -10) { p.y = canvas.height + 10; p.x = Math.random() * canvas.width; }
+      const x = p.x + Math.sin(p.p) * 6 * dpr + mx * -60 * p.d;
+      const y = p.y - (sy * p.d * .15 * dpr) % canvas.height;
+      const yy = y < -10 ? y + canvas.height : y;
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(${p.c},${(p.a * (.6 + .4 * Math.sin(p.p * 1.7))).toFixed(3)})`;
+      ctx.shadowColor = `rgba(${p.c},.8)`;
+      ctx.shadowBlur = 8 * dpr;
+      ctx.arc(x, yy, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  requestAnimationFrame(frame);
+
+  // ---------- Revelação dos blocos ----------
+  const targets = document.querySelectorAll([
+    'main section:not(.portal-hero) h2',
+    'main section:not(.portal-hero) .section-kicker',
+    'main section:not(.portal-hero) .portal-label',
+    'main section:not(.portal-hero) .eyebrow',
+    'main section:not(.portal-hero) .wrap > p',
+    'main :is(.card, .program-card, .project-card, .path-card, .portal-support-grid li, .institutional-gallery figure, .project-update, .impact-metric, .portal-video, .portal-form, .portal-aside, figure)',
+  ].join(','));
+  const groups = new Map();
+  for (const el of targets) {
+    if (el.closest('.portal-hero, .page-intro, .portal-intro') || el.closest('[data-cine]')) continue;
+    el.setAttribute('data-cine', '');
+    const parent = el.parentElement;
+    const n = groups.get(parent) || 0;
+    el.style.setProperty('--i', Math.min(n, 5));
+    groups.set(parent, n + 1);
+  }
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-in');
+        reveal.unobserve(entry.target);
+      }
+    }
+  }, {rootMargin: '0px 0px -8% 0px', threshold: .08});
+  document.querySelectorAll('[data-cine]').forEach(el => reveal.observe(el));
+  // Blocos acrescentados depois (projetos carregados do banco) também entram com efeito.
+  new MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) {
+      if (!(node instanceof HTMLElement)) continue;
+      const cards = node.matches?.('.project-card, .card, .project-update') ? [node] : node.querySelectorAll?.('.project-card, .card, .project-update') || [];
+      cards.forEach((card, i) => {
+        if (card.hasAttribute('data-cine')) return;
+        card.setAttribute('data-cine', '');
+        card.style.setProperty('--i', Math.min(i, 5));
+        if (finePointer && !reduce) addTilt(card);
+        reveal.observe(card);
+      });
+    }
+  }).observe(document.querySelector('main') || body, {childList: true, subtree: true});
+
+  // ---------- Inclinação 3D ----------
+  function addTilt(card) {
+    card.classList.add('cine-tilt');
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 10).toFixed(2) + 'deg');
+      card.style.setProperty('--rx', (((e.clientY - r.top) / r.height - .5) * -8).toFixed(2) + 'deg');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+    });
+  }
+  if (finePointer && !reduce) {
+    document.querySelectorAll('main :is(.card, .program-card, .project-card, .path-card, .portal-support-grid li)').forEach(addTilt);
+  }
+}
