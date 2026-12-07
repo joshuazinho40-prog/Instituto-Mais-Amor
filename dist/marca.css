@@ -1,0 +1,236 @@
+/* Identidade do Instituto Mais Amor: azul-marinho, branco quente e acentos da logo.
+   Camada final do tema público (carregada depois de brand-blue.css). */
+@font-face { font-family: "Sora"; src: url("assets/fonts/sora-var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("assets/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+.ima-blue-site {
+  --ima-navy: #0B2A5B;
+  --ima-navy-deep: #081F44;
+  --ima-navy-card: #12366F;
+  --ima-warm: #FBF7EF;
+  --ima-yellow: #FDC300;
+  --ima-red: #C8102E;
+  --ima-green: #00796B;
+  --ima-sky: #8FC1FF;
+  --brand-copy: #E4ECF8;
+  --brand-muted: #C9D6EA;
+  --brand-line: #FFFFFF26;
+  --brand-yellow: var(--ima-yellow);
+  --brand-background: var(--ima-navy);
+  --brand-card: var(--ima-navy-card);
+  --brand-shadow: 0 1px 0 #FFFFFF14 inset, 0 10px 28px #03102A40;
+  background: var(--ima-navy);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+}
+.ima-blue-site :is(h1, h2, h3, h4, .portal-button, .button, .header-cta),
+.ima-blue-site main :where(h1, h2, h3) { font-family: Sora, Inter, system-ui, sans-serif; }
+
+/* Superfícies: azul-marinho sólido, sem degradês roxos. */
+.ima-blue-site main,
+.ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer,
+  .portal-plans, .section.soft, .portal-projects, .projects-section, .project-updates-section,
+  .portal-institute, .section.navy, .inclusion-section, .portal-call) { background: var(--ima-navy); }
+.ima-blue-site :is(.portal-plans, .section.soft, .portal-institute, .portal-call),
+.ima-blue-site :is(.portal-section, .section):nth-of-type(even) { background: var(--ima-navy-deep); }
+.ima-blue-site .footer { background: var(--ima-navy-deep); }
+/* Quebra-cabeças como textura discreta, só nas bordas. */
+.ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer)::before {
+  opacity: .14;
+  filter: grayscale(1) brightness(1.6);
+}
+.ima-blue-site :is(.portal-section, .section) { border-top-color: #FFFFFF14; }
+
+/* Cartões e campos. */
+.ima-blue-site :is(.portal-form, .portal-aside, .card, .program-card, .project-card,
+  .institutional-gallery figure, .institutional-governance article, .institutional-document,
+  .project-facts, .project-detail-aside figure, .project-update, .impact-panel,
+  .impact-metric, .impact-invite, .impact-toolbar, .impact-partner,
+  .portal-impact-history, .welcome-steps, .care-description, .admin-access-card),
+.ima-blue-site #impact-confirmed,
+.ima-blue-site .portal-support-grid li,
+.ima-blue-site form[data-interest]:not(.intake-form) fieldset {
+  background: var(--ima-navy-card);
+  border-color: #FFFFFF1F;
+  border-radius: 18px;
+  box-shadow: var(--brand-shadow);
+}
+.ima-blue-site :is(.card, .program-card, .project-card, .path-card) { background: var(--ima-navy-card) !important; }
+.ima-blue-site .portal-support-grid li { border-top: 4px solid var(--ima-yellow); }
+.ima-blue-site .portal-support-grid li:nth-child(2) { border-top-color: var(--ima-sky); }
+.ima-blue-site .portal-support-grid li:nth-child(3) { border-top-color: #4FB3A6; }
+.ima-blue-site main :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select),
+.ima-blue-site .portal-form :is(input:not([type="checkbox"]), textarea) {
+  background: var(--ima-navy-deep);
+  border-color: #FFFFFF40;
+  box-shadow: none;
+}
+.ima-blue-site main input:autofill { box-shadow: inset 0 0 0 100px var(--ima-navy-deep); }
+.ima-blue-site :is(.notice, .quote, .empty, .institutional-place, .inclusion-explanation,
+  .value-explanation, .impact-partners > p, .values span, .status, .impact-status, .document-version,
+  .intake-form label.intake-profile, .intake-form .form-result:not(:empty)) {
+  background: var(--ima-navy-deep);
+  box-shadow: none;
+}
+
+/* Acentos: amarelo da logo para destaques e ação principal. */
+.ima-blue-site :is(.eyebrow, .section-kicker, .portal-label, .footer-grid h4, .intake-kicker),
+.ima-blue-site main .portal-label,
+.ima-blue-site .portal-hero .portal-label,
+.ima-blue-site .portal-hero-copy h1 span { color: var(--ima-yellow); }
+.ima-blue-site :is(.portal-link, .portal-back, .text-link, .article a, .document-row a, .footer a:hover) { color: #FFE27A; }
+.ima-blue-site :focus-visible { outline-color: var(--ima-yellow); }
+
+/* Botões: planos, com contraste AA e área de toque de 48px. */
+.ima-blue-site :is(.portal-button, .button),
+.ima-blue-site .portal-hero .portal-button-primary,
+.ima-blue-site .intake-form button[type="submit"] {
+  background: var(--ima-yellow);
+  border: 1px solid var(--ima-yellow);
+  color: var(--ima-navy);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px #03102A40;
+  font-weight: 700;
+  min-height: 48px;
+}
+.ima-blue-site :is(.portal-button, .button):hover { background: #FFD43B; color: var(--ima-navy); }
+.ima-blue-site :is(.portal-button-secondary, .button.light),
+.ima-blue-site .portal-hero .portal-button-secondary,
+.ima-home .portal-hero .portal-button-secondary {
+  background: transparent;
+  border: 1.5px solid #FFFFFFCC;
+  color: #fff;
+  box-shadow: none;
+}
+.ima-blue-site :is(.portal-button-secondary, .button.light):hover { background: #FFFFFF1A; color: #fff; }
+.ima-blue-site a[href*="doar" i]:is(.portal-button, .button) { background: var(--ima-red); border-color: var(--ima-red); color: #fff; }
+.ima-blue-site .back-top { background: var(--ima-yellow); color: var(--ima-navy); }
+
+/* Faixa superior e cabeçalho em branco quente, com a logo intacta. */
+.ima-blue-site .utility { background: var(--ima-navy-deep); color: #D6E1F2; }
+.ima-blue-site .rainbow { background: linear-gradient(90deg, var(--ima-yellow), #E8434F, #3FA0E0, var(--ima-yellow)); height: 3px; }
+.ima-blue-site header {
+  background: var(--ima-warm);
+  border-bottom: 1px solid #0B2A5B1F;
+  box-shadow: 0 4px 18px #0B2A5B14;
+}
+.ima-blue-site header .header-row > a:first-child {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.ima-blue-site header nav a { color: var(--ima-navy); font-weight: 600; }
+.ima-blue-site header nav a:is(:hover, [aria-current="page"]) { color: var(--ima-navy); }
+.ima-blue-site header nav a[aria-current="page"] { border-bottom-color: var(--ima-yellow); }
+.ima-blue-site header nav a::after { background: var(--ima-yellow); }
+.ima-blue-site header .header-cta,
+.ima-public header .header-cta {
+  display: inline-flex !important;
+  align-items: center;
+  gap: .35rem;
+  background: var(--ima-navy) !important;
+  border: 1px solid var(--ima-navy) !important;
+  color: #fff !important;
+  border-radius: 999px;
+  box-shadow: none;
+  min-height: 44px;
+  padding: .55rem 1.05rem;
+  font-size: .9rem !important;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ima-blue-site header .header-cta:hover { background: #163E7E !important; border-color: #163E7E !important; }
+.ima-blue-site header .header-cta span { display: none; }
+.ima-blue-site :is(header .menu-toggle, header nav.open) {
+  background: var(--ima-warm);
+  border: 1.5px solid var(--ima-navy);
+  color: var(--ima-navy);
+}
+.ima-blue-site header .menu-toggle svg { stroke: var(--ima-navy); }
+.ima-blue-site header .site-admin-bar { display: none; }
+.ima-blue-site .footer-grid > div:first-child > a:first-child { box-shadow: none; border-radius: 16px; }
+
+@media (max-width: 900px) {
+  .ima-blue-site header .header-row { min-height: 72px; gap: 10px; }
+  .ima-blue-site header .brand-official,
+  .ima-blue-site header .brand-official img { width: 74px !important; height: 74px !important; min-width: 0; }
+  .ima-blue-site header .header-row:has(.brand-official) { min-height: 84px; }
+  .ima-blue-site header .header-cta { margin-left: auto !important; font-size: .875rem !important; padding: .5rem .9rem; }
+  .ima-blue-site header nav.open { background: var(--ima-warm); box-shadow: 0 14px 30px #0B2A5B30; }
+}
+@media (max-width: 360px) {
+  .ima-blue-site header .header-cta { font-size: .8125rem !important; padding: .45rem .7rem; }
+}
+
+/* Vídeo: mantém o formato original durante a reprodução. */
+.portal-video .video-frame.hero-video-started #inclusion-video { position: absolute; inset: 0; }
+.ima-blue-site .portal-video .video-frame { background: var(--ima-navy-deep); box-shadow: 0 14px 34px #03102A55; }
+.ima-blue-site .hero-video-play-text { background: var(--ima-navy); }
+.ima-blue-site .hero-video-play-icon { background: var(--ima-yellow); color: var(--ima-navy); }
+
+/* Peças que se encaixam uma vez no topo da página inicial. */
+.marca-pecas {
+  position: absolute;
+  z-index: 1;
+  top: clamp(1.5rem, 5vw, 3.5rem);
+  right: clamp(1rem, 5vw, 4.5rem);
+  width: clamp(76px, 9vw, 124px);
+  pointer-events: none;
+  filter: drop-shadow(0 8px 18px #03102A66);
+}
+.marca-pecas svg { display: block; width: 100%; height: auto; overflow: visible; }
+.marca-peca { transform-box: fill-box; transform-origin: center; }
+.marca-peca path { stroke: #FFFFFF; stroke-width: 2.5; stroke-linejoin: round; }
+.marca-peca-1 path { fill: var(--ima-yellow); }
+.marca-peca-2 path { fill: #E8434F; }
+.marca-peca-3 path { fill: #3FA0E0; }
+.marca-peca-4 path { fill: #4FB3A6; }
+@media (prefers-reduced-motion: no-preference) {
+  .marca-peca { animation: marca-encaixe 1.4s cubic-bezier(.16, 1, .3, 1) both; }
+  .marca-peca-1 { --de: translate(-70%, -60%) rotate(-40deg); animation-delay: .35s; }
+  .marca-peca-2 { --de: translate(80%, -70%) rotate(55deg); animation-delay: .5s; }
+  .marca-peca-3 { --de: translate(-80%, 70%) rotate(60deg); animation-delay: .65s; }
+  .marca-peca-4 { --de: translate(70%, 80%) rotate(-50deg); animation-delay: .8s; }
+  .marca-pecas { animation: marca-brilho 1.1s ease-out 2.1s both; }
+  .ima-home .portal-hero-copy > * { animation: marca-surge .8s cubic-bezier(.16, 1, .3, 1) both; }
+  .ima-home .portal-hero-copy > :nth-child(2) { animation-delay: .1s; }
+  .ima-home .portal-hero-copy > :nth-child(3) { animation-delay: .2s; }
+  .ima-home .portal-hero-copy > :nth-child(4) { animation-delay: .3s; }
+}
+@keyframes marca-encaixe {
+  from { opacity: 0; transform: var(--de); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes marca-brilho {
+  0% { filter: drop-shadow(0 8px 18px #03102A66); }
+  45% { filter: drop-shadow(0 0 18px #FDC300B0); }
+  100% { filter: drop-shadow(0 8px 18px #03102A66); }
+}
+@keyframes marca-surge {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 900px) {
+  .marca-pecas { top: calc(clamp(15rem, 73vw, 34rem) - 92px); right: 1.1rem; width: 70px; }
+  .ima-home .home-hero-visual figcaption { inset: 12px 12px auto auto; }
+}
+
+/* Sem animações em repetição; respeita quem pede menos movimento. */
+.ima-blue-site :is(.portal-intro, .page-intro)::before,
+.ima-blue-site .love-sculpture { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ima-blue-site *, .ima-blue-site *::before, .ima-blue-site *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* No celular, sem textura nas bordas: leitura limpa. */
+@media (max-width: 660px) {
+  .ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer)::before { display: none; }
+}
+@media (min-width: 901px) {
+  .ima-home .home-hero-visual figcaption { inset: auto 96px 18px auto; }
+}
