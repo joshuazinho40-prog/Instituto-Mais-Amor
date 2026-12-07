@@ -303,7 +303,7 @@ async function crmEnsureSupportCatalog(env){
  if(await env.DB.prepare('SELECT 1 FROM site_configuracoes WHERE chave=?').bind(marker).first())return;
  const now=new Date().toISOString();
  const statements=crmDefaultSupports.map(([nome,tipo,unit])=>env.DB.prepare(
-  'INSERT INTO crm_servicos(id,nome,tipo,unidade_medida,ativo,criado_em,atualizado_em) VALUES(?,?,?,?,1,?,?) ON CONFLICT(nome) DO NOTHING'
+  'INSERT INTO crm_servicos(id,nome,tipo,unidade_medida,ativo,criado_em,atualizado_em) VALUES(?,?,?,?,1,?,?) ON CONFLICT DO NOTHING'
  ).bind(crypto.randomUUID(),nome,tipo,unit,now,now));
  statements.push(env.DB.prepare('INSERT INTO site_configuracoes(chave,valor) VALUES(?,?) ON CONFLICT(chave) DO NOTHING').bind(marker,now));
  await env.DB.batch(statements);
