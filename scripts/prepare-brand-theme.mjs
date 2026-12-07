@@ -2,12 +2,6 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 // Tema público: identidade azul-marinho + branco quente (marca.css) sobre a base existente.
 // O acesso da equipe fica só no rodapé ("Área da equipe"), fora do cabeçalho público.
-// 4 peças iguais que se encaixam (abas em cima e à direita, encaixes embaixo e à esquerda).
-const PIECE = 'M20 20H40a10 10 0 0 1 20 0H80V40a10 10 0 0 1 0 20V80H60a10 10 0 0 0-20 0H20V60a10 10 0 0 0 0-20Z';
-const PUZZLE = '<div class="marca-pecas" aria-hidden="true"><svg viewBox="0 0 160 160" focusable="false">' +
-  [[0, 0], [60, 0], [0, 60], [60, 60]].map(([x, y], i) =>
-    `<g class="marca-peca marca-peca-${i + 1}"><path transform="translate(${x} ${y})" d="${PIECE}"/></g>`).join('') + '</svg></div>';
-
 export function prepareBrandTheme() {
   for (const name of readdirSync('dist').filter(name => name.endsWith('.html'))) {
     const path = 'dist/' + name;
@@ -30,9 +24,8 @@ export function prepareBrandTheme() {
     // Painel fora do cabeçalho público.
     html = html.replace(/<div class="wrap site-admin-bar">[\s\S]*?<\/div>(?=<\/header>)/, '');
     html = html.replace(/<a href="\/admin">Área administrativa<\/a>/g, '<a href="/admin" rel="nofollow">Área da equipe</a>');
-    // Peças de quebra-cabeça que se encaixam uma vez no topo da página inicial.
+    // Sem peças decorativas sobre a foto do topo.
     html = html.replace(/<div class="marca-pecas"[\s\S]*?<\/svg><\/div>/, '');
-    html = html.replace(/(<section class="portal-hero"[^>]*>)/, '$1' + PUZZLE);
     writeFileSync(path, html);
   }
 }

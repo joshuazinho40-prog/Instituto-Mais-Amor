@@ -169,50 +169,18 @@
 .ima-blue-site .hero-video-play-text { background: var(--ima-navy); }
 .ima-blue-site .hero-video-play-icon { background: var(--ima-yellow); color: var(--ima-navy); }
 
-/* Peças que se encaixam uma vez no topo da página inicial. */
-.marca-pecas {
-  position: absolute;
-  z-index: 1;
-  top: clamp(1.5rem, 5vw, 3.5rem);
-  right: clamp(1rem, 5vw, 4.5rem);
-  width: clamp(76px, 9vw, 124px);
-  pointer-events: none;
-  filter: drop-shadow(0 8px 18px #03102A66);
-}
-.marca-pecas svg { display: block; width: 100%; height: auto; overflow: visible; }
-.marca-peca { transform-box: fill-box; transform-origin: center; }
-.marca-peca path { stroke: #FFFFFF; stroke-width: 2.5; stroke-linejoin: round; }
-.marca-peca-1 path { fill: var(--ima-yellow); }
-.marca-peca-2 path { fill: #E8434F; }
-.marca-peca-3 path { fill: #3FA0E0; }
-.marca-peca-4 path { fill: #4FB3A6; }
+/* Entrada suave do texto do topo, uma vez. */
 @media (prefers-reduced-motion: no-preference) {
-  .marca-peca { animation: marca-encaixe 1.4s cubic-bezier(.16, 1, .3, 1) both; }
-  .marca-peca-1 { --de: translate(-70%, -60%) rotate(-40deg); animation-delay: .35s; }
-  .marca-peca-2 { --de: translate(80%, -70%) rotate(55deg); animation-delay: .5s; }
-  .marca-peca-3 { --de: translate(-80%, 70%) rotate(60deg); animation-delay: .65s; }
-  .marca-peca-4 { --de: translate(70%, 80%) rotate(-50deg); animation-delay: .8s; }
-  .marca-pecas { animation: marca-brilho 1.1s ease-out 2.1s both; }
   .ima-home .portal-hero-copy > * { animation: marca-surge .8s cubic-bezier(.16, 1, .3, 1) both; }
   .ima-home .portal-hero-copy > :nth-child(2) { animation-delay: .1s; }
   .ima-home .portal-hero-copy > :nth-child(3) { animation-delay: .2s; }
   .ima-home .portal-hero-copy > :nth-child(4) { animation-delay: .3s; }
-}
-@keyframes marca-encaixe {
-  from { opacity: 0; transform: var(--de); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes marca-brilho {
-  0% { filter: drop-shadow(0 8px 18px #03102A66); }
-  45% { filter: drop-shadow(0 0 18px #FDC300B0); }
-  100% { filter: drop-shadow(0 8px 18px #03102A66); }
 }
 @keyframes marca-surge {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: none; }
 }
 @media (max-width: 900px) {
-  .marca-pecas { top: calc(clamp(15rem, 73vw, 34rem) - 92px); right: 1.1rem; width: 70px; }
   .ima-home .home-hero-visual figcaption { inset: 12px 12px auto auto; }
 }
 
