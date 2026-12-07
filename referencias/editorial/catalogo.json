@@ -1,0 +1,165 @@
+{
+  "capturado_em": "2026-12-07",
+  "projeto_de_acoes": "6",
+  "projetos": [
+    {
+      "id": "2",
+      "titulo": "Mais Amor News",
+      "resumo": "Um portal de informação e conscientização sobre inclusão, direitos, autismo, síndrome de Down, maternidade atípica e oportunidades que transformam vidas.",
+      "descricao": "O Mais Amor em Pauta é uma iniciativa de comunicação e conscientização social do Instituto Mais Amor, criada para aproximar a comunidade de informações relevantes, acessíveis e responsáveis.\n\nO projeto busca reunir notícias, artigos, entrevistas, orientações e conteúdos educativos sobre inclusão, acessibilidade, direitos das pessoas com deficiência, neurodiversidade e os desafios vivenciados pelas mães atípicas.\n\nMais do que informar, queremos dar visibilidade a histórias, combater preconceitos, fortalecer a representatividade e incentivar uma sociedade que reconheça e respeite as diferenças.",
+      "objetivos": "[\"Democratizar o acesso à informação.\",\"Combater o preconceito, o capacitismo e a desinformação.\",\"Divulgar direitos e oportunidades de inclusão.\",\"Dar visibilidade às necessidades das mães atípicas.\",\"Promover a representatividade das pessoas com deficiência.\",\"Divulgar iniciativas e ações de impacto social.\"]",
+      "publico_alvo": "- Mães atípicas, pais e responsáveis.\n\n- Pessoas com deficiência e neurodivergentes.\n\n- Profissionais da saúde, educação e assistência social.\n\n- Estudantes e pesquisadores.\n\n- Organizações sociais.\n\n- Toda a comunidade.",
+      "atividades": "- Publicação de notícias sobre inclusão e acessibilidade.\n\n- Artigos educativos e informativos.\n\n- Entrevistas com especialistas.\n\n- Divulgação de direitos e políticas públicas.\n\n- Divulgação de eventos e oportunidades.\n\n- Campanhas de conscientização.\n\n- Compartilhamento de histórias reais mediante autorização.\n\n- Cobertura das ações do Instituto Mais Amor.",
+      "local": "On-line",
+      "horarios": "Todos os dias",
+      "como_participar": "Acesse o portal, acompanhe nossas publicações e compartilhe informações que promovam a inclusão. Você também poderá sugerir temas, compartilhar experiências, indicar pautas relevantes ou colaborar com a produção de conteúdos, sujeitos à revisão da equipe do Instituto.",
+      "data_inicio": null,
+      "data_fim": null,
+      "situacao": "atividade",
+      "capa": "/midia/projetos/0e0856e8-5023-465a-83c5-93e42aba1ba4.png",
+      "capa_alt": "Imagem ilustrativa do projeto Mãe, Você Não Está Sozinha",
+      "capa_credito": "Imagem ilustrativa. Não representa uma atividade realizada pelo Instituto.",
+      "publicada": 1,
+      "destaque": 1,
+      "ordem": 10,
+      "versao": 6,
+      "criado_em": "2026-11-10T12:25:32.141Z",
+      "atualizado_em": "2026-12-01T15:48:57.460Z"
+    },
+    {
+      "id": "3",
+      "titulo": "Mais Amor Educa",
+      "resumo": "Uma iniciativa de educação inclusiva que promove conhecimento, capacitação e desenvolvimento por meio de cursos gratuitos, palestras e conteúdos educativos.",
+      "descricao": "O Mais Amor Educa nasce com o propósito de democratizar o acesso ao conhecimento, promovendo oportunidades de aprendizagem, desenvolvimento pessoal e inclusão social.\n\nA iniciativa busca oferecer cursos gratuitos, videoaulas, palestras, oficinas e capacitações voltadas às necessidades de mães atípicas, cuidadores, pessoas com deficiência, educadores, voluntários e demais integrantes da comunidade.\n\nAcreditamos que a educação é uma ferramenta de transformação social, capaz de ampliar oportunidades, fortalecer a autonomia e construir uma sociedade mais consciente, preparada e inclusiva.",
+      "objetivos": "[\"Democratizar o acesso à educação e ao conhecimento.\",\"Promover a conscientização sobre o autismo e a síndrome de Down.\",\"Capacitar mães, responsáveis e cuidadores.\",\"Incentivar a autonomia e o desenvolvimento pessoal.\",\"Preparar voluntários e educadores para práticas inclusivas.\",\"Promover oportunidades de aprendizagem contínua.\"]",
+      "publico_alvo": "Mães atípicas, pais e responsáveis.\n\nPessoas com deficiência e neurodivergentes.\n\nCuidadores e familiares.\n\nProfessores e estudantes.\n\nVoluntários e profissionais.\n\nComunidade em geral.",
+      "atividades": "Cursos gratuitos on-line.\n\nVideoaulas e trilhas de aprendizagem.\n\nPalestras educativas.\n\nOficinas e capacitações.\n\nMateriais complementares de estudo.\n\nOrientações educativas produzidas por profissionais.\n\nCertificados de conclusão para cursos que ofereçam essa modalidade.",
+      "local": "On-line",
+      "horarios": "",
+      "como_participar": "Acompanhe os cursos e atividades disponibilizados na plataforma Mais Amor Educa. Profissionais, professores e instituições de ensino também poderão contribuir compartilhando conhecimentos, produzindo conteúdos educativos e participando como colaboradores voluntários.",
+      "data_inicio": null,
+      "data_fim": null,
+      "situacao": "atividade",
+      "capa": "/midia/projetos/fe93fe6d-01ea-4cda-a125-6f1d64c99c72.png",
+      "capa_alt": "Imagem ilustrativa do projeto Mãe, Você Não Está Sozinha",
+      "capa_credito": "Imagem ilustrativa. Não representa uma atividade realizada pelo Instituto.",
+      "publicada": 1,
+      "destaque": 1,
+      "ordem": 20,
+      "versao": 6,
+      "criado_em": "2026-11-10T12:25:32.141Z",
+      "atualizado_em": "2026-12-01T15:44:07.943Z"
+    },
+    {
+      "id": "6",
+      "titulo": "Mais Amor em Ação",
+      "resumo": "Conheça as ações sociais do Instituto Mais Amor, iniciativas que transformam solidariedade em acolhimento, cuidado, inclusão e oportunidades para quem mais precisa.",
+      "descricao": "O Mais Amor em Ação representa o compromisso do Instituto Mais Amor com a transformação social por meio de atitudes concretas de solidariedade, acolhimento e inclusão.\n\nPor meio de ações sociais, campanhas de arrecadação, distribuição de doações e iniciativas comunitárias, buscamos promover dignidade, fortalecer vínculos e oferecer apoio às pessoas em situação de vulnerabilidade, mães atípicas e pessoas com deficiência.\n\nCada ação carrega a essência do nosso propósito: cuidar de pessoas, respeitar suas particularidades e construir uma sociedade mais humana, solidária e inclusiva.\n\nAcreditamos que toda atitude de amor, independentemente do seu tamanho, tem o poder de transformar vidas.",
+      "objetivos": "[\"Promover a solidariedade e a responsabilidade social.\",\"Contribuir para a segurança alimentar.\",\"Apoiar pessoas em situação de vulnerabilidade.\",\"Fortalecer o acolhimento às mães atípicas.\",\"Incentivar a participação de voluntários e parceiros.\",\"Mobilizar a sociedade em favor da inclusão.\",\"Dar transparência às ações desenvolvidas pelo Instituto.\"]",
+      "publico_alvo": "Mães atípicas, pais e responsáveis.\n\nCrianças, jovens e adultos com deficiência.\n\nPessoas autistas e com síndrome de Down.\n\nPessoas em situação de vulnerabilidade social.\n\nComunidades que necessitam de apoio.\n\nVoluntários, doadores e parceiros.",
+      "atividades": "Distribuição de cestas básicas.\n\nCampanhas de arrecadação de alimentos.\n\nDoações de roupas, calçados e brinquedos.\n\nDoações de móveis e utensílios domésticos.\n\nBazares solidários.\n\nCampanhas de conscientização.\n\nAções comunitárias de acolhimento.\n\nMobilização de voluntários e parceiros.",
+      "local": "Comunidade",
+      "horarios": "Todos os dias!",
+      "como_participar": "Você pode fazer parte dessa transformação contribuindo com doações, participando de campanhas solidárias, oferecendo seu tempo como voluntário ou tornando-se um parceiro do Instituto Mais Amor.\n\nJuntos, podemos transformar gestos de solidariedade em novas possibilidades de vida.",
+      "data_inicio": null,
+      "data_fim": null,
+      "situacao": "atividade",
+      "capa": "/midia/projetos/4748e68d-11eb-49eb-bb33-41e120d2d9d5.png",
+      "capa_alt": "Todos os relatos das ações do Instituto.",
+      "capa_credito": "Todos os relatos das ações do Instituto.",
+      "publicada": 1,
+      "destaque": 1,
+      "ordem": 30,
+      "versao": 5,
+      "criado_em": "2026-11-10T12:25:32.141Z",
+      "atualizado_em": "2026-12-01T15:49:21.409Z"
+    }
+  ],
+  "acoes": [
+    {
+      "id": "9b1e4f00-8c7d-424e-baea-10fa96258b1d",
+      "titulo": "sasdsadsad",
+      "resumo": "dsaadsadsadsa",
+      "conteudo": "dasadsadsadsad",
+      "data_realizacao": "2026-11-27",
+      "publicada": 1,
+      "criado_em": "2026-11-27T14:00:32.021Z",
+      "atualizado_em": "2026-11-27T14:00:32.021Z",
+      "projeto_publico_id": "3",
+      "versao": 1,
+      "fotos_autorizadas": 1,
+      "publicado_em": "2026-11-27T14:00:32.021Z"
+    }
+  ],
+  "fotos": [
+    {
+      "acao_id": "9b1e4f00-8c7d-424e-baea-10fa96258b1d",
+      "caminho": "/midia/projetos/36b21093-0adc-4316-8559-6b13dc1bae60.png",
+      "descricao": "dsadsadsad",
+      "legenda": "sadsadsadsad",
+      "ordem": 0
+    }
+  ],
+  "parcerias": [
+    {
+      "id": "3f429741-807d-4f91-a79c-dae5a1bd833f",
+      "nome": "Matheus Joshua",
+      "logo": null,
+      "atualizado_em": "2026-12-01T14:58:32.814Z",
+      "versao": 1
+    },
+    {
+      "id": "historico-7465737465",
+      "nome": "teste",
+      "logo": null,
+      "atualizado_em": "2026-11-08T12:59:16.835Z",
+      "versao": 1
+    }
+  ],
+  "midias": [
+    {
+      "caminho": "/midia/projetos/0e0856e8-5023-465a-83c5-93e42aba1ba4.png",
+      "chave": "project-covers/0e0856e8-5023-465a-83c5-93e42aba1ba4.png",
+      "tipo": "image/png",
+      "tamanho": 1849511,
+      "criado_em": "2026-11-27T18:07:37.092Z",
+      "sha256": "e423b18c5e41433dcc224b70f4b70260a2b4413c4f64b0628c12da506e0d1ff6",
+      "url": "https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site/midia/projetos/0e0856e8-5023-465a-83c5-93e42aba1ba4.png"
+    },
+    {
+      "caminho": "/midia/projetos/36b21093-0adc-4316-8559-6b13dc1bae60.png",
+      "chave": "project-covers/36b21093-0adc-4316-8559-6b13dc1bae60.png",
+      "tipo": "image/png",
+      "tamanho": 2245839,
+      "criado_em": "2026-11-27T14:00:21.350Z",
+      "sha256": "4d1794b0a09f4d9b4cad430361acff3d57274c1e78e82cfcbe878cb0f41fff16",
+      "url": "https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site/midia/projetos/36b21093-0adc-4316-8559-6b13dc1bae60.png"
+    },
+    {
+      "caminho": "/midia/projetos/4748e68d-11eb-49eb-bb33-41e120d2d9d5.png",
+      "chave": "project-covers/4748e68d-11eb-49eb-bb33-41e120d2d9d5.png",
+      "tipo": "image/png",
+      "tamanho": 2110677,
+      "criado_em": "2026-12-01T15:45:00.953Z",
+      "sha256": "b695a66b83196ed549c9b03958e0692bdd124723907f8a63e3b65c1b760190e1",
+      "url": "https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site/midia/projetos/4748e68d-11eb-49eb-bb33-41e120d2d9d5.png"
+    },
+    {
+      "caminho": "/midia/projetos/fe93fe6d-01ea-4cda-a125-6f1d64c99c72.png",
+      "chave": "project-covers/fe93fe6d-01ea-4cda-a125-6f1d64c99c72.png",
+      "tipo": "image/png",
+      "tamanho": 1803384,
+      "criado_em": "2026-11-27T19:05:16.274Z",
+      "sha256": "d115980777476b1512b3fb8ba2e353444ca6de342c262fa8013cbc227575e625",
+      "url": "https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site/midia/projetos/fe93fe6d-01ea-4cda-a125-6f1d64c99c72.png"
+    }
+  ],
+  "video": {
+    "id": "hero-video",
+    "object_key": "site-media/hero-editorial.mp4",
+    "nome": "Apresentação do Instituto.mp4",
+    "mime": "video/mp4",
+    "tamanho": 22090444,
+    "atualizado_em": "2026-11-19T15:57:25.325Z"
+  }
+}
