@@ -13,6 +13,10 @@ Código-fonte do portal institucional e da central administrativa do Instituto M
 | `drizzle/` | Migrações SQL que definem a estrutura do banco. |
 | `scripts/` | Build, testes, prévia local e templates do painel. |
 
+## Abrir no Claude Code
+
+Abra a pasta do repositório na branch que deseja editar. O arquivo [CLAUDE.md](CLAUDE.md) registra o contexto e as regras do projeto. Execute `npm run dev` para conferir os projetos, as ações e as parcerias do [catálogo público](referencias/editorial/catalogo.json) em `http://127.0.0.1:8765`. A prévia busca as mídias referenciadas no site e mantém os registros de teste em memória.
+
 ## Executar localmente
 
 Use Node.js 22.13 ou mais recente. Instale Python 3 para a verificação estrutural.
