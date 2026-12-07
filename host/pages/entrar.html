@@ -53,10 +53,14 @@
     </form>
 
     <form id="form-verificar" data-etapa="mfa_verificar" hidden>
-      <p class="apoio">Abra o aplicativo autenticador e digite o código do Instituto Mais Amor.</p>
+      <p class="apoio">Sua conta já tem o código de segurança cadastrado, por isso o QR Code não aparece de novo. Abra no celular o aplicativo autenticador que você usou no primeiro acesso (por exemplo, Google Authenticator ou Microsoft Authenticator) e digite os 6 números da linha "Instituto Mais Amor". O código muda a cada 30 segundos.</p>
       <label for="codigo">Código de 6 números</label>
       <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required>
       <button type="submit">Entrar</button>
+      <details class="apoio ajuda-mfa">
+        <summary>Não encontro o código no aplicativo</summary>
+        <p>Por segurança, o QR Code só aparece uma vez. Se você trocou de celular ou apagou o aplicativo, peça à administração do Instituto para liberar um novo cadastro. Depois disso, ao entrar com a senha, o QR Code aparece de novo.</p>
+      </details>
     </form>
   </section>
   <p class="rodape"><a href="/privacidade">Privacidade</a> · <a href="/signout-with-chatgpt?return_to=%2Fentrar">Usar outra conta</a></p>

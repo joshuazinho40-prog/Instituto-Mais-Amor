@@ -45,3 +45,7 @@ button.link { background: none; color: var(--azul); margin-top: .35rem; text-dec
 .rodape { margin: 0; color: #dce7ff; font-size: .9rem; }
 .rodape a { color: #fff; }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+.ajuda-mfa { margin-top: 1rem; }
+.ajuda-mfa summary { cursor: pointer; text-decoration: underline; }
+.ajuda-mfa p { margin-top: .5rem; }
