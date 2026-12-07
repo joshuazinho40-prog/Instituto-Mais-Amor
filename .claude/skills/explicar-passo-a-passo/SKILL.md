@@ -1,6 +1,6 @@
 ---
 name: explicar-passo-a-passo
-description: Explica qualquer coisa ao usuário em passos numerados e detalhados, em português do Brasil e linguagem simples. Use sempre que o usuário perguntar "como faço", "onde fica", "o que é", pedir uma explicação ou um tutorial, ou quando for preciso orientar o usuário a fazer algo sozinho (configurar, instalar, publicar, usar o painel, mexer no Git etc.).
+description: Explica tudo em passos numerados e detalhados, em português simples. Use quando o usuário perguntar "como faço", "onde fica", pedir explicação, tutorial ou orientação.
 ---
 
 # Explicar passo a passo
