@@ -11,7 +11,7 @@ function organizationJsonLd() {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'NGO',
+        '@type': ['Organization', 'NGO'],
         '@id': siteUrl + '/#instituto',
         name: 'Instituto Mais Amor',
         url: siteUrl + '/',

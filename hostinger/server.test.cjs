@@ -106,7 +106,7 @@ test('ferramentas de IA encontram resumo, dados estruturados e o endereço corre
   const html = await home.text();
   assert.match(home.headers.get('link'), /<\/llms\.txt>; rel="alternate"/);
   assert.match(html, /<link rel="canonical" data-ima href="https:\/\/instituto\.example\.test\/">/);
-  assert.match(html, /"@type":"NGO"/);
+  assert.match(html, /"@type":\["Organization","NGO"\]/);
   assert.match(html, /href="mailto:/);
   assert.doesNotMatch(html, /chatgpt\.site/);
   const robots = await (await fetch(origin + '/robots.txt')).text();
