@@ -7,7 +7,7 @@ async function readPublicSettings(env) {
   email: stored.email || publicContactDefaults.email,
   whatsapp: stored.whatsapp || '',
   instagram: stored.instagram || publicContactDefaults.instagram,
-  address: stored.address || '',
+  address: stored.address || publicContactDefaults.address || '',
   hours: stored.hours || '',
   atualizado_em: row?.atualizado_em || null,
  };
