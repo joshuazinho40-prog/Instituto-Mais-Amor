@@ -1,4 +1,4 @@
-import {DatabaseSync} from 'node:sqlite';
+import {DatabaseSync} from './sqlite-harness.mjs';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const shared=`const safeHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{...safeHeaders,'Content-Type':'application/json'}});`;

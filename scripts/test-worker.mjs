@@ -1,4 +1,4 @@
-import {DatabaseSync} from 'node:sqlite';import {existsSync,readFileSync,readdirSync} from 'node:fs';import assert from 'node:assert/strict';import worker from '../dist/server/index.js';
+import {DatabaseSync} from './sqlite-harness.mjs';import {existsSync,readFileSync,readdirSync} from 'node:fs';import assert from 'node:assert/strict';import worker from '../dist/server/index.js';
 const db=new DatabaseSync(':memory:');for(const f of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())db.exec(readFileSync('drizzle/'+f,'utf8').replaceAll('--> statement-breakpoint',''));
 class Q{constructor(sql){this.sql=sql;this.args=[];}bind(...v){this.args=v;return this;}async first(){return db.prepare(this.sql).get(...this.args)||null;}async all(){return{results:db.prepare(this.sql).all(...this.args)};}async run(){if(this.sql.trim().startsWith('SELECT'))return this.all();return{meta:{changes:Number(db.prepare(this.sql).run(...this.args).changes)}};}}
 const env={DB:{prepare:s=>new Q(s),async batch(qs){db.exec('BEGIN');try{const out=[];for(const q of qs)out.push(await q.run());db.exec('COMMIT');return out;}catch(e){db.exec('ROLLBACK');throw e;}}}};

@@ -1,4 +1,4 @@
-import {DatabaseSync} from 'node:sqlite';
+import {DatabaseSync} from './sqlite-harness.mjs';
 import {readFileSync,readdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import worker from '../dist/server/index.js';

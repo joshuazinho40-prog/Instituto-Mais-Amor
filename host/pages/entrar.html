@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Entrar | Instituto Mais Amor</title>
+<link rel="icon" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/entrar.css">
+</head>
+<body>
+<main class="entrar">
+  <a class="marca" href="/"><img src="/assets/logo-oficial.png" alt="Instituto Mais Amor — voltar ao site" width="180" height="72"></a>
+  <section class="cartao" aria-labelledby="titulo">
+    <h1 id="titulo">Área da equipe</h1>
+    <p class="aviso" id="status" role="status" aria-live="polite"></p>
+
+    <form id="form-senha" data-etapa="senha" hidden>
+      <p class="apoio">Entre com o e-mail cadastrado pelo Instituto.</p>
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" autocomplete="username" required maxlength="254">
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password" required maxlength="72">
+      <button type="submit">Continuar</button>
+      <button type="button" class="link" id="ir-recuperar">Esqueci minha senha</button>
+    </form>
+
+    <form id="form-recuperar" data-etapa="recuperar" hidden>
+      <p class="apoio">Enviaremos um link para criar uma nova senha, se o e-mail estiver cadastrado.</p>
+      <label for="email-recuperar">E-mail</label>
+      <input id="email-recuperar" name="email" type="email" autocomplete="username" required maxlength="254">
+      <button type="submit">Enviar link</button>
+      <button type="button" class="link" data-voltar>Voltar</button>
+    </form>
+
+    <form id="form-definir" data-etapa="definir" hidden>
+      <p class="apoio">Crie sua senha de acesso. Use pelo menos 12 caracteres; uma frase longa é mais segura e fácil de lembrar.</p>
+      <label for="nova-senha">Nova senha</label>
+      <input id="nova-senha" name="senha" type="password" autocomplete="new-password" required minlength="12" maxlength="72">
+      <label for="confirmar-senha">Repita a nova senha</label>
+      <input id="confirmar-senha" type="password" autocomplete="new-password" required minlength="12" maxlength="72">
+      <button type="submit">Salvar senha</button>
+    </form>
+
+    <form id="form-cadastrar" data-etapa="mfa_cadastrar" hidden>
+      <p class="apoio">Para proteger os dados das famílias atendidas, a área da equipe exige um código de segurança. Instale um aplicativo autenticador (por exemplo, Google Authenticator ou Microsoft Authenticator) e leia o QR Code abaixo.</p>
+      <img id="qr" class="qr" alt="QR Code para cadastrar o aplicativo autenticador" width="200" height="200" hidden>
+      <p class="apoio">Se não conseguir ler o QR Code, digite esta chave no aplicativo:</p>
+      <code id="segredo" class="segredo"></code>
+      <label for="codigo-cadastro">Código de 6 números exibido no aplicativo</label>
+      <input id="codigo-cadastro" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required>
+      <button type="submit">Confirmar código</button>
+    </form>
+
+    <form id="form-verificar" data-etapa="mfa_verificar" hidden>
+      <p class="apoio">Abra o aplicativo autenticador e digite o código do Instituto Mais Amor.</p>
+      <label for="codigo">Código de 6 números</label>
+      <input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required>
+      <button type="submit">Entrar</button>
+    </form>
+  </section>
+  <p class="rodape"><a href="/privacidade">Privacidade</a> · <a href="/signout-with-chatgpt?return_to=%2Fentrar">Usar outra conta</a></p>
+</main>
+<script src="/entrar.js" type="module"></script>
+</body>
+</html>
