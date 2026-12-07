@@ -2,6 +2,8 @@
 
 A aplicação Node.js serve o site público, a Central de Pedidos, o voluntariado, a agenda, as ações, os resultados e o painel da equipe. O Supabase fornece PostgreSQL, autenticação e uma pasta privada para arquivos. O endereço temporário da Hostinger pode ser usado como endereço de publicação.
 
+> Para começar com o banco vazio, sem dados da origem, siga o [checklist de instalação nova](07-checklist-instalacao-nova.md).
+
 ## Banco e contas
 
 1. Use um projeto Supabase do Instituto. Desative o cadastro público em Authentication e crie as contas individuais autorizadas. O painel confere a identidade do administrador pelo e-mail confirmado e pelo ID da conta.
