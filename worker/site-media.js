@@ -50,17 +50,18 @@ async function handleMediaPublic(req,env,path){
  }
 }
 async function handleMediaAdmin(req,env,path){
- if(path==='/api/admin/midia/chamada'&&req.method==='GET')return json({...heroMediaDescriptor(await heroMediaRow(env)),limite_bytes:HERO_VIDEO_LIMIT,armazenamento_disponivel:!!env.BUCKET});
+ const maxBytes=Math.min(env.VIDEO_MAX_BYTES||HERO_VIDEO_LIMIT,HERO_VIDEO_LIMIT);
+ if(path==='/api/admin/midia/chamada'&&req.method==='GET')return json({...heroMediaDescriptor(await heroMediaRow(env)),limite_bytes:maxBytes,armazenamento_disponivel:!!env.BUCKET});
  if(path==='/api/admin/midia/chamada'&&req.method==='PUT'){
   if(!env.BUCKET)return json({error:'O armazenamento de vídeo ainda não está disponível.'},503);
   const mime=(req.headers.get('Content-Type')||'').split(';')[0].trim().toLowerCase();if(mime!=='video/mp4')return json({error:'Escolha um arquivo MP4. Outros formatos precisam ser convertidos antes do envio.'},415);
   const lengthHeader=req.headers.get('Content-Length');const length=Number(lengthHeader);if(!lengthHeader||!Number.isSafeInteger(length)||length<12)return json({error:'Não foi possível confirmar o tamanho do vídeo. Envie um arquivo MP4 pelo seletor do painel.'},411);
-  if(length>HERO_VIDEO_LIMIT)return json({error:'O vídeo deve ter no máximo 100 MB. Exporte uma versão otimizada antes de enviar.'},413);
+  if(length>maxBytes)return json({error:'O vídeo deve ter no máximo '+Math.floor(maxBytes/1024/1024)+' MB. Exporte uma versão otimizada antes de enviar.'},413);
   if(!req.body)return json({error:'Escolha um arquivo de vídeo.'},400);
   let name;try{name=decodeURIComponent(req.headers.get('X-File-Name')||'video-chamada.mp4').replace(/[\u0000-\u001f/\\]/g,'_').trim().slice(0,180);}catch{return json({error:'Nome de arquivo inválido.'},400);}
   if(!name.toLowerCase().endsWith('.mp4'))return json({error:'O nome do arquivo deve terminar em .mp4.'},400);
   const previous=await heroMediaRow(env),key='site-media/hero-'+crypto.randomUUID()+'.mp4',now=new Date().toISOString();let stored;
-  try{stored=await env.BUCKET.put(key,req.body,{httpMetadata:{contentType:'video/mp4'}});}catch{return json({error:'Não foi possível concluir o envio. O vídeo anterior continua configurado.'},503);}
+  try{stored=await env.BUCKET.put(key,req.body,{httpMetadata:{contentType:'video/mp4',contentLength:length}});}catch{return json({error:'Não foi possível concluir o envio. O vídeo anterior continua configurado.'},503);}
   if(typeof stored?.size==='number'&&stored.size!==length){await env.BUCKET.delete(key);return json({error:'O envio foi incompleto. Tente novamente; o vídeo anterior foi preservado.'},400);}
   try{await env.DB.batch([env.DB.prepare("INSERT INTO site_media(id,object_key,nome,mime,tamanho,atualizado_em) VALUES('hero-video',?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET object_key=excluded.object_key,nome=excluded.nome,mime=excluded.mime,tamanho=excluded.tamanho,atualizado_em=excluded.atualizado_em").bind(key,name,'video/mp4',length,now),env.DB.prepare('INSERT INTO auditoria(id,ator,acao,registro_id,criado_em) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),req.headers.get('oai-authenticated-user-id'),'publicar_video_chamada','hero-video',now)]);}catch(error){await env.BUCKET.delete(key);throw error;}
   if(previous?.object_key&&previous.object_key!==key){try{await env.BUCKET.delete(previous.object_key);}catch{/* Cleanup failure does not invalidate the published replacement. */}}

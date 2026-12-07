@@ -98,13 +98,13 @@ async function handleTeamAccess(req, env, path, url) {
  if (path === '/equipe/') return Response.redirect(url.origin+'/equipe',302);
  const account = req.headers.get('oai-authenticated-user-id');
  if (!account) return isPage
-  ? Response.redirect(url.origin+'/signin-with-chatgpt?return_to=%2Fequipe',302)
-  : json({error:'Entre com sua conta do ChatGPT.'},401);
+  ? Response.redirect(url.origin+(env.LOGIN_PATH||'/signin-with-chatgpt')+'?return_to=%2Fequipe',302)
+  : json({error:env.LOGIN_PATH?'Entre com sua conta do Instituto.':'Entre com sua conta do ChatGPT.'},401);
  if (!['GET','HEAD'].includes(req.method) && !sameOrigin(req)) return json({error:'Origem não permitida.'},403);
  const owner = admin(req);
  const member = owner ? null : await readTeamMember(req,env);
  if (!owner && !member) return isPage
-  ? new Response('Acesso restrito. Entre com a conta do ChatGPT autorizada pelo Instituto.',{status:403,headers:{...safeHeaders,'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex'}})
+  ? new Response('Acesso restrito. Entre com a conta autorizada pelo Instituto.',{status:403,headers:{...safeHeaders,'Content-Type':'text/plain; charset=utf-8','X-Robots-Tag':'noindex'}})
   : json({error:'Acesso restrito à equipe autorizada.'},403);
  if (isPage) {
   return new Response(req.method==='HEAD'?null:projectAssetText('/equipe.html'),{headers:{

@@ -1,0 +1,84 @@
+const express = require('express');
+const {Readable} = require('node:stream');
+const {pipeline} = require('node:stream/promises');
+const {associateSession, authRoutes} = require('./auth.cjs');
+
+const privatePage = /^\/(?:admin(?:-pedidos)?|equipe)(?:\.html|\/)?$/;
+const signOutForm = '<form method="post" action="/sair" style="text-align:right;padding:.5rem 1rem"><button type="submit">Sair da conta</button></form>';
+
+function createApp({worker, env, origin, auth, proxyHops = 1}) {
+  const session = associateSession(auth);
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', proxyHops);
+  app.use((_req, res, next) => {
+    res.set({
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'same-origin',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+    });
+    next();
+  });
+  app.get('/healthz', async (_req, res) => {
+    const state = await env.DB.prepare('SELECT 1 AS pronta FROM site_configuracoes LIMIT 1').first();
+    return res.status(state?.pronta === 1 ? 200 : 503).json({status: state?.pronta === 1 ? 'ok' : 'indisponivel'});
+  });
+  authRoutes(app, session, origin, express.urlencoded({extended: false, limit: '4kb', parameterLimit: 3}));
+
+  app.use(async (req, res) => {
+    if (!req.originalUrl.startsWith('/') || req.originalUrl.startsWith('//')) return res.sendStatus(400);
+    const url = new URL(req.originalUrl, origin);
+    if (url.origin !== origin) return res.sendStatus(400);
+    if (url.pathname === '/mcp') return res.sendStatus(404);
+    if (url.pathname === '/acoes') url.pathname = '/acoes.html';
+    // These identity headers are trusted by the original Sites Worker. Construct
+    // them exclusively from the verified server-side Supabase session.
+    const headers = new Headers();
+    for (const name of ['origin', 'content-type', 'content-length', 'if-none-match', 'if-range', 'range', 'x-file-name']) {
+      const value = req.get(name);
+      if (value !== undefined) headers.set(name, value);
+    }
+    headers.set('CF-Connecting-IP', req.ip || req.socket.remoteAddress || 'unknown');
+    const isPrivate = privatePage.test(url.pathname) || /^\/api\/(?:admin|equipe|anexos)(?:\/|$)/.test(url.pathname);
+    if (isPrivate || url.searchParams.has('preview') || url.pathname.startsWith('/midia/projetos/')) {
+      const user = await session.user(req);
+      if (user) {
+        headers.set('oai-authenticated-user-id', user.id);
+        headers.set('oai-authenticated-user-email', user.email);
+      }
+    }
+    const hasBody = !['GET', 'HEAD'].includes(req.method);
+    const response = await worker.fetch(new Request(url, {
+      method: req.method, headers,
+      ...(hasBody ? {body: Readable.toWeb(req), duplex: 'half'} : {}),
+    }), env);
+    for (const [name, value] of response.headers) res.set(name, value);
+    if (isPrivate) res.set('X-Robots-Tag', 'noindex, nofollow');
+    res.status(response.status);
+    if (!response.body || req.method === 'HEAD') return res.end();
+    if (['/robots.txt', '/sitemap.xml', '/config.js'].includes(url.pathname) && response.ok) {
+      const text = (await response.text()).replaceAll('https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site', origin);
+      return res.send(text);
+    }
+    if (url.pathname === '/equipe.js' && response.ok) {
+      return res.send((await response.text()).replaceAll('E-mail da conta do ChatGPT', 'E-mail da conta do Instituto'));
+    }
+    if (privatePage.test(url.pathname) && response.ok && headers.has('oai-authenticated-user-id') &&
+      response.headers.get('content-type')?.startsWith('text/html')) {
+      const html = await response.text();
+      return res.send(html.replace(/<a href="\/signout-with-chatgpt\?return_to=%2F"[^>]*>[^<]+<\/a>/,
+        signOutForm).replaceAll('da conta do ChatGPT', 'da conta do Instituto'));
+    }
+    return pipeline(Readable.fromWeb(response.body), res);
+  });
+  app.use((error, _req, res, _next) => {
+    if (res.headersSent) return res.destroy();
+    const status = error.status === 413 ? 413 : 503;
+    return res.status(status).json({error: status === 413 ? 'Dados muito longos.' : 'Serviço temporariamente indisponível.'});
+  });
+  return app;
+}
+
+module.exports = {createApp};

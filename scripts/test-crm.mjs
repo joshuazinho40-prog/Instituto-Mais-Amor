@@ -252,6 +252,7 @@ const refusal={...listedReferral,status:'recusado',notas:'Parceiro informou indi
 await post('encaminhamentos',{...refusal,atualizado_em:'stale'},409);
 await post('encaminhamentos',{...refusal,data_envio:''},400);
 await post('encaminhamentos',{...refusal,data_envio:'2999-12-01'},400);
+await post('encaminhamentos',{...refusal,retorno_previsto:'2020-10-30'},400);
 await post('encaminhamentos',refusal);
 assert.equal((await get('casos/'+triaged.id)).item.etapa,'em_analise');
 assert.equal((await get(referralSearch+'&status=recusado')).items[0].id,referral.id);

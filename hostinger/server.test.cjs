@@ -1,0 +1,252 @@
+const assert = require('node:assert/strict');
+const {execFileSync} = require('node:child_process');
+const {createHash} = require('node:crypto');
+const {once} = require('node:events');
+const {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} = require('node:fs');
+const {tmpdir} = require('node:os');
+const {join} = require('node:path');
+const {after, before, test} = require('node:test');
+const {PGlite} = require('@electric-sql/pglite');
+const {createApp} = require('./app.cjs');
+const {database} = require('./database.cjs');
+const {bootstrapSql} = require('./bootstrap.cjs');
+const {importRows} = require('./import.cjs');
+const {initialSnapshot} = require('./inventario-inicial.cjs');
+const definition = require('../hostinger-dist/hostinger/schema.json');
+
+const publicOrigin = 'https://instituto.example.test';
+const owner = {id: 'f051be9b-69ea-4e0f-8fe8-70a0c37420f3', email: 'owner@example.test', role: 'authenticated', email_confirmed_at: '2026-11-25'};
+const importedProject = 'a31da3dc-eca9-445b-b380-542417598b8b';
+const pg = new PGlite();
+const query = (sql, args) => pg.query(sql, args).catch(error => {
+  if (process.env.IMA_TEST_SQL === '1') console.error(error.code, error.message, sql);
+  throw error;
+});
+const pool = {query, connect: async () => ({
+  query,
+  release() {},
+})};
+let server;
+let origin;
+let authCookie;
+
+before(async () => {
+  const migration = await pool.connect();
+  await pg.exec('CREATE ROLE instituto_web LOGIN NOSUPERUSER NOBYPASSRLS; CREATE ROLE visitante LOGIN');
+  // Instalação nova: inventário inicial sem dados da origem, mais um projeto de teste.
+  const {tables} = initialSnapshot(definition, null, '2026-10-01T00:00:00.000Z');
+  tables.projetos_publicos.push({
+    id: importedProject, titulo: 'Projeto importado fictício', resumo: '', descricao: '',
+    objetivos: '["Organizar oficinas","Preparar a agenda"]', publico_alvo: '', atividades: '',
+    local: '', horarios: '', como_participar: '', data_inicio: null, data_fim: null,
+    situacao: 'planejamento', capa: '', capa_alt: '', capa_credito: '', publicada: 0,
+    destaque: 0, ordem: 0, versao: 1, criado_em: '2026-10-01', atualizado_em: '2026-10-01',
+  });
+  const bootstrap = readFileSync(join(__dirname, 'estrutura-inicial.sql'), 'utf8');
+  assert.equal(bootstrap, bootstrapSql(definition));
+  await pg.exec(bootstrap);
+  const snapshot = {version: 1, tables, files: []};
+  await importRows(migration, snapshot, definition, 'instituto_web');
+  await assert.rejects(importRows(migration, snapshot, definition, 'instituto_web'), /instalação vazia compatível/);
+  await pg.exec('SET ROLE visitante');
+  await assert.rejects(pg.query('SELECT * FROM instituto.cadastros'), {code: '42501'});
+  await assert.rejects(pg.query('SELECT * FROM instituto.cadastro_opcoes'), {code: '42501'});
+  await pg.exec('SET ROLE instituto_web; SET search_path TO instituto');
+  process.env.IMA_ADMIN_EMAIL = owner.email;
+  const worker = (await import('../hostinger-dist/hostinger/site.mjs')).default;
+  server = createApp({
+    worker, origin: publicOrigin, env: {DB: database(pool), LOGIN_PATH: '/entrar', NORMALIZED_DATA: true},
+    auth: {ownerId: owner.id, ownerEmail: owner.email, supabaseUrl: 'https://auth.example.test',
+      publishableKey: 'public-test-key', request: async (url, options) => {
+        if (url.pathname.endsWith('/token')) {
+          const credentials = JSON.parse(options.body);
+          if (credentials.email === owner.email && credentials.password === 'Senha fictícia') {
+            return Response.json({user: owner, access_token: 'ficticio.validado.jwt', expires_in: 1800});
+          }
+        }
+        if (url.pathname.endsWith('/user') && options.headers.Authorization === 'Bearer ficticio.validado.jwt') {
+          return Response.json(owner);
+        }
+        return new Response(null, {status: 401});
+      },
+    },
+  }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  origin = 'http://127.0.0.1:' + server.address().port;
+});
+
+after(async () => {
+  if (server) await new Promise(resolve => server.close(resolve));
+  await pg.close();
+});
+
+async function api(path, {body, method = body ? 'POST' : 'GET', privateRoute = false, status = 200} = {}) {
+  const response = await fetch(origin + path, {method,
+    headers: {Origin: publicOrigin, 'Content-Type': 'application/json', ...(privateRoute ? {Cookie: authCookie} : {})},
+    ...(body ? {body: JSON.stringify(body)} : {}),
+  });
+  const data = await response.json();
+  assert.equal(response.status, status, path + ' ' + JSON.stringify(data));
+  return data;
+}
+
+test('site público, formulários e sitemap usam o próprio servidor', async () => {
+  assert.match(await (await fetch(origin + '/')).text(), /Instituto Mais Amor/);
+  for (const path of ['/acolhimento', '/parcerias', '/voluntariado.html', '/contato', '/projetos', '/acoes']) {
+    assert.equal((await fetch(origin + path, {redirect: 'manual'})).status, 200, path);
+  }
+  const sitemap = await (await fetch(origin + '/sitemap.xml')).text();
+  assert.match(sitemap, /instituto\.example\.test/);
+  assert.doesNotMatch(sitemap, /chatgpt\.site/);
+  assert.equal((await fetch(origin + '/healthz')).status, 200);
+});
+
+test('login próprio valida a sessão e rejeita identidade fornecida pelo visitante', async () => {
+  const redirect = await fetch(origin + '/admin', {redirect: 'manual'});
+  assert.equal(redirect.headers.get('location'), publicOrigin + '/entrar?return_to=%2Fadmin');
+  const spoofed = await fetch(origin + '/api/admin/overview',
+    {headers: {'oai-authenticated-user-id': owner.id, 'oai-authenticated-user-email': owner.email}});
+  assert.equal(spoofed.status, 403);
+  const login = await fetch(origin + '/entrar', {
+    method: 'POST', redirect: 'manual', headers: {Origin: publicOrigin},
+    body: new URLSearchParams({email: owner.email, senha: 'Senha fictícia', destino: '/admin'}),
+  });
+  assert.equal(login.status, 303);
+  const setCookie = login.headers.get('set-cookie');
+  assert.match(setCookie, /HttpOnly/);
+  assert.match(setCookie, /Secure/);
+  authCookie = setCookie.split(';')[0];
+  const admin = await fetch(origin + '/admin', {headers: {Cookie: authCookie}});
+  assert.equal(admin.status, 200);
+  assert.match(await admin.text(), /Sair da conta/);
+});
+
+test('formulário público segue da entrada até a conclusão no PostgreSQL', async () => {
+  const mensagem = 'Mensagem fictícia sobre o projeto.';
+  const {protocolo} = await api('/api/cadastros', {status: 201, body: {
+    nome: 'Pessoa fictícia', contato: 'pessoa@example.test', organizacao: '', mensagem, ciente: true,
+    tipo: 'contato', perfil: 'contato', regiao: '', canal_retorno: 'email', horario_retorno: 'tarde',
+    formulario_versao: '2026-11-25.1', dados_formulario: {assunto: 'projetos'},
+  }});
+  const privateRoute = true;
+  const list = '/api/admin/crm/pedidos';
+  assert.equal((await api(list + '?fila=recebidos', {privateRoute})).items[0].cadastro_id, protocolo);
+  assert.equal((await api('/api/admin/formularios?interesse=projetos', {privateRoute})).total, 1);
+  assert.deepEqual((await pg.query('SELECT campo,codigo FROM cadastro_opcoes WHERE cadastro_id=$1', [protocolo])).rows,
+    [{campo: 'assunto', codigo: 'projetos'}]);
+  await assert.rejects(pg.query('UPDATE cadastros SET mensagem=$1 WHERE id=$2', ['Alterada', protocolo]),
+    /formulario_original_somente_leitura/);
+  await api('/api/admin/crm/ficha-recebida', {privateRoute, body: {id: protocolo}});
+  const path = '/api/admin/crm/formularios/andamento';
+  const {id} = await api(path, {privateRoute, body: {
+    cadastro_id: protocolo, acao: 'analisar', destino: 'Equipe de projetos', registro: 'Confirmar disponibilidade.',
+  }});
+  const ongoing = await api('/api/admin/crm/casos/' + id, {privateRoute});
+  assert.equal(ongoing.cadastro.mensagem, mensagem);
+  await api(path, {privateRoute, body: {
+    id, atualizado_em: ongoing.item.atualizado_em, acao: 'concluir', registro: 'Orientações concluídas.',
+  }});
+  const complete = await api(list + '?fila=concluidos', {privateRoute});
+  assert.equal(complete.items[0].id, id);
+  assert.equal((await api('/api/impacto')).totais.cadastros, 1);
+});
+
+test('agenda, voluntariado, parcerias e auditoria gravam no próprio banco', async () => {
+  const privateRoute = true;
+  const today = new Date().toISOString().slice(0, 10);
+  const {id} = await api('/api/admin/operacao-calendario', {privateRoute, body: {
+    criar_id: crypto.randomUUID(), titulo: 'Oficina fictícia', data_local: today, hora_local: '09:30',
+    situacao: 'planejado', categoria: 'compromisso', local: 'Sala de teste', descricao: '',
+  }});
+  assert.ok(id);
+  const audit = await api('/api/admin/atividade', {privateRoute});
+  assert.ok(audit.items.some(row => row.registro_id === id));
+  const partnerPath = '/api/admin/impacto/parcerias';
+  const partner = {id: crypto.randomUUID(), nome: 'Parceiro fictício', contribuicao: 'Doações', publicada: false, versao: 0};
+  await api(partnerPath, {privateRoute, body: partner});
+  await api(partnerPath, {privateRoute, body: {...partner, versao: 1, publicada: true}});
+  assert.deepEqual((await api('/api/impacto')).parcerias, [{nome: partner.nome, logo: null}]);
+  await api('/api/admin/crm/voluntarios/cadastrar', {privateRoute, status: 201, body: {
+    id: crypto.randomUUID(), nome: 'Voluntário fictício', contato: 'voluntario@example.test',
+    regiao: 'Samambaia, Brasília', motivacao: 'Ajudar na organização de eventos', area_atuacao: 'Ação social',
+    disponibilidade: 'Sábado de manhã', primeira_atividade: 'Organizar doações', conversa_data: today,
+  }});
+  assert.equal((await api('/api/impacto')).totais.voluntarios, 1);
+});
+
+test('objetivos importados mantêm posição, chave composta e vínculo com o projeto', async () => {
+  const privateRoute = true;
+  const path = '/api/admin/projetos-site';
+  const {items} = await api(path, {privateRoute});
+  const project = items.find(item => item.id === importedProject);
+  assert.deepEqual(project.objetivos, ['Organizar oficinas', 'Preparar a agenda']);
+  assert.deepEqual((await pg.query('SELECT posicao,texto FROM projeto_objetivos WHERE projeto_id=$1 ORDER BY posicao', [importedProject])).rows,
+    [{posicao: 1, texto: 'Organizar oficinas'}, {posicao: 2, texto: 'Preparar a agenda'}]);
+  await assert.rejects(pg.query('INSERT INTO projeto_objetivos VALUES ($1,1,$2)', [importedProject, 'Outro objetivo']), {code: '23505'});
+  await assert.rejects(pg.query('INSERT INTO projeto_objetivos VALUES ($1,1,$2)', [crypto.randomUUID(), 'Sem projeto']), {code: '23503'});
+  const saved = await api(path, {privateRoute, body: {...project, objetivos: ['Novo objetivo']}});
+  assert.deepEqual(saved.item.objetivos, ['Novo objetivo']);
+  const rows = await pg.query('SELECT posicao,texto FROM projeto_objetivos WHERE projeto_id=$1', [importedProject]);
+  assert.deepEqual(rows.rows, [{posicao: 1, texto: 'Novo objetivo'}]);
+});
+
+test('excluir post no PostgreSQL rejeita a versão antiga e preserva o projeto', async () => {
+  const privateRoute = true;
+  const path = '/api/admin/atualizacoes';
+  const {item} = await api(path, {privateRoute, status: 201, body: {
+    titulo: 'Relato fictício para excluir',
+    resumo: '',
+    conteudo: '',
+    data_realizacao: '2026-10-01',
+    projeto_publico_id: importedProject,
+    fotos_autorizadas: false,
+    publicada: false,
+    fotos: [],
+  }});
+  const confirmation = {id: item.id, versao: item.versao, confirmacao: item.id};
+  const deletionCount = async () => Number((await pg.query(
+    "SELECT count(*) AS total FROM auditoria WHERE registro_id=$1 AND acao='excluir_acao'", [item.id]
+  )).rows[0].total);
+  await api(path + '/excluir', {privateRoute, status: 409, body: {...confirmation, versao: item.versao + 1}});
+  assert.equal(await deletionCount(), 0);
+  assert.equal((await api(path + '?id=' + item.id, {privateRoute})).item.id, item.id);
+  await api(path + '/excluir', {privateRoute, body: confirmation});
+  await api(path + '?id=' + item.id, {privateRoute, status: 404});
+  const {items} = await api('/api/admin/projetos-site', {privateRoute});
+  assert.ok(items.some(project => project.id === importedProject));
+  assert.equal(await deletionCount(), 1);
+});
+
+test('confere os arquivos da migração localmente sem credenciais e rejeita alteração', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ima-conferencia-'));
+  try {
+    const files = join(root, 'files');
+    mkdirSync(join(files, 'institucional'), {recursive: true});
+    const key = 'institucional/estatuto-social.pdf';
+    const document = Buffer.from('estatuto fictício');
+    writeFileSync(join(files, key), document);
+    const manifest = join(root, 'inventario.json');
+    writeFileSync(manifest, JSON.stringify({
+      version: 1,
+      tables: Object.fromEntries(Object.keys(definition.tables).map(table => [table, []])),
+      files: [{key, size: document.length, sha256: createHash('sha256').update(document).digest('hex')}],
+    }));
+    const args = [join(__dirname, 'import.cjs'), manifest, files, '--conferir'];
+    const run = () => execFileSync(process.execPath, args, {env: {}, encoding: 'utf8', stdio: 'pipe'});
+    assert.match(run(), /1 arquivos conferidos localmente/);
+    document[0] ^= 1;
+    writeFileSync(join(files, key), document);
+    assert.throws(run, error => error.status === 1 && error.stderr.includes('Arquivo divergente da exportação.'));
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('instalação nova prepara o catálogo de apoios do CRM no PostgreSQL', async () => {
+  const base = await api('/api/admin/crm/base', {privateRoute: true});
+  assert.ok(base);
+  const [{total}] = (await pg.query('SELECT count(*)::int AS total FROM instituto.crm_servicos')).rows;
+  assert.ok(total > 0);
+  await api('/api/admin/crm/base', {privateRoute: true});
+  assert.equal((await pg.query('SELECT count(*)::int AS total FROM instituto.crm_servicos')).rows[0].total, total);
+});

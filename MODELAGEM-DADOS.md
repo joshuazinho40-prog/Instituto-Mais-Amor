@@ -1,221 +1,142 @@
-# Modelagem de dados do CRM — Instituto Mais Amor
+# Modelo relacional do Instituto Mais Amor
 
-Este documento acompanha a evolução do CRM e serve como material de estudo de Análise e Desenvolvimento de Sistemas. O objetivo é organizar o trabalho do Instituto: identificar pessoas e famílias, entender pedidos, encaminhar para uma equipe ou local adequado e conferir o apoio realmente realizado.
+O modelo separa o cadastro original, a pessoa identificada pela equipe, o pedido, o encaminhamento e a realização do apoio. Uma pessoa pode enviar vários formulários. Um formulário pode permanecer na Caixa de entrada ou originar um ou mais pedidos. Uma realização descreve uma entrega ou atividade registrada, com sua data e quantidade.
 
-Os apoios informados pelo Instituto neste momento são cesta básica, acolhimento com roupas e utensílios para casa. O bazar beneficente é uma ação institucional. Não há parcerias confirmadas: o fluxo começa no próprio Instituto, e a possibilidade de cadastrar parceiros fica disponível para uma necessidade futura real.
+A migração para PostgreSQL mantém os identificadores e as referências da origem. Duas relações novas, `cadastro_opcoes` e `projeto_objetivos`, passam a fornecer as opções filtráveis do formulário e os objetivos ordenados dos projetos. O banco preenche essas relações ao importar registros e ao receber alterações. O formulário original conserva suas respostas e é protegido pelo gatilho de imutabilidade.
 
-A normalização é aplicada ao novo núcleo relacional. As tabelas e os registros anteriores são preservados para uma transição conferida pela administração. Não se afirma que todo o banco histórico passou a satisfazer todas as formas normais.
+## Diagramas e cardinalidades
 
-## O que cada registro significa
+`||` representa exatamente um, `o|` representa zero ou um e `o{` representa zero ou muitos. Uma associação N:N aparece como duas relações de 1:N ligadas por uma tabela de vínculo.
 
-| Conceito | Significado no projeto | O que não deve ser confundido |
-| --- | --- | --- |
-| Pessoa | Uma identidade administrativa revisada pela equipe em `crm_pessoas`. | Cada formulário recebido não representa necessariamente uma pessoa diferente. |
-| Cadastro recebido | Um contato ou solicitação original em `cadastros`, com protocolo e conteúdo de origem. | Não é confirmação de atendimento nem diagnóstico. |
-| Família | Um grupo organizado em `op_familias`, ligado às pessoas por `crm_familia_membros`. | Número de integrantes não equivale a número de pessoas atendidas. |
-| Pedido de apoio | Um caso em `op_apoios`, classificado por `crm_apoio_detalhes`. | Um pedido pode aguardar avaliação, disponibilidade ou encaminhamento. |
-| Serviço | Um tipo de apoio configurado em `crm_servicos`, como cesta básica, acolhimento com roupas ou utensílios para casa. | Cadastrar um serviço não anuncia uma vaga ou oferta confirmada. |
-| Unidade de destino | O local que organiza o apoio, começando pela unidade interna do Instituto em `crm_unidades`. | O cadastro do local não comprova convênio nem envia mensagens para ele. |
-| Encaminhamento | O registro de que um pedido foi direcionado, com situação e retorno esperado. | Encaminhar não comprova que a família recebeu o apoio. |
-| Realização | Uma entrega ou atividade efetivamente confirmada, com data e quantidade. | Marcar apenas o pedido como encaminhado ou concluído não gera uma nova realização. |
-| Profissional | Uma pessoa da equipe em `op_profissionais`, com áreas de apoio e horários declarados. | Este cadastro não cria uma conta de acesso administrativo. |
-| Tarefa | Um próximo passo com prazo, situação e responsável, quando definido. | Uma tarefa concluída pode ser apenas um telefonema, sem atendimento realizado. |
-
-Não há campos de diagnóstico, laudo ou prontuário neste CRM. Registre somente informações necessárias à organização do apoio. Dados pessoais, observações e históricos permanecem na área administrativa protegida.
-
-## Relacionamentos: uma pessoa pode ter vários pedidos
+### Da pessoa ao pedido
 
 ```mermaid
 erDiagram
-    crm_pessoas ||--o{ crm_pessoa_contatos : possui
-    crm_pessoas ||--o{ crm_cadastro_pessoas : identifica
-    cadastros ||--o| crm_cadastro_pessoas : pode_ser_conciliado
-    crm_pessoas ||--o{ crm_familia_membros : participa
-    op_familias ||--o{ crm_familia_membros : agrupa
-    cadastros ||--o{ op_apoios : origina
-    op_familias o|--o{ op_apoios : contextualiza
-    op_profissionais o|--o{ op_apoios : acompanha
-    op_apoios ||--o| crm_apoio_detalhes : classifica
-    crm_servicos ||--o{ crm_apoio_detalhes : define_tipo
-    op_profissionais ||--o{ crm_profissional_servicos : tem_area
-    crm_servicos ||--o{ crm_profissional_servicos : classifica_area
-    op_profissionais ||--o{ crm_disponibilidades : informa_horarios
-    crm_unidades ||--o{ crm_unidade_servicos : oferece
-    crm_servicos ||--o{ crm_unidade_servicos : pode_ser_oferecido
-    op_apoios ||--o{ crm_encaminhamentos : registra
-    crm_unidades ||--o{ crm_encaminhamentos : recebe
-    op_apoios ||--o{ crm_realizacoes : confirma
-    crm_servicos ||--o{ crm_realizacoes : caracteriza
-    op_familias o|--o{ crm_realizacoes : recebe_apoio
-    op_agenda o|--o| crm_realizacoes : mesma_ocorrencia_opcional
-    op_apoios ||--o{ crm_tarefas : organiza
-    op_apoios ||--o{ crm_movimentos : guarda_historico
+    crm_pessoas ||--o{ crm_cadastro_pessoas : "identifica"
+    cadastros ||--o| crm_cadastro_pessoas : "pode ser conciliado"
+    crm_pessoas ||--o{ crm_pessoa_contatos : "tem"
+    cadastros ||--o{ op_apoios : "origina"
 ```
 
-`||` significa exatamente um; `o|`, zero ou um; `o{`, zero ou vários. O desenho mostra as entidades usadas neste fluxo, sem reproduzir todas as tabelas de conteúdo, documentos e publicação do site.
+Cada formulário é conciliado com no máximo uma pessoa. A equipe confirma a identidade, pois nomes e telefones podem se repetir. A regra de unicidade parcial em `op_apoios` permite no máximo um acompanhamento geral por cadastro. Um cadastro de acolhimento pode originar pedidos de diferentes apoios.
 
-O caminho entre pessoa e pedido passa pelo cadastro de origem: `crm_pessoas → crm_cadastro_pessoas → cadastros → op_apoios`. Assim, dois formulários da mesma pessoa podem ser conciliados com uma única identidade, sem apagar mensagens ou pedidos anteriores. Um cadastro também pode originar pedidos diferentes, como um pedido de cesta e uma necessidade de roupas.
+### Do pedido ao apoio
 
-## Chaves, integridade e decisões de projeto
+```mermaid
+erDiagram
+    op_apoios ||--o| crm_apoio_detalhes : "recebe classificação"
+    crm_servicos ||--o{ crm_apoio_detalhes : "classifica"
+    op_apoios ||--o{ crm_encaminhamentos : "gera"
+    crm_unidades ||--o{ crm_encaminhamentos : "recebe"
+```
 
-- **Chave primária (PK):** identifica uma linha. Os cadastros principais usam identificadores; o nome da pessoa não é chave e pode se repetir.
-- **Chave estrangeira (FK):** conecta uma linha a outra existente. Um encaminhamento precisa referenciar um pedido e uma unidade válidos.
-- **Chave composta:** identifica um vínculo pelo conjunto de identificadores. O mesmo profissional não precisa aparecer duas vezes ligado ao mesmo serviço.
-- **Unicidade:** um cadastro de origem só pode estar ligado a uma identidade canônica por vez. Uma ocorrência da agenda só pode estar ligada uma vez às realizações do CRM.
-- **Domínios:** tipo de serviço, situações, prioridades e limites numéricos possuem valores controlados. Datas, referências e regras de fluxo também são verificadas no servidor.
-- **Histórico e correção:** uma correção atualiza o mesmo identificador; o histórico registra a mudança. A revisão de um vínculo de identidade exige confirmação explícita quando já existe uma identificação diferente.
+Uma unidade recebe vários encaminhamentos. Um pedido guarda todos os encaminhamentos anteriores e admite até um em situação `aguardando` ou `aceito`. A realização aponta para o pedido e para o serviço realizado. Quando também está na agenda, `crm_realizacoes.agenda_id` é opcional e único, permitindo associar o mesmo evento uma única vez.
 
-Não é seguro identificar pessoas automaticamente pelo nome ou telefone. Duas pessoas podem ter o mesmo nome; uma família pode compartilhar um telefone; um contato pode ser do cuidador. A equipe deve conferir o vínculo antes de unir formulários sob a mesma pessoa.
+### Equipe, serviços e disponibilidade
 
-## Dicionário das entidades do fluxo
+```mermaid
+erDiagram
+    op_profissionais ||--o{ crm_profissional_servicos : "atua"
+    crm_servicos ||--o{ crm_profissional_servicos : "tem equipe"
+    op_profissionais ||--o{ crm_disponibilidades : "declara faixa"
+    crm_servicos ||--o{ crm_unidade_servicos : "consta no catálogo"
+    crm_unidades ||--o{ crm_unidade_servicos : "informa"
+```
 
-| Tabela | Responsabilidade | Chaves e relações relevantes |
+Disponibilidade é um conjunto de faixas semanais do profissional. A atuação num serviço é outro conjunto, registrado separadamente. Estar vinculado a um serviço, atuar em uma unidade e ter horários informados são fatos que auxiliam a equipe na avaliação do encaminhamento.
+
+### Conteúdo e respostas estruturadas
+
+| Relação | Cardinalidade | Regra |
 | --- | --- | --- |
-| `crm_pessoas` | Identidade canônica, nome e situação ativa. | PK `id`; o nome não é único. |
-| `crm_pessoa_contatos` | Contatos separados por tipo e valor. | FK da pessoa; sem lista de telefones dentro de uma célula. |
-| `crm_cadastro_pessoas` | Conciliação explícita de formulários com pessoas. | Um `cadastro_id` identifica no máximo uma pessoa; uma pessoa pode ter vários cadastros. |
-| `crm_familia_membros` | Participação de pessoas em famílias e papel informado. | Vínculo entre `op_familias` e `crm_pessoas`. |
-| `crm_servicos` | Catálogo de apoios e sua unidade de medida. | PK `id`; nome único; `tipo` cesta, atendimento ou outro; `unidade_medida` cesta, peca, item, atendimento ou atividade. |
-| `crm_unidades` | Destino interno do Instituto e eventuais locais acrescentados depois. | PK `id`; a opção parceiro não significa que já exista uma parceria. |
-| `crm_unidade_servicos` | Serviços informados por cada unidade. | Vínculo N:N, sem repetir a ficha completa da unidade. |
-| `crm_profissional_servicos` | Áreas de atuação informadas por cada profissional. | Vínculo N:N com `op_profissionais`. |
-| `crm_disponibilidades` | Faixas semanais declaradas, capacidade e situação. | FK do profissional; dia, início e fim são campos separados. |
-| `op_apoios` | Pedido, origem, etapa, responsável e próximo passo. | Tabela anterior reaproveitada como cadastro principal do caso. |
-| `crm_apoio_detalhes` | Classificação, prioridade, prazo e controle de versão do caso. | PK/FK do apoio; no máximo uma classificação por caso. O token `versao` protege contra duas gravações simultâneas. |
-| `crm_encaminhamentos` | Destino, situação, retorno esperado e observações. | Vários encaminhamentos históricos por apoio; apenas um ativo por vez. |
-| `crm_realizacoes` | Apoio confirmado, data, quantidade na unidade do serviço e referências na ocorrência. | FK do apoio e serviço; vínculo opcional e único com `op_agenda`. |
-| `crm_tarefas` | Próximos passos com prazo e situação. | FK do apoio e responsável opcional. |
-| `crm_movimentos` | Linha do tempo de alterações do caso. | Eventos acrescentados pelo servidor; não é uma ficha editável de atendimento. |
-| `op_familias` | Referência administrativa da família. | Tabela anterior preservada; novos membros ficam na tabela de vínculo. |
-| `op_profissionais` | Cadastro básico da equipe. | Tabela anterior preservada; novas áreas e faixas ficam em relações próprias. |
-| `op_agenda` | Atividades da agenda anterior e sua situação. | Atividades realizadas entram na apuração; associação com realização evita duplicação. |
-| `cadastros` | Formulários e registros de origem. | Preserva protocolo, contexto e conteúdo recebido. |
+| Cadastro e opções | 1:0..N | A mesma opção de um campo aparece uma vez por cadastro. A ficha original mantém a resposta recebida. |
+| Projeto e objetivos | 1:0..N | Cada posição pertence a um projeto. A posição conserva a ordem publicada. |
+| Projeto e ações | 0..1:0..N | Uma ação pode ser publicada com vínculo a um projeto ou como ação avulsa. |
+| Ação e imagens | N:N | `acoes_fotos` guarda a descrição, a legenda e a ordem da imagem dentro da ação. |
+| Cadastro e voluntário | 1:0..1 | Um cadastro pode subsidiar uma ficha de voluntário. O CPF cifrado, quando coletado, fica em tabela própria. |
+| Agenda e voluntários | N:N | `op_agenda_voluntarios` registra a participação por ocorrência. |
 
-As colunas de texto livre anteriores, como disponibilidade genérica e contato de referência da família, continuam existindo por compatibilidade. O novo fluxo usa relações e faixas estruturadas onde foram acrescentadas; a preservação dessas colunas não equivale a uma normalização completa do legado.
+## Dicionário de chaves
 
-## Normalização, com exemplos do Instituto
+**PK** identifica uma linha. **FK** exige uma referência válida. **UK** indica unicidade adicional. Em FKs, `?` marca uma referência opcional. As referências abaixo indicam restrições do banco. Vínculos por convenção são identificados como tais.
 
-Normalizar é distribuir fatos entre relações para reduzir duplicação e evitar anomalias de inclusão, alteração e exclusão. Isso depende das regras do domínio e das dependências entre atributos, não apenas da quantidade de tabelas ou da presença de um `id`.
+### Pessoas, pedidos e equipe
 
-Os nomes e listas exibidos na tela são montados por consultas e relações. A API pode transportar uma lista em JSON sem que o banco guarde vários serviços numa única coluna; formato de transporte e estrutura de armazenamento são decisões diferentes.
-
-### Primeira forma normal — 1FN
-
-Cada atributo contém um valor do domínio definido, e não grupos repetidos de valores que precisam ser separados para consulta.
-
-**Antes:** `profissional | serviços = "cesta, roupas, utensílios"` e `telefone1`, `telefone2`, `telefone3`.
-
-**No novo modelo:** cada contato ocupa uma linha de `crm_pessoa_contatos`; cada vínculo profissional–serviço ocupa uma linha de `crm_profissional_servicos`. Uma faixa de disponibilidade tem um dia, um início e um fim. Um texto de observação pode continuar sendo texto: não é preciso transformar cada palavra em uma tabela.
-
-### Segunda forma normal — 2FN
-
-Além da 1FN, um atributo não-chave depende da chave candidata inteira, e não apenas de parte de uma chave composta.
-
-**Problema:** numa tabela de vínculos com chave `(profissional_id, servico_id)`, guardar também `nome_profissional` cria dependência de apenas `profissional_id`.
-
-**Solução:** o nome fica em `op_profissionais`; o nome e tipo do serviço ficam em `crm_servicos`; a relação guarda os identificadores do vínculo. Alterar o nome do profissional não exige corrigir cada serviço ao qual ele está ligado.
-
-### Terceira forma normal — 3FN
-
-Além da 2FN, removem-se dependências transitivas inadequadas entre atributos não-chave. Formalmente, para cada dependência funcional não trivial `X → A`, `X` deve ser superchave ou `A` deve pertencer a alguma chave candidata.
-
-**Exemplo:** `servico_id → nome, tipo, unidade_medida`. Portanto, a classificação de um pedido guarda `servico_id`, sem copiar nome, tipo e unidade do catálogo para toda solicitação. O mesmo vale para o nome do profissional e os canais atuais da unidade.
-
-Depois que um serviço aparece numa realização, seu tipo e sua unidade de medida não podem ser alterados. Para uma nova forma de apoio ou outra medida, crie um serviço distinto. Isso impede que uma alteração de catálogo transforme cestas antigas em atendimentos ou peças em itens. O nome e a situação ativa podem ser administrados conforme as regras do sistema.
-
-Dados da ocorrência merecem tratamento diferente. A família, o serviço e o responsável registrados numa realização descrevem o que aconteceu naquela data. Não devem mudar silenciosamente porque o pedido ou a equipe foram reorganizados depois. São referências históricas do evento, e não cópias do cadastro atual usadas para exibição.
-
-### Boyce–Codd — BCNF
-
-BCNF exige que todo determinante de uma dependência funcional não trivial seja uma superchave. Ela é mais restrita que a 3FN.
-
-No vínculo de origem, `cadastro_id → pessoa_id`: cada formulário é conciliado com no máximo uma identidade por vez, e `cadastro_id` é a chave dessa relação. Não se assume `nome → pessoa_id` nem `telefone → pessoa_id`, pois essas regras seriam falsas para o Instituto.
-
-As relações simples de vínculo usam as dependências declaradas e as respectivas chaves. Isso favorece BCNF nesse núcleo; não constitui uma prova de BCNF para todas as tabelas antigas ou para regras de negócio ainda não definidas.
-
-### Quarta forma normal — 4FN
-
-Trata de dependências multivaloradas independentes. Não devemos produzir combinações artificiais entre conjuntos que pertencem à mesma entidade, mas não dependem entre si.
-
-**Problema:** repetir cada área de um profissional para cada horário informado. Com três serviços e duas faixas, surgiriam seis linhas contendo os mesmos dados.
-
-**Solução:** áreas ficam em `crm_profissional_servicos`; faixas ficam em `crm_disponibilidades`. Esta separação representa a regra atual: a disponibilidade é declarada para o profissional, sem vincular uma faixa específica a um serviço. Se no futuro cada faixa atender somente um serviço, essa nova regra precisa ser modelada explicitamente; não se deve presumir a independência.
-
-### Quinta forma normal — 5FN
-
-Trata de dependências de junção: decompor uma relação deve permitir reconstruir exatamente os fatos originais, sem perder dados nem inventar combinações.
-
-Os vínculos profissional–serviço e unidade–serviço não provam que aquele profissional trabalha naquela unidade. Juntá-los pelo serviço gera apenas candidatos para avaliação, e não uma alocação confirmada. O encaminhamento registra explicitamente o destino e o profissional escolhido, quando houver.
-
-Não criamos uma relação ternária profissional–unidade–serviço e depois a dividimos sem demonstrar uma dependência de junção válida. A 5FN deve ser avaliada a partir dessas regras reais; acrescentar tabelas arbitrariamente não garante que ela foi atingida. Não há afirmação de certificação global em 5FN para este banco.
-
-### E 6FN ou forma normal domínio-chave?
-
-A 6FN aparece principalmente em modelagem temporal mais especializada, com decomposições adicionais para fatos que variam de forma independente ao longo do tempo. Ela não é um requisito automático para um CRM institucional.
-
-A forma normal domínio-chave, ou DKNF, procura expressar todas as restrições por domínios e chaves. Este sistema também possui regras de fluxo verificadas no servidor, como impedir conclusão sem realização confirmada. Portanto, não há promessa de DKNF. Use o nível de decomposição que torne as regras corretas, verificáveis e compreensíveis.
-
-### Anomalias que esta separação evita
-
-| Situação numa tabela misturada | Consequência | Separação usada |
+| Tabela | PK | FKs e regras adicionais |
 | --- | --- | --- |
-| Repetir o telefone atual em cada pedido. | Corrigir um pedido e esquecer os demais produz contatos divergentes. | Os contatos atuais ficam na pessoa; o formulário original preserva o que foi recebido. |
-| Só permitir cadastrar uma unidade dentro de um pedido. | Não seria possível preparar a rede antes de chegar uma solicitação. | Unidades e seus serviços podem ser organizados independentemente dos pedidos. |
-| Guardar o profissional apenas na última linha de atendimento. | Apagar essa ocorrência poderia eliminar sua única ficha. | Profissional é uma entidade própria; ocorrências apenas o referenciam. |
-| Guardar total de pessoas apoiadas e incrementá-lo a cada edição. | Salvar novamente poderia inflar o resultado. | A apuração usa ocorrências e distinção de identidades, sem contador manual por clique. |
+| `cadastros` | `id` | Protocolo, versão do formulário e ficha original protegida. |
+| `cadastro_opcoes` | `(cadastro_id, campo, codigo)` | `cadastro_id → cadastros.id`. PostgreSQL. |
+| `crm_pessoas` | `id` | Identidade conciliada pela equipe. |
+| `crm_pessoa_contatos` | `(pessoa_id, tipo, valor)` | `pessoa_id → crm_pessoas.id`. Um telefone pode aparecer para pessoas diferentes. |
+| `crm_cadastro_pessoas` | `cadastro_id` | `cadastro_id → cadastros.id`, `pessoa_id → crm_pessoas.id`. |
+| `op_apoios` | `id` | `cadastro_id → cadastros.id`, `profissional_id? → op_profissionais.id`, `projeto_id? → projetos_gestao.id`, `projeto_publico_id? → projetos_publicos.id`. UK parcial de `cadastro_id` para acompanhamento geral. |
+| `crm_apoio_detalhes` | `apoio_id` | `apoio_id → op_apoios.id`, `servico_id → crm_servicos.id`. |
+| `crm_servicos` | `id` | UK de nome sem distinção de maiúsculas e minúsculas. |
+| `crm_unidades` | `id` | Unidade interna ou local cadastrado como destino. |
+| `op_profissionais` | `id` | Membro da equipe ou responsável usado pela agenda. |
+| `crm_profissional_servicos` | `(profissional_id, servico_id)` | `profissional_id → op_profissionais.id`, `servico_id → crm_servicos.id`. |
+| `crm_unidade_servicos` | `(unidade_id, servico_id)` | `unidade_id → crm_unidades.id`, `servico_id → crm_servicos.id`. |
+| `crm_disponibilidades` | `id` | `profissional_id → op_profissionais.id`. UK de profissional, dia da semana, início e fim. |
+| `crm_encaminhamentos` | `id` | `apoio_id → op_apoios.id`, `unidade_id → crm_unidades.id`, `profissional_id? → op_profissionais.id`. UK parcial de `apoio_id` para encaminhamentos ativos. |
+| `crm_realizacoes` | `id` | `apoio_id → op_apoios.id`, `servico_id → crm_servicos.id`, `profissional_id? → op_profissionais.id`, `unidade_id? → crm_unidades.id`, `agenda_id? → op_agenda.id`. UK de `agenda_id` quando informado. |
+| `crm_tarefas` | `id` | `apoio_id → op_apoios.id`, `responsavel_id? → op_profissionais.id`. |
+| `crm_movimentos` | `id` | `apoio_id → op_apoios.id`. `ator` registra o identificador histórico da conta. |
+| `equipe_acessos` | `profissional_id` | `profissional_id → op_profissionais.id`. UKs parciais de e-mail e conta entre acessos ativos. |
+| `op_voluntarios` | `id` | `cadastro_id → cadastros.id` e UK de `cadastro_id`. FKs opcionais para profissional e projetos interno e público. |
+| `voluntario_documentos` | `voluntario_id` | `voluntario_id → op_voluntarios.id`. CPF cifrado e sufixo para identificação no painel. |
+| `op_calendario` | `id` | Compromissos, eventos e fatos do calendário. |
+| `op_agenda` | `id` | FKs obrigatórias para cadastro e profissional. Opcionais para apoio e projetos interno e público. |
+| `op_agenda_voluntarios` | `(agenda_id, voluntario_id)` | `agenda_id → op_agenda.id`, `voluntario_id → op_voluntarios.id`. |
 
-## Apoios reais, unidade de medida e bazar
+### Site, impacto e histórico
 
-| Registro | Classificação no CRM | Quantidade informada | Destino inicial |
-| --- | --- | --- | --- |
-| Cesta básica | Tipo cesta; unidade cesta. | Número de cestas realmente entregues. | Unidade interna do Instituto. |
-| Roupas (acolhimento com roupas) | Tipo outro; unidade peça (`peca` no banco). | Número de peças realmente entregues. | Unidade interna do Instituto. |
-| Utensílios para casa | Tipo outro; unidade item. | Número de itens realmente entregues. | Unidade interna do Instituto. |
-| Bazar beneficente | Ação institucional em `acoes`. | Não é quantidade de apoio do CRM. | Organização interna do Instituto. |
+| Tabela | PK | FKs e regras adicionais |
+| --- | --- | --- |
+| `projetos_gestao` | `id` | Acompanhamento interno do projeto. |
+| `projetos_publicos` | `id` | Catálogo com revisão, estado de publicação e conteúdo. |
+| `projeto_objetivos` | `(projeto_id, posicao)` | `projeto_id → projetos_publicos.id`, posição maior que zero. PostgreSQL. |
+| `projetos_capas` | `caminho` | Metadados do arquivo no armazenamento. |
+| `acoes` | `id` | `projeto_publico_id? → projetos_publicos.id`. |
+| `acoes_fotos` | `(acao_id, caminho)` | `acao_id → acoes.id`, `caminho → projetos_capas.caminho`. |
+| `impacto_parcerias` | `id` | `logo? → projetos_capas.caminho`. UK de `chave`. |
+| `impacto_publicacoes` | `periodo` | Resumo histórico mensal. |
+| `registros_operacionais` | `id` | `cadastro_id` é um vínculo por convenção validado pela aplicação. |
+| `anexos` | `id` | Metadados de documentos protegidos. |
+| `site_media` | `id` | Metadados da mídia publicada. |
+| `configuracao_site` | `id` | Configurações de contato. |
+| `site_configuracoes` | `chave` | Marcadores e referências de configuração. |
+| `auditoria` | `id` | `registro_id` pode identificar diferentes entidades. `ator` preserva a identidade histórica. |
+| `limites` | `chave` | Contagem temporária de envios por janela de tempo. |
+| `op_familias` | `id` | Legado preservado para importação. Tem FKs de entrada oriundas de `op_apoios`, `op_agenda` e `crm_realizacoes`. |
+| `crm_familia_membros` | `(familia_id, pessoa_id)` | Legado com FKs para `op_familias.id` e `crm_pessoas.id`. O fluxo atual é centrado na pessoa. |
 
-Não some cestas, peças e itens como se fossem a mesma medida. Uma realização pode registrar cinco peças de roupa ou três utensílios e continua sendo uma ocorrência de apoio. Serviços classificados como atendimento representam uma ocorrência por registro e usam quantidade um; esse tipo está previsto na estrutura para uso quando houver uma oferta real, sem anunciar atendimento especializado que ainda não foi confirmado.
+## Aplicação da normalização
 
-O bazar pode ser registrado na área de ações, com data, resumo e conteúdo conforme a atividade realizada. Não se transforma cada visitante ou venda em beneficiário. O sistema não presume que uma venda seja uma doação gratuita nem oferece, por esse registro, controle financeiro ou de estoque. Se uma pessoa receber efetivamente um apoio gratuito, a equipe registra esse fato separadamente no CRM, com seu tipo e quantidade corretos.
+As formas normais são avaliadas relação por relação. Chaves e regras de negócio determinam as dependências relevantes. O modelo operacional usa fatos separados onde isso melhora a integridade. A compatibilidade da migração mantém campos de origem com histórico ou formato próprio.
 
-## Como os números são apurados
+| Forma | Critério | Aplicação no Instituto |
+| --- | --- | --- |
+| **1FN** | Uma célula contém um valor do domínio. Grupos repetidos passam a linhas. | `crm_pessoa_contatos` guarda um contato por linha. `cadastro_opcoes` guarda um código por campo e cadastro, e `projeto_objetivos` guarda um texto por posição do projeto. |
+| **2FN** | Atributos não-chave dependem da chave candidata inteira. | Em `projeto_objetivos`, `(projeto_id, posicao) → texto`. O título depende apenas do projeto e fica em `projetos_publicos`. |
+| **3FN** | Em cada dependência funcional não trivial, o determinante é superchave ou o atributo determinado faz parte de uma chave candidata. | `crm_apoio_detalhes` referencia o serviço pelo ID. Nome e unidade ficam no catálogo, evitando uma cadeia como `apoio_id → servico_id → nome_servico` dentro da ficha do pedido. |
+| **BCNF** | Todo determinante de dependência funcional não trivial é superchave. | Em `crm_cadastro_pessoas`, `cadastro_id → pessoa_id, criado_em, atualizado_em`. Um nome ou telefone compartilhado não é determinante de pessoa. |
+| **4FN** | Uma dependência multivalorada não trivial exige que seu determinante seja uma superchave. | Serviços de um profissional e suas faixas são relações independentes. Separá-las evita seis combinações redundantes ao cadastrar três serviços e dois horários. |
+| **5FN** | As dependências de junção não triviais decorrem das chaves candidatas. | As tabelas binárias de catálogo guardam fatos independentes. Se houver uma habilitação específica para a tripla profissional, unidade e serviço, ela exige vínculo explícito. Juntar os catálogos pode inventar uma autorização. |
+| **6FN** | A relação é irredutível, sem dependência de junção não trivial. | `crm_profissional_servicos` e `crm_unidade_servicos` guardam apenas o fato binário. Projetar a lista de profissionais e a lista de serviços perderia os pares e recombinaria fatos inexistentes. `projeto_objetivos` guarda um fato por chave composta. |
 
-Os indicadores são calculados a partir dos fatos; não há um contador de pessoas incrementado a cada clique.
+**Exemplo de decomposição sem perda.** Em uma tabela hipotética `(projeto_id, titulo, posicao, texto)`, teríamos `projeto_id → titulo` e `(projeto_id, posicao) → texto`. Separar `projeto_id, titulo` de `projeto_id, posicao, texto` permite recuperar cada objetivo com seu projeto por uma junção na coluna `projeto_id`. Ela é única na tabela de projetos, e a FK impede objetivos órfãos.
 
-| Indicador | Regra do CRM |
-| --- | --- |
-| Pessoas apoiadas | Quantidade de identidades canônicas distintas ligadas a ocorrências realizadas no período. |
-| Famílias apoiadas | Famílias distintas referenciadas nas ocorrências realizadas; não é soma dos integrantes. |
-| Atividades realizadas | Ocorrências confirmadas, reunindo agenda realizada e realizações do CRM. |
-| Cestas entregues | Soma das quantidades efetivamente realizadas para serviços do tipo cesta. |
-| Cadastros sem identidade conciliada | Origens com ocorrência realizada que ainda não foram ligadas a uma pessoa canônica. Não são convertidas em pessoas únicas. |
+**6FN e histórico.** Se precisarmos consultar a situação e o responsável vigentes em uma data, os dois fatos podem evoluir em relações independentes, cada uma com seu período de validade. Hoje o painel usa eventos em `crm_movimentos` para a linha do tempo. O modelo de vigência é uma evolução possível para consultas de estado em uma data.
 
-A apuração usa o mês institucional de Brasília. Se uma realização estiver ligada à mesma ocorrência da agenda, essa ocorrência entra uma única vez. Corrigir a realização substitui os dados do mesmo identificador. Cancelá-la retira seu efeito da apuração, inclusive quando havia vínculo com a agenda.
+**DKNF.** A forma normal domínio-chave exige que as restrições decorram de chaves e domínios. Regras como elegibilidade para encaminhar e a transição para concluído com apoio registrado dependem de eventos e estados de outras relações. O sistema confere essas regras no servidor. A DKNF é um critério adicional, separado da sequência de 1FN a 6FN.
 
-Uma pessoa com três entregas no mês conta uma vez no indicador de pessoas e três ocorrências no indicador de atividades. Se cada entrega contiver duas cestas, são seis cestas. Sem família vinculada, não se inventa uma família. Sem identidade conciliada, o apoio pode aparecer como ocorrência, mas não é anunciado como uma nova pessoa única.
+**Limites do legado.** `cadastros.dados_formulario` permanece como registro da resposta original. `projetos_publicos.objetivos` mantém o formato aceito ao salvar o projeto. Os gatilhos derivam as relações normalizadas na mesma transação. `impacto_publicacoes.parceiros` preserva a série mensal histórica. A aplicação valida `unidade_medida → tipo`, mas o catálogo ainda grava os dois valores juntos. Uma decomposição completa dessa dependência colocaria o par em um catálogo de unidades de medida e faria o serviço referenciar apenas a unidade. A migração mantém as consultas existentes desse catálogo. Esses pontos impedem atribuir uma única forma normal ao banco inteiro.
 
-A mesma pessoa apoiada em dois meses conta uma vez em cada mês. Para obter pessoas distintas em um ano, é necessário consultar as ocorrências do ano e aplicar a distinção nesse intervalo; somar os totais mensais pode repetir a mesma pessoa.
+Referências de teoria relacional. [Boston University](https://www.cs.bu.edu/fac/gkollios/cs460f17/Slides/NF.pdf) e [Hugh Darwen, University of Warwick](https://www.dcs.warwick.ac.uk/~hugh/TTM/TemporalData.Warwick.pdf).
 
-Cadastros recebidos, pedidos abertos, tarefas, agendamentos e encaminhamentos não são apoios realizados. Os totais manuais e os registros operacionais históricos continuam separados até uma conciliação documentada. Importá-los indiscriminadamente poderia contar o mesmo fato duas vezes.
+## Integridade na migração
 
-## Exemplo de trabalho: um pedido de cesta básica
-
-O exemplo abaixo é fictício para estudo. Ele não deve ser inserido no banco de produção como se fosse uma atividade real.
-
-1. Uma pessoa adulta envia um pedido de apoio. O formulário permanece em `cadastros` com seu protocolo.
-2. Na triagem, a equipe verifica se é a mesma pessoa de um registro anterior. Vincula o cadastro a uma pessoa existente ou cria uma identidade revisada; não decide apenas pelo telefone.
-3. A equipe vincula a família, quando conhecida, e classifica o pedido no serviço Cesta básica, medido em cestas. Define prioridade, responsável, prazo e próximo passo.
-4. O CRM apresenta a unidade interna do Instituto e pessoas da equipe vinculadas a esse apoio, quando cadastradas. A equipe verifica a disponibilidade real e registra quem ficará responsável pela separação e entrega. Um destino parceiro só deve ser cadastrado se uma parceria vier a existir de fato.
-5. Uma tarefa pode lembrar a equipe de confirmar a separação da cesta ou combinar a retirada. A ausência de resposta continua visível; não equivale a entrega.
-6. Depois da entrega, a equipe registra a realização, a data e a quantidade de cestas efetivamente entregues. Se o evento já estiver na agenda, usa o vínculo com essa ocorrência, em vez de criar duas contagens do mesmo fato.
-7. O painel e os indicadores públicos consultam os agregados do banco. A equipe pode concluir o pedido quando há realização confirmada; fechar a etapa não cria uma entrega adicional.
-8. Se houver erro na data ou quantidade, corrige o mesmo registro. Se a entrega não aconteceu, cancela a realização com justificativa, em vez de manter números incorretos.
-
-## Transição e operação responsável
-
-A migração adicional acrescenta estrutura sem apagar cadastros, projetos, agenda ou totais anteriores. Não converte automaticamente nomes semelhantes em pessoas iguais e não inventa parceiros, famílias ou entregas. A preparação inicial depende de uma ação explícita da administração. Ela configura Cesta básica, Roupas e Utensílios para casa, com suas unidades de medida, e o destino Instituto Mais Amor — apoio interno; não acontece na migração SQL e não cria famílias, pedidos ou entregas fictícias. Categorias e destinos existentes devem ser revisados, sem presumir que sugestões antigas sejam ofertas atuais.
-
-A equipe deve revisar pendências de identidade, classificar pedidos antigos, manter o destino interno e cadastrar outros somente quando confirmados e manter responsáveis e prazos atualizados. A capacidade semanal é uma declaração operacional; não calcula, sozinha, vaga livre ou reserva de horário. Notificações e mensagens externas dependem de integrações próprias; registrar um encaminhamento não envia WhatsApp ou e-mail.
-
-O cadastro de profissionais organiza sua atuação, mas o acesso ao painel continua dependendo das permissões administrativas existentes. Não compartilhe a conta administradora como solução de acesso da equipe. Acesso individual por função é uma evolução separada.
-
-No código, a interface fica em `dist/crm-admin.js`, as regras em `worker/crm.js`, e a estrutura adicional em `drizzle/0011_crm.sql`. Os testes do CRM usam dados em memória. Eles devem verificar autorização, vínculos, referências, contagem distinta, correção e cancelamento, sem inserir exemplos na produção.
+- O importador recebe as 38 tabelas de origem. As duas tabelas relacionais novas são preenchidas no PostgreSQL dentro da transação de importação. Assim, o exportador continua no formato original.
+- As 40 tabelas ficam no esquema privado `instituto` com RLS. A role do servidor recebe acesso conforme as políticas de banco. O painel confere a conta individual e as permissões do integrante.
+- A compatibilidade com o site de origem é coberta por `npm test`. O caminho de publicação é verificado com `npm run test:hostinger`, que exercita a importação, as chaves, o bloqueio de acesso e a consulta pelo aplicativo em PostgreSQL.
+- A publicação exige conferir o projeto Supabase institucional, os arquivos e a contagem das tabelas na origem e no destino. [Instruções de migração](docs/06-migracao-hostinger.md).

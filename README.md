@@ -25,20 +25,32 @@ npm run check
 npm run dev
 ```
 
-A prévia usa SQLite em memória e uma conta fictícia em `http://127.0.0.1:8765`. É apenas para testes locais. O build normal gera `dist/server/index.js`. Por padrão, o administrador fica desabilitado no build público. No ambiente original do Sites, configure `IMA_ADMIN_EMAIL` durante o build e use o gateway que verifica a identidade da conta. Preserve esse valor e o documento interno fora do repositório.
+A prévia usa SQLite em memória e uma conta fictícia em `http://127.0.0.1:8765`. É apenas para testes locais. O comando `npm run build:sites` gera `dist/server/index.js`. Por padrão, o administrador fica desabilitado no build público. No ambiente original do Sites, configure `IMA_ADMIN_EMAIL` durante o build e use o gateway que verifica a identidade da conta. Preserve esse valor e o documento interno fora do repositório.
 
-## Migração para a Hostinger
+## Publicação na Hostinger
 
-Aponte a análise do hPanel para a branch **`main`**. O projeto atual usa um **Cloudflare Worker** no ChatGPT Sites. `npm run build` gera esse Worker. A entrada `dist/server/index.js` não é um servidor HTTP Node.js autônomo.
+O [guia de migração para a Hostinger](docs/06-migracao-hostinger.md) é a referência para o banco, as contas, a importação dos dados e a publicação. A aplicação Node.js (`server.cjs`) serve o site público e o painel da equipe. O Supabase fornece PostgreSQL, autenticação e a pasta privada de arquivos.
 
-| Componente | O que a migração precisa tratar |
+No hPanel, implante a branch **`hostinger-producao`** com estas configurações:
+
+| Campo | Valor |
 | --- | --- |
-| Formulários, painel, projetos e ações | Adaptar as rotas do Worker ao novo ambiente ou mantê-las no serviço atual com uma integração explícita. Servir `dist/` como HTML estático não ativa as APIs. |
-| Banco D1 | Migrar a estrutura e os registros por um canal privado. O Git contém somente o esquema e os dados de inicialização do código. |
-| Arquivos do R2 | Transferir os arquivos enviados pela equipe por um canal privado e conferir as referências. O repositório inclui as mídias públicas que acompanham o código. |
-| Login da equipe | Integrar autenticação confiável no novo ambiente e testar as permissões. O Worker atual recebe cabeçalhos do gateway do Sites. A aplicação migrada deve rejeitar cabeçalhos de identidade fornecidos pelo visitante. |
+| Node version | 22.x (22.13 ou superior) |
+| Package manager | npm |
+| Build command | `npm run build` |
+| Output directory | `hostinger-dist` |
+| Entry file | `server.cjs` |
+| Environment variables | As variáveis listadas no [guia de migração](docs/06-migracao-hostinger.md#publicação) |
 
-Teste o recebimento de formulários, o acesso de cada função, as permissões de arquivos, a leitura do histórico e as páginas de projetos e ações antes de mudar o domínio de produção. Se o novo banco for Supabase, revise as migrações SQLite/D1 para PostgreSQL e valide a autorização antes de importar registros.
+O servidor não inicia sem essas variáveis. Antes de publicar, confira os testes da Hostinger e a cópia dos dados:
+
+```sh
+npm ci
+npm run test:hostinger
+node hostinger/import.cjs /pasta-protegida/inventario.json /pasta-protegida/objetos --conferir
+```
+
+O site oficial anterior usa um **Cloudflare Worker** no ChatGPT Sites, compilado separadamente com `npm run build:sites`. Mantenha esse ambiente como recuperação até concluir a cópia final e transferir os links públicos.
 
 ## Dados protegidos
 
@@ -49,5 +61,6 @@ Este repositório é público. Cadastros reais, backups, anexos internos, senhas
 - [Integração com o site existente](docs/01-integracao-site-existente.md)
 - [Fluxo inicial de acolhimento e responsabilidades](docs/02-fluxo-acolhimento-v1.md)
 - [Backlog técnico e critérios de aceite](docs/03-backlog-priorizado.md)
+- [Migração para a Hostinger](docs/06-migracao-hostinger.md)
 - [Manual da administração](ADMINISTRACAO.md)
 - [Modelagem dos dados](MODELAGEM-DADOS.md)

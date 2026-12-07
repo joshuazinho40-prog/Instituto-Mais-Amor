@@ -116,7 +116,7 @@ async function crmRequestList(env,url){
  const page=crmPagination(url);
  const group=url.searchParams.get('fila')||'todos';
  const groups={
-  todos:'1',recebidos:"a.id IS NULL AND "+crmReceiptStage+"='novo'",
+  todos:'1=1',recebidos:"a.id IS NULL AND "+crmReceiptStage+"='novo'",
   pendentes:crmRequestStage+" NOT IN ('novo','arquivado','concluido')",
   concluidos:crmRequestStage+"='concluido'",arquivados:crmRequestStage+"='arquivado'",
  };
@@ -303,7 +303,7 @@ async function crmEnsureSupportCatalog(env){
  if(await env.DB.prepare('SELECT 1 FROM site_configuracoes WHERE chave=?').bind(marker).first())return;
  const now=new Date().toISOString();
  const statements=crmDefaultSupports.map(([nome,tipo,unit])=>env.DB.prepare(
-  'INSERT INTO crm_servicos(id,nome,tipo,unidade_medida,ativo,criado_em,atualizado_em) VALUES(?,?,?,?,1,?,?) ON CONFLICT(nome) DO NOTHING'
+  'INSERT INTO crm_servicos(id,nome,tipo,unidade_medida,ativo,criado_em,atualizado_em) VALUES(?,?,?,?,1,?,?) ON CONFLICT DO NOTHING'
  ).bind(crypto.randomUUID(),nome,tipo,unit,now,now));
  statements.push(env.DB.prepare('INSERT INTO site_configuracoes(chave,valor) VALUES(?,?) ON CONFLICT(chave) DO NOTHING').bind(marker,now));
  await env.DB.batch(statements);
@@ -462,7 +462,7 @@ async function crmCreateVolunteer(req,env,body){
    VALUES(?,'voluntariado','voluntario',?,?,?,?,?,'concluido',?,?)`)
    .bind(cid,nome,contato,regiao,JSON.stringify(answers),'cadastro-administrativo-2026-11',now,now),
   crmGuardedInsert(env,'op_voluntarios',['id','cadastro_id','etapa',...Object.keys(conversation),'criado_em','atualizado_em'],
-   [id,cid,'aprovado',...Object.values(conversation),now,now],'1'),
+   [id,cid,'aprovado',...Object.values(conversation),now,now],'1=1'),
   crmUpsert(env,'op_apoios',caseId,{cadastro_id:cid,etapa:'concluido',formulario_geral:1},now),
   crmMovement(env,req,caseId,'crm_voluntario_cadastro_manual','Voluntário cadastrado após a conversa inicial. Área: '+conversation.area_atuacao+'.',now),
   crmAudit(env,req,'crm_voluntario_cadastro_manual',id,now),
@@ -625,13 +625,13 @@ async function crmSaveCase(req,env,b,triageAccount=null){
  if(area)stmts.push(opsInsertResponsibleArea(env,area,now));
  // Claim a per-attempt nonce before any dependent write. Timestamp equality alone is not a race-safe token.
  if(old){if(oldDetails)stmts.push(env.DB.prepare('UPDATE crm_apoio_detalhes SET servico_id=?,prioridade=?,prazo=?,versao=? WHERE apoio_id=? AND versao=? AND EXISTS(SELECT 1 FROM op_apoios WHERE id=? AND atualizado_em=?)'+identityGuard).bind(service.id,priority,deadline,attempt,id,oldDetails.versao,id,old.atualizado_em,...identityArgs));else stmts.push(env.DB.prepare('INSERT INTO crm_apoio_detalhes(apoio_id,servico_id,prioridade,prazo,versao) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM op_apoios WHERE id=? AND atualizado_em=?)'+identityGuard+' ON CONFLICT(apoio_id) DO NOTHING').bind(id,service.id,priority,deadline,attempt,id,old.atualizado_em,...identityArgs));}
- const beforeGuard=old?claimGuard:'1',beforeArgs=old?claimArgs:[];
+ const beforeGuard=old?claimGuard:'1=1',beforeArgs=old?claimArgs:[];
  if(newPerson){stmts.push(crmGuardedInsert(env,'crm_pessoas',['id','nome','ativo','criado_em','atualizado_em'],[personID,personName,1,now,now],beforeGuard,beforeArgs),...contacts.map(c=>crmGuardedInsert(env,'crm_pessoa_contatos',['pessoa_id','tipo','valor'],[personID,c.tipo,c.valor],beforeGuard,beforeArgs)));}
  if(newSource)stmts.push(crmNewSource(env,sourceID,personName,contacts,now));
  const values={cadastro_id:sourceID,projeto_id:projectID,projeto_publico_id:publicProjectID,profissional_id:professionalID,etapa,proxima_acao:nextAction,notas:notes};const coreIndex=stmts.length;
  if(old)stmts.push(env.DB.prepare('UPDATE op_apoios SET '+Object.keys(values).map(k=>k+'=?').join(',')+',atualizado_em=? WHERE id=? AND atualizado_em=? AND '+claimGuard).bind(...Object.values(values),now,id,old.atualizado_em,...claimArgs));else if(triage||mapping){
   const access=triageAccount?' AND '+teamTriagePermission:'';
-  const sourceGuard=triage?'EXISTS(SELECT 1 FROM cadastros c WHERE c.id=? AND '+crmReceivedScope+access+')':'1';
+  const sourceGuard=triage?'EXISTS(SELECT 1 FROM cadastros c WHERE c.id=? AND '+crmReceivedScope+access+')':'1=1';
   stmts.push(crmGuardedInsert(env,'op_apoios',['id',...Object.keys(values),'criado_em','atualizado_em'],
    [id,...Object.values(values),now,now],sourceGuard+identityGuard,[...(triage?[sourceID]:[]),...(triageAccount?[triageAccount]:[]),...identityArgs]));
  }else stmts.push(crmUpsert(env,'op_apoios',id,values,now));
@@ -676,6 +676,7 @@ async function crmSaveReferral(req,env,body){
  const sentOn=crmDate(body.data_envio===undefined?old?.data_envio:body.data_envio,'a data do encaminhamento');
  crmAssert(Boolean(channel)===Boolean(sentOn),'Informe juntos o canal e a data do encaminhamento.');
  crmAssert(!sentOn||sentOn<=crmToday(),'A data do encaminhamento não pode estar no futuro.');
+ crmAssert(!sentOn||!returnDate||returnDate>=sentOn,'A previsão de retorno deve ser igual ou posterior à data do envio.');
  const active=['aguardando','aceito'].includes(status);
  if(active){
   crmAssert(!['arquivado','concluido'].includes(support.etapa),'Reabra o pedido antes de encaminhá-lo.');
@@ -683,16 +684,20 @@ async function crmSaveReferral(req,env,body){
   crmAssert(!existing,'Já existe um encaminhamento ativo. Atualize-o antes de criar outro.',409);
  }
  const now=new Date(Math.max(Date.now(),Date.parse(support.atualizado_em)+1,(old?Date.parse(old.atualizado_em)+1:0))).toISOString();
- const caseGuard=active?"EXISTS(SELECT 1 FROM op_apoios WHERE id=? AND etapa NOT IN ('arquivado','concluido'))":'1';
- const guardArgs=active?[caseID]:[];
+ // Lock and check the same case version used to validate this handoff.
+ // This prevents a concurrent close or reassignment from leaving an active referral behind.
+ const caseState="id=? AND atualizado_em=?"+(active?" AND etapa NOT IN ('arquivado','concluido')":'');
+ const guardArgs=[caseID,support.atualizado_em];
+ const claim=env.DB.prepare('UPDATE op_apoios SET atualizado_em=atualizado_em WHERE '+caseState).bind(...guardArgs);
+ const caseGuard='changes()=1';
  const values=[caseID,unitID,professionalID,status,returnDate,notes,channel,sentOn];
  const write=old
   ?env.DB.prepare(`UPDATE crm_encaminhamentos SET profissional_id=?,status=?,retorno_previsto=?,notas=?,
    canal_envio=?,data_envio=?,atualizado_em=? WHERE id=? AND atualizado_em=? AND ${caseGuard}`)
-   .bind(...values.slice(2),now,id,old.atualizado_em,...guardArgs)
+   .bind(...values.slice(2),now,id,old.atualizado_em)
   :crmGuardedInsert(env,'crm_encaminhamentos',
    ['id','apoio_id','unidade_id','profissional_id','status','retorno_previsto','notas','canal_envio','data_envio','criado_em','atualizado_em'],
-   [id,...values,now,now],caseGuard,guardArgs);
+   [id,...values,now,now],caseGuard);
  const unit=await crmRow(env,'crm_unidades',unitID,'Destino',true);
  const professional=professionalID?await crmRow(env,'op_profissionais',professionalID,'Profissional',true):null;
  const event=[
@@ -704,17 +709,18 @@ async function crmSaveReferral(req,env,body){
   old?.notas&&old.notas!==notes?'Observações anteriores: '+old.notas:'',
  ].filter(Boolean).join('. ');
  const actor=req.headers.get('oai-authenticated-user-id');
- const statements=[write,
+ const statements=[claim,write,
   crmGuardedInsert(env,'crm_movimentos',['id','apoio_id','tipo','texto','ator','criado_em'],
    [crypto.randomUUID(),caseID,'crm_encaminhar_apoio',event,actor,now],'changes()=1'),
   crmGuardedInsert(env,'auditoria',['id','ator','acao','registro_id','criado_em'],
    [crypto.randomUUID(),actor,'crm_encaminhar_apoio',id,now],'changes()=1'),
  ];
  if(active)statements.push(env.DB.prepare("UPDATE op_apoios SET etapa=CASE WHEN etapa='agendado' THEN etapa ELSE 'encaminhado' END,atualizado_em=? WHERE id=? AND changes()=1").bind(now,caseID));
- else if(['recusado','cancelado'].includes(status))statements.push(env.DB.prepare(`UPDATE op_apoios SET etapa='em_analise',atualizado_em=?
-  WHERE id=? AND etapa='encaminhado' AND changes()=1
-  AND NOT EXISTS(SELECT 1 FROM crm_encaminhamentos WHERE apoio_id=? AND status IN ('aguardando','aceito'))`).bind(now,caseID,caseID));
- const [result]=await env.DB.batch(statements);
+ else if(['recusado','cancelado'].includes(status))statements.push(env.DB.prepare(`UPDATE op_apoios SET etapa=CASE
+  WHEN etapa='encaminhado' AND NOT EXISTS(SELECT 1 FROM crm_encaminhamentos WHERE apoio_id=? AND status IN ('aguardando','aceito'))
+  THEN 'em_analise' ELSE etapa END,atualizado_em=? WHERE id=? AND changes()=1`).bind(caseID,now,caseID));
+ else statements.push(env.DB.prepare('UPDATE op_apoios SET atualizado_em=? WHERE id=? AND changes()=1').bind(now,caseID));
+ const [,result]=await env.DB.batch(statements);
  crmAssert(result.meta.changes===1,'O pedido ou o encaminhamento mudou. Reabra a ficha para conferir antes de salvar.',409);
  return json({ok:true,id,atualizado_em:now});
 }
