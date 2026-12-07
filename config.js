@@ -3,7 +3,7 @@ export const config = {
   "email": "",
   "whatsapp": "",
   "instagram": "",
-  "address": "",
+  "address": "Atuação no Distrito Federal",
   "hours": "",
   "formEndpoint": "",
   "projectDefaultStatus": "Em planejamento",

@@ -1,7 +1,6 @@
-import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {editorialFiles, readEditorialFile} from './editorial-files.cjs';
 
-const site = 'https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site';
 const catalogPath = new URL('../referencias/editorial/catalogo.json', import.meta.url);
 
 function insertRows(db, table, rows) {
@@ -13,7 +12,7 @@ function insertRows(db, table, rows) {
 
 export function loadEditorialPreview(db, files) {
  const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
- const midias = new Map(catalog.midias.map(media => [media.chave, media]));
+ const midias = new Map(editorialFiles(catalog).map(file => [file.key, file]));
 
  // The preview database is disposable. Replace the placeholder from the migrations.
  db.exec('DELETE FROM projetos_publicos');
@@ -30,18 +29,10 @@ export function loadEditorialPreview(db, files) {
  if (catalog.video) insertRows(db, 'site_media', [catalog.video]);
 
  return async key => {
-  const media = midias.get(key);
-  if (!media || !/^\/midia\/projetos\/[0-9a-f-]{36}\.(png|webp|jpg)$/.test(media.caminho)) return null;
-  try {
-   const response = await fetch(site + media.caminho, {redirect: 'error', signal: AbortSignal.timeout(8000)});
-   if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== media.tipo) return null;
-   const bytes = Buffer.from(await response.arrayBuffer());
-   if (bytes.length !== media.tamanho || createHash('sha256').update(bytes).digest('hex') !== media.sha256) return null;
-   const object = {body: bytes};
-   files.set(key, object);
-   return object;
-  } catch {
-   return null;
-  }
+  const file = midias.get(key);
+  if (!file) return null;
+  const object = {body: readEditorialFile(file)};
+  files.set(key, object);
+  return object;
  };
 }

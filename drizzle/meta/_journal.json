@@ -169,6 +169,13 @@
       "when": 1795618800009,
       "tag": "0023_logos_e_publicacao_acoes",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795618800010,
+      "tag": "0024_resumos_projetos",
+      "breakpoints": true
     }
   ]
 }

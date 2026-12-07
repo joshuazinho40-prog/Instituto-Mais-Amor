@@ -1,5 +1,7 @@
 # Prévia do Instituto Mais Amor na Hostinger
 
+> **Documento histórico.** A prévia sem variáveis de ambiente foi substituída pela aplicação completa. Para implantar, siga o [guia de migração para a Hostinger](06-migracao-hostinger.md).
+
 No hPanel, abra **Sites → Adicionar site → Aplicação Web Node.js** e escolha **Continuar com domínio temporário**. Conecte o repositório **joshuazinho40-prog/Instituto-Mais-Amor** e selecione a branch **hostinger-teste**.
 
 | Campo | Valor |
@@ -21,10 +23,10 @@ Depois de implantar, abra o endereço temporário e verifique a página inicial,
 
 Para testar localmente:
 
-\`\`\`sh
+```sh
 npm ci
 npm run test:hostinger
 npm start
-\`\`\`
+```
 
 Para usar o domínio definitivo com funcionamento independente, a etapa seguinte é migrar os dados por um canal privado, configurar o armazenamento e o login da equipe e validar o fluxo de ponta a ponta. Mantenha credenciais e dados reais fora do GitHub.

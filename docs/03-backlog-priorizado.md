@@ -5,10 +5,10 @@
 | Prioridade | Item | Critério de aceite | Situação |
 |---|---|---|---|
 | P0 | Confirmar acesso de edição ao site publicado / exportação | Alterações podem ser feitas com backup, sem substituição | Pendente |
-| P0 | Validar canais oficiais e horário de resposta | Botões levam ao contato correto, sem contatos inventados | Pendente |
-| P0 | Corrigir conteúdo de Rede Mais Amor | Resumo completo, aprovado e status preservado | Pendente |
+| P0 | Validar canais oficiais e horário de resposta | Botões levam ao contato correto, sem contatos inventados | Parcial: e-mail, Instagram e "Atuação no Distrito Federal" no código; faltam WhatsApp e horário |
+| P0 | Corrigir conteúdo de Rede Mais Amor | Resumo completo, aprovado e status preservado | Em revisão (migração 0024 também corrige "Conhecer Para Incluir") |
 | P0 | Fluxo de solicitação sem família pré-cadastrada | Novo contato pode ser recebido com dados mínimos | Especificado |
-| P0 | Política/aviso de privacidade e operação responsável | Revisado, acesso restrito, retenção definida | Pendente |
+| P0 | Política/aviso de privacidade e operação responsável | Revisado, acesso restrito, retenção definida | Em revisão: prazos de retenção e canal de pedidos definidos; falta CNPJ |
 | P1 | Painel com perfis de pequena equipe | Coordenador/atendente têm permissões testadas | Especificado |
 | P1 | Registro de situações e atribuições | Histórico auditável por alteração | Especificado |
 | P1 | Diretório verificado de encaminhamento | Só serviço verificado é selecionável | Especificado |

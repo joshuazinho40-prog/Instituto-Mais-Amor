@@ -156,10 +156,28 @@
   ],
   "video": {
     "id": "hero-video",
-    "object_key": "site-media/hero-editorial.mp4",
-    "nome": "Apresentação do Instituto.mp4",
+    "object_key": "site-media/hero-4b4a3796-7015-4912-bf48-11ef90680a5c.mp4",
+    "nome": "gemini_generated_video_3060cd24.mp4",
     "mime": "video/mp4",
     "tamanho": 22090444,
-    "atualizado_em": "2026-11-19T15:57:25.325Z"
+    "atualizado_em": "2026-11-19T15:57:25.325Z",
+    "sha256": "16ff9aab79a7212aaa94ae1f6d34e2f2b0ff5abe02ea169d246126ce03bb1e4a",
+    "partes": [
+      {
+        "key": "site-media/hero-4b4a3796-7015-4912-bf48-11ef90680a5c.mp4.part-001",
+        "size": 8388608,
+        "sha256": "46f587307b1001065d906d9b3d15041a568a598c0dd59bb7884a60a346f77bfe"
+      },
+      {
+        "key": "site-media/hero-4b4a3796-7015-4912-bf48-11ef90680a5c.mp4.part-002",
+        "size": 8388608,
+        "sha256": "b1354700dceafb9965c0be10bf6e202d4f7f8df5db4070f699b351356793aa02"
+      },
+      {
+        "key": "site-media/hero-4b4a3796-7015-4912-bf48-11ef90680a5c.mp4.part-003",
+        "size": 5313228,
+        "sha256": "e12811e46ec13539c49be5152693c3c1b76f116f9cf4260a584bfd12aebbeb21"
+      }
+    ]
   }
 }

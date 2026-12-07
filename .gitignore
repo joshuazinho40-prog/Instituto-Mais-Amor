@@ -14,3 +14,4 @@ dist/.openai/
 *.db-*
 
 hostinger-dist/
+referencias/editorial/objetos/site-media/*.mp4
