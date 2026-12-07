@@ -11,6 +11,7 @@ const {createApp} = require('./app.cjs');
 const {database} = require('./database.cjs');
 const {bootstrapSql} = require('./bootstrap.cjs');
 const {importRows} = require('./import.cjs');
+const {initialSnapshot} = require('./inventario-inicial.cjs');
 const definition = require('../hostinger-dist/hostinger/schema.json');
 
 const publicOrigin = 'https://instituto.example.test';
@@ -32,15 +33,15 @@ let authCookie;
 before(async () => {
   const migration = await pool.connect();
   await pg.exec('CREATE ROLE instituto_web LOGIN NOSUPERUSER NOBYPASSRLS; CREATE ROLE visitante LOGIN');
-  const tables = Object.fromEntries(Object.keys(definition.tables).map(table => [table, []]));
-  tables.site_configuracoes = [{chave: 'implantacao', valor: 'conferida'}];
-  tables.projetos_publicos = [{
+  // Instalação nova: inventário inicial sem dados da origem, mais um projeto de teste.
+  const {tables} = initialSnapshot(definition, null, '2026-10-01T00:00:00.000Z');
+  tables.projetos_publicos.push({
     id: importedProject, titulo: 'Projeto importado fictício', resumo: '', descricao: '',
     objetivos: '["Organizar oficinas","Preparar a agenda"]', publico_alvo: '', atividades: '',
     local: '', horarios: '', como_participar: '', data_inicio: null, data_fim: null,
     situacao: 'planejamento', capa: '', capa_alt: '', capa_credito: '', publicada: 0,
     destaque: 0, ordem: 0, versao: 1, criado_em: '2026-10-01', atualizado_em: '2026-10-01',
-  }];
+  });
   const bootstrap = readFileSync(join(__dirname, 'estrutura-inicial.sql'), 'utf8');
   assert.equal(bootstrap, bootstrapSql(definition));
   await pg.exec(bootstrap);
@@ -239,4 +240,13 @@ test('confere os arquivos da migração localmente sem credenciais e rejeita alt
   } finally {
     rmSync(root, {recursive: true, force: true});
   }
+});
+
+test('instalação nova prepara o catálogo de apoios do CRM no PostgreSQL', async () => {
+  const base = await api('/api/admin/crm/base', {privateRoute: true});
+  assert.ok(base);
+  const [{total}] = (await pg.query('SELECT count(*)::int AS total FROM instituto.crm_servicos')).rows;
+  assert.ok(total > 0);
+  await api('/api/admin/crm/base', {privateRoute: true});
+  assert.equal((await pg.query('SELECT count(*)::int AS total FROM instituto.crm_servicos')).rows[0].total, total);
 });
