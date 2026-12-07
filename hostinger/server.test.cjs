@@ -101,6 +101,31 @@ test('site público, formulários e sitemap usam o próprio servidor', async () 
   assert.equal((await fetch(origin + '/healthz')).status, 200);
 });
 
+test('ferramentas de IA encontram resumo, dados estruturados e o endereço correto', async () => {
+  const home = await fetch(origin + '/');
+  const html = await home.text();
+  assert.match(home.headers.get('link'), /<\/llms\.txt>; rel="alternate"/);
+  assert.match(html, /<link rel="canonical" data-ima href="https:\/\/instituto\.example\.test\/">/);
+  assert.match(html, /"@type":"NGO"/);
+  assert.match(html, /href="mailto:/);
+  assert.doesNotMatch(html, /chatgpt\.site/);
+  const robots = await (await fetch(origin + '/robots.txt')).text();
+  assert.match(robots, /^Content-Signal: /m);
+  assert.match(robots, /^Sitemap: https:\/\/instituto\.example\.test\/sitemap\.xml$/m);
+  const llms = await fetch(origin + '/llms.txt');
+  assert.equal(llms.status, 200);
+  assert.match(await llms.text(), /^# Instituto Mais Amor/);
+  const markdown = await fetch(origin + '/', {headers: {Accept: 'text/markdown'}});
+  assert.match(markdown.headers.get('content-type'), /^text\/markdown/);
+  assert.match(await markdown.text(), /^# Instituto Mais Amor/);
+  const css = html.match(/href="(site-[0-9a-f]{10}\.css)"/)[1];
+  const style = await fetch(origin + '/' + css, {headers: {'Accept-Encoding': 'gzip'}});
+  assert.equal(style.status, 200);
+  assert.match(style.headers.get('cache-control'), /max-age=604800/);
+  const page = await fetch(origin + '/contato', {headers: {'Accept-Encoding': 'gzip'}});
+  assert.equal(page.headers.get('cache-control'), 'no-store');
+});
+
 test('login próprio valida a sessão e rejeita identidade fornecida pelo visitante', async () => {
   const redirect = await fetch(origin + '/admin', {redirect: 'manual'});
   assert.equal(redirect.headers.get('location'), publicOrigin + '/entrar?return_to=%2Fadmin');

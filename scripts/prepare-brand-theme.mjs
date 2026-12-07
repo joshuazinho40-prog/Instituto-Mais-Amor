@@ -2,6 +2,36 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 // Tema público: identidade azul-marinho + branco quente (marca.css) sobre a base existente.
 // O acesso da equipe fica só no rodapé ("Área da equipe"), fora do cabeçalho público.
+const {siteUrl, email, instagram} = JSON.parse(readFileSync('config.json', 'utf8'));
+
+// Dados públicos e já confirmados do Instituto, para buscadores e ferramentas de IA.
+// O endereço do site é trocado pelo domínio real no servidor (hostinger/app.cjs).
+function organizationJsonLd() {
+  const organization = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'NGO',
+        '@id': siteUrl + '/#instituto',
+        name: 'Instituto Mais Amor',
+        url: siteUrl + '/',
+        logo: siteUrl + '/assets/logo-instituto-mais-amor.jpeg',
+        image: siteUrl + '/assets/galeria/alegria-inclusao-campo.webp',
+        description: 'Organização da sociedade civil do Distrito Federal que trabalha pela inclusão de pessoas com deficiência e neurodivergentes e pelo apoio a mães atípicas, cuidadores e famílias em situação de vulnerabilidade.',
+        slogan: 'Acolhimento, Inclusão e Esperança para Todos',
+        email,
+        sameAs: [instagram],
+        areaServed: {'@type': 'AdministrativeArea', name: 'Distrito Federal, Brasil'},
+        address: {'@type': 'PostalAddress', addressRegion: 'DF', addressCountry: 'BR'},
+        contactPoint: {'@type': 'ContactPoint', contactType: 'atendimento', email, url: siteUrl + '/contato.html', availableLanguage: 'pt-BR'},
+        knowsAbout: ['Inclusão de pessoas com deficiência', 'Neurodiversidade', 'Apoio a mães atípicas e cuidadores', 'Assistência social a famílias em vulnerabilidade'],
+      },
+      {'@type': 'WebSite', '@id': siteUrl + '/#site', url: siteUrl + '/', name: 'Instituto Mais Amor', inLanguage: 'pt-BR', publisher: {'@id': siteUrl + '/#instituto'}},
+    ],
+  };
+  return '<script type="application/ld+json" data-ima>' + JSON.stringify(organization).replaceAll('<', '\\u003c') + '</script>';
+}
+
 export function prepareBrandTheme() {
   for (const name of readdirSync('dist').filter(name => name.endsWith('.html'))) {
     const path = 'dist/' + name;
@@ -26,6 +56,25 @@ export function prepareBrandTheme() {
     html = html.replace(/<a href="\/admin">Área administrativa<\/a>/g, '<a href="/admin" rel="nofollow">Área da equipe</a>');
     // Sem peças decorativas sobre a foto do topo.
     html = html.replace(/<div class="marca-pecas"[\s\S]*?<\/svg><\/div>/, '');
+    // Endereço oficial da página, dados estruturados e resumo para ferramentas de IA.
+    html = html.replace(/<link rel="canonical" data-ima[^>]*>|<script type="application\/ld\+json" data-ima>[\s\S]*?<\/script>|<link rel="alternate" type="text\/markdown"[^>]*>/g, '');
+    if (!name.startsWith('projeto-')) {
+      const pageUrl = siteUrl + (name === 'index.html' ? '/' : '/' + name);
+      html = html.replace('</head>', '<link rel="canonical" data-ima href="' + pageUrl + '"></head>');
+    }
+    if (name === 'index.html') {
+      html = html.replace('</head>', '<link rel="alternate" type="text/markdown" href="/llms.txt" title="Resumo do site para ferramentas de IA">' + organizationJsonLd() + '</head>');
+    }
+    // Logo oficial em tamanho de tela (a arte é a mesma, só mais leve).
+    html = html.replace(/<img src="assets\/logo-instituto-mais-amor\.jpeg"/g, '<img src="assets/logo-instituto-mais-amor-480.webp"');
+    // Foto do topo com uma versão menor para celulares.
+    html = html.replace(/srcset="assets\/galeria\/alegria-inclusao-campo[^"]*"/, 'srcset="assets/galeria/alegria-inclusao-campo-640.webp 640w, assets/galeria/alegria-inclusao-campo-800.webp 800w, assets/galeria/alegria-inclusao-campo-960.webp 960w, assets/galeria/alegria-inclusao-campo.webp 1672w"');
+    // Títulos do rodapé na ordem certa para leitores de tela (antes eram h4 sem h3).
+    html = html.replace(/(<div class="footer-grid">[\s\S]*?<\/div><div class="footer-bottom">)/, block =>
+      block.replace(/<h4>([^<]*)<\/h4>/g, '<h2 class="footer-heading">$1</h2>'));
+    // Contato que pessoas e ferramentas conseguem usar direto do rodapé.
+    html = html.replace(/<p class="footer-contact">[\s\S]*?<\/p>/, '');
+    html = html.replace(/(<div class="footer-grid"><div>[\s\S]*?<p>[^<]*<\/p>)/, '$1<p class="footer-contact"><a href="mailto:' + email + '">' + email + '</a><a href="' + instagram + '" rel="me noopener" target="_blank">Instagram @inst_maisamor</a></p>');
     writeFileSync(path, html);
   }
 }

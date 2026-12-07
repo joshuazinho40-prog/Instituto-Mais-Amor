@@ -1,9 +1,11 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /admin
 Disallow: /api/admin
-Sitemap: https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site/sitemap.xml
 Disallow: /api/admin/
 Disallow: /api/anexos/
 Disallow: /documentos/
 Disallow: /transparencia
+
+Sitemap: https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site/sitemap.xml

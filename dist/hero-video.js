@@ -9,7 +9,7 @@ if (video) {
  const button = document.createElement('button');
  button.type = 'button';
  button.className = 'hero-video-play';
- button.setAttribute('aria-label', 'Reproduzir vídeo de apresentação do Instituto Mais Amor');
+ button.setAttribute('aria-label', 'Assistir ao vídeo de apresentação do Instituto Mais Amor');
  const icon = document.createElement('span');
  icon.className = 'hero-video-play-icon';
  icon.textContent = '▶';

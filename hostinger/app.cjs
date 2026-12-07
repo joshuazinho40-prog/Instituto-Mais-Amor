@@ -1,9 +1,14 @@
 const express = require('express');
+const compression = require('compression');
 const {Readable} = require('node:stream');
 const {pipeline} = require('node:stream/promises');
 const {associateSession, authRoutes} = require('./auth.cjs');
 
 const privatePage = /^\/(?:admin(?:-pedidos)?|equipe)(?:\.html|\/)?$/;
+const sitesOrigin = 'https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site';
+// Arquivos estáticos públicos podem ficar guardados no navegador; páginas e API continuam sem cache.
+const longCache = /^\/(?:assets\/.+\.(?:webp|jpe?g|png|svg|mp4|vtt|woff2|ttf)|site-[0-9a-f]{10}\.css)$/;
+const shortCache = /^\/(?!config\.js$|equipe\.js$)[\w.-]+\.(?:css|js)$/;
 const signOutForm = '<form method="post" action="/sair" style="text-align:right;padding:.5rem 1rem"><button type="submit">Sair da conta</button></form>';
 
 function createApp({worker, env, origin, auth, proxyHops = 1}) {
@@ -11,6 +16,8 @@ function createApp({worker, env, origin, auth, proxyHops = 1}) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', proxyHops);
+  // Compacta HTML, CSS, JS e textos (gzip/brotli): menos dados no celular.
+  app.use(compression());
   app.use((_req, res, next) => {
     res.set({
       'Cache-Control': 'no-store',
@@ -33,6 +40,10 @@ function createApp({worker, env, origin, auth, proxyHops = 1}) {
     if (url.origin !== origin) return res.sendStatus(400);
     if (url.pathname === '/mcp') return res.sendStatus(404);
     if (url.pathname === '/acoes') url.pathname = '/acoes.html';
+    // Ferramentas de IA que pedem Markdown recebem o resumo do site (llms.txt).
+    const isHome = url.pathname === '/' || url.pathname === '/index.html';
+    const wantsMarkdown = isHome && req.method === 'GET' && /\btext\/markdown\b/.test(req.get('accept') || '');
+    if (wantsMarkdown) url.pathname = '/llms.txt';
     // These identity headers are trusted by the original Sites Worker. Construct
     // them exclusively from the verified server-side Supabase session.
     const headers = new Headers();
@@ -56,10 +67,21 @@ function createApp({worker, env, origin, auth, proxyHops = 1}) {
     }), env);
     for (const [name, value] of response.headers) res.set(name, value);
     if (isPrivate) res.set('X-Robots-Tag', 'noindex, nofollow');
+    if (response.ok && !isPrivate && req.method === 'GET' && !url.search) {
+      if (longCache.test(url.pathname)) res.set('Cache-Control', 'public, max-age=604800');
+      else if (shortCache.test(url.pathname)) res.set('Cache-Control', 'public, max-age=3600');
+    }
+    if (isHome) {
+      res.set('Link', '</llms.txt>; rel="alternate"; type="text/markdown"');
+      res.vary('Accept');
+    }
+    if (wantsMarkdown && response.ok) res.set('Content-Type', 'text/markdown; charset=utf-8');
     res.status(response.status);
     if (!response.body || req.method === 'HEAD') return res.end();
-    if (['/robots.txt', '/sitemap.xml', '/config.js'].includes(url.pathname) && response.ok) {
-      const text = (await response.text()).replaceAll('https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site', origin);
+    const isPublicHtml = !isPrivate && response.headers.get('content-type')?.startsWith('text/html');
+    if ((['/robots.txt', '/sitemap.xml', '/config.js', '/llms.txt'].includes(url.pathname) || isPublicHtml) && response.ok) {
+      // Troca o endereço antigo (ChatGPT Sites) pelo domínio configurado em IMA_PUBLIC_ORIGIN.
+      const text = (await response.text()).replaceAll(sitesOrigin, origin);
       return res.send(text);
     }
     if (url.pathname === '/equipe.js' && response.ok) {

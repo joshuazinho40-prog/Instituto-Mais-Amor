@@ -73,7 +73,7 @@
 }
 
 /* Acentos: amarelo da logo para destaques e ação principal. */
-.ima-blue-site :is(.eyebrow, .section-kicker, .portal-label, .footer-grid h4, .intake-kicker),
+.ima-blue-site :is(.eyebrow, .section-kicker, .portal-label, .footer-grid h4, .footer-grid .footer-heading, .intake-kicker),
 .ima-blue-site main .portal-label,
 .ima-blue-site .portal-hero .portal-label,
 .ima-blue-site .portal-hero-copy h1 span { color: var(--ima-yellow); }
@@ -202,3 +202,8 @@
 @media (min-width: 901px) {
   .ima-home .home-hero-visual figcaption { inset: auto 96px 18px auto; }
 }
+
+/* Rodapé: títulos h2 com a mesma aparência dos antigos h4; contato direto. */
+.ima-blue-site .footer-grid .footer-heading { font-size: 14px; font-weight: 700; letter-spacing: normal; line-height: 1.2; margin: 0 0 20px; }
+.ima-blue-site .footer .footer-contact { margin-top: 14px; }
+.ima-blue-site .footer .footer-contact a { display: block; overflow-wrap: anywhere; }
