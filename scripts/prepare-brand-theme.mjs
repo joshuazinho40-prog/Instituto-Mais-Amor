@@ -44,13 +44,13 @@ export function prepareBrandTheme() {
       }
       return '<body' + attributes + ' class="ima-blue-site">';
     });
-    html = html.replace(/<link rel="stylesheet" href="(brand-blue|marca|cinema)\.css">/g, '');
+    html = html.replace(/<link rel="stylesheet" href="(brand-blue|marca|cinema|tema-claro)\.css">/g, '');
     html = html.replace(/<script type="module" src="cinema\.js"><\/script>/g, '');
     html = html.replace(/<link rel="preload" href="assets\/fonts\/[^"]+" as="font"[^>]*>/g, '');
     html = html.replace('</head>',
       '<link rel="preload" href="assets/fonts/sora-var.woff2" as="font" type="font/woff2" crossorigin>' +
       '<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>' +
-      '<link rel="stylesheet" href="brand-blue.css"><link rel="stylesheet" href="marca.css"><link rel="stylesheet" href="cinema.css"></head>');
+      '<link rel="stylesheet" href="brand-blue.css"><link rel="stylesheet" href="marca.css"><link rel="stylesheet" href="cinema.css"><link rel="stylesheet" href="tema-claro.css"></head>');
     // Visual cinematográfico: fundo em camadas que se movem, 3D e revelação ao rolar.
     html = html.replace('</body>', '<script type="module" src="cinema.js"></script></body>');
     html = html.replace(/<meta name="theme-color"[^>]*>/g, '').replace('</head>', '<meta name="theme-color" content="#0B47B8"></head>');

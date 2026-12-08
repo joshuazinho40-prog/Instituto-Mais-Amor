@@ -1,0 +1,163 @@
+/* Tema claro "azul bebê" (escolhido pelo Matheus em 08/12/2026).
+   Carregado por último: troca o fundo escuro por azul bebê, cartões brancos e
+   texto azul-escuro. Cabeçalho creme, logo, barra superior e rodapé azul continuam.
+   Contraste: texto #0B2A5B sobre #CFE4FF = 10,8:1; destaques #0B47B8 = 6,2:1;
+   texto corrido #2B3F63 sobre branco = 10,9:1. */
+
+.ima-blue-site {
+  --tc-bg: #CFE4FF;
+  --tc-bg-2: #BCD8FF;
+  --tc-bg-top: #DCEBFF;
+  --tc-ink: #0B2A5B;
+  --tc-copy: #2B3F63;
+  --tc-muted: #3A4A66;
+  --tc-accent: #0B47B8;
+  --tc-line: #0B47B829;
+  --tc-card-shadow: 0 1px 0 #FFFFFF inset, 0 3px 0 #B4CDEE,
+    0 18px 30px -14px #0B3A8C59, 0 44px 64px -34px #0B3A8C40;
+  /* Palco do fundo (cinema.css usa estas cores). */
+  --cine-night: var(--tc-bg);
+  --cine-night-deep: var(--tc-bg-2);
+  --cine-glow-yellow: #FDC30040;
+  --cine-glow-sky: #7DB8FF66;
+  --cine-glow-teal: #4FD1C14D;
+  --cine-glow-coral: #FF6B7833;
+}
+html:has(.ima-blue-site) { background: var(--tc-bg); }
+
+/* Variáveis de texto do conteúdo (as antigas valiam branco). */
+.ima-blue-site main {
+  --brand-ink: var(--tc-ink);
+  --brand-copy: var(--tc-copy);
+  --brand-muted: var(--tc-muted);
+  --brand-line: var(--tc-line);
+  --brand-yellow: var(--tc-accent);
+  --portal-navy: var(--tc-ink);
+  --portal-copy: var(--tc-copy);
+  --portal-blue: var(--tc-accent);
+  --portal-line: var(--tc-line);
+  --ink: var(--tc-ink);
+  --copy: var(--tc-copy);
+  --muted: var(--tc-muted);
+  --line: var(--tc-line);
+  --navy: var(--tc-ink);
+  --ima-navy-card: #FFFFFF;
+  --ima-navy-deep: #F5FAFF;
+  --brand-card: #FFFFFF;
+  --brand-shadow: var(--tc-card-shadow);
+  color-scheme: light;
+  color: var(--tc-ink);
+}
+
+/* Palco claro: luzes suaves, anéis em azul, sem vinheta escura. */
+.ima-blue-site .cine-stage {
+  background:
+    radial-gradient(110% 70% at 88% -12%, #FFFFFF 0%, #FFFFFF00 50%),
+    radial-gradient(80% 60% at -15% 75%, #C8F1EC 0%, #C8F1EC00 60%),
+    linear-gradient(180deg, var(--tc-bg-top) 0%, var(--tc-bg) 45%, var(--tc-bg-2) 100%);
+}
+.ima-blue-site .cine-stage::after { background: radial-gradient(130% 90% at 50% 40%, transparent 65%, #0B47B814 100%); }
+.ima-blue-site .cine-rings { opacity: .6; }
+.ima-blue-site .cine-rings i { border-color: #0B47B82E; box-shadow: 0 0 24px #7DB8FF33; }
+.ima-blue-site .cine-piece { filter: drop-shadow(0 14px 10px #0B3A8C40) drop-shadow(0 2px 2px #0B3A8C33); }
+.ima-blue-site .cine-piece.is-far { filter: drop-shadow(0 8px 8px #0B3A8C2E) blur(1.5px); }
+.cine-on .portal-hero::after { opacity: .55; }
+
+/* Seções: transparentes, com uma faixa azul um pouco mais forte nas alternadas. */
+.ima-blue-site :is(.portal-plans, .section.soft, .portal-institute, .portal-call),
+.ima-blue-site :is(.portal-section, .section):nth-of-type(even) {
+  background: linear-gradient(180deg, #BCD8FF00 0%, #BCD8FFB3 18%, #BCD8FFB3 82%, #BCD8FF00 100%);
+}
+.ima-blue-site :is(.portal-section, .section) { border-top-color: transparent; }
+.ima-home .home-hero-visual::after { background: linear-gradient(90deg, #CFE4FF80, #CFE4FF00 60%); }
+
+/* Textos do conteúdo. */
+.ima-blue-site main :is(h1, h2, h3, h4, h5, h6, legend, summary, dt, th) { color: var(--tc-ink) !important; text-shadow: none !important; }
+.ima-blue-site main :is(p, li, dd, td, figcaption, small, label, blockquote) { color: var(--tc-copy) !important; }
+.ima-blue-site main :is(strong, b) { color: var(--tc-ink) !important; }
+.ima-blue-site main :is(.portal-label, .eyebrow, .section-kicker, .intake-kicker, .program-body > span, .impact-group-title),
+.ima-blue-site .portal-hero-copy h1 span { color: var(--tc-accent) !important; }
+.ima-blue-site main :is(.portal-link, .portal-back, .text-link, .article a, .document-row a, .breadcrumb a, p a, span > a, label a, li > a:not([class])),
+.ima-blue-site main :is(.project-body, .program-body) .text-link { color: var(--tc-accent) !important; }
+.ima-blue-site main :is(.portal-link, .portal-back, .text-link):hover { color: var(--tc-ink) !important; }
+.ima-blue-site main .breadcrumb { color: var(--tc-muted) !important; }
+.ima-blue-site :focus-visible { outline-color: var(--tc-accent); }
+
+/* Botões: amarelo da marca com relevo; secundário em contorno azul-escuro. */
+.ima-blue-site main :is(.portal-button, .button) * { color: inherit !important; }
+.ima-blue-site main :is(.portal-button-primary, .button:not(.light):not(.outline-white)) { color: var(--tc-ink) !important; }
+.ima-blue-site main :is(.portal-button-secondary, .button.light, .button.outline-white) {
+  background: #FFFFFFB3 !important;
+  border-color: var(--tc-ink) !important;
+  color: var(--tc-ink) !important;
+  box-shadow: 0 4px 0 #0B2A5B33, 0 14px 26px -12px #0B3A8C59;
+}
+.ima-blue-site main :is(.portal-button-secondary, .button.light, .button.outline-white):hover { background: #FFFFFF !important; }
+.ima-blue-site main a[href*="doar" i]:is(.portal-button, .button) { color: #FFFFFF !important; }
+.ima-blue-site :is(.portal-button-primary, .header-cta) { box-shadow: 0 4px 0 #C99700, 0 14px 26px -10px #0B3A8C66; }
+.ima-blue-site .header-cta { box-shadow: 0 4px 0 #04205F, 0 14px 26px -10px #0B3A8C59; }
+
+/* Cartões brancos com relevo 3D. */
+.ima-blue-site main :is(.portal-form, .portal-aside, .card, .program-card, .project-card, .path-card,
+  .institutional-gallery figure, .institutional-governance article, .institutional-document,
+  .project-facts, .project-detail-aside figure, .project-update, .impact-panel,
+  .impact-metric, .impact-invite, .impact-toolbar, .impact-partner, .impact-kpi,
+  .portal-impact-history, .welcome-steps, .care-description, .portal-support-grid li),
+.ima-blue-site main #impact-confirmed,
+.ima-blue-site main form[data-interest]:not(.intake-form) fieldset {
+  background: #FFFFFF !important;
+  border: 1px solid var(--tc-line) !important;
+  box-shadow: var(--tc-card-shadow) !important;
+}
+.ima-blue-site main .portal-support-grid li { border-top: 4px solid #FDC300 !important; }
+.ima-blue-site main .portal-support-grid li:nth-child(2) { border-top-color: #3FA0E0 !important; }
+.ima-blue-site main .portal-support-grid li:nth-child(3) { border-top-color: #4FB3A6 !important; }
+.ima-blue-site main .portal-support-grid li:nth-child(4) { border-top-color: #E8434F !important; }
+@media (hover: hover) and (pointer: fine) {
+  .cine-on .ima-blue-site .cine-tilt:hover,
+  .cine-on .cine-tilt:hover { box-shadow: 0 1px 0 #FFFFFF inset, 0 3px 0 #B4CDEE, 0 34px 60px -20px #0B3A8C80, 0 0 0 1px #FDC30066 !important; }
+}
+
+/* Caixas de aviso, citações e selos. */
+.ima-blue-site main :is(.notice, .quote, .empty, .institutional-place, .inclusion-explanation,
+  .value-explanation, .impact-partners > p, .values span, .status, .impact-status, .document-version,
+  .intake-form label.intake-profile, .intake-form .form-result:not(:empty)) {
+  background: #EAF3FF !important;
+  border-color: #0B47B833 !important;
+  color: var(--tc-ink) !important;
+}
+
+/* Campos de formulário. */
+.ima-blue-site main :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select),
+.ima-blue-site main .portal-form :is(input:not([type="checkbox"]), textarea) {
+  background: #FFFFFF !important;
+  border-color: #0B47B873 !important;
+  color: var(--tc-ink) !important;
+}
+.ima-blue-site main input:autofill { box-shadow: inset 0 0 0 100px #FFFFFF; -webkit-text-fill-color: var(--tc-ink); }
+.ima-blue-site main :is(input, textarea)::placeholder { color: #5B6B86 !important; }
+.ima-blue-site main :is(input[type="checkbox"], input[type="radio"]) { accent-color: var(--tc-accent); }
+
+/* Vídeo: moldura com relevo; o botão de play continua escuro com texto branco. */
+.ima-blue-site main .portal-video .video-frame { box-shadow: var(--tc-card-shadow); }
+.ima-blue-site main .hero-video-play-text { color: #FFFFFF !important; }
+.ima-blue-site main .hero-video-play-icon { color: var(--tc-ink) !important; }
+
+/* Página Doar com Pix. */
+.ima-blue-site main .pix-card { background: #FFFFFF; border-color: var(--tc-line); box-shadow: var(--tc-card-shadow); }
+.ima-blue-site main .pix-details textarea { background: #F2F8FF !important; border: 1px solid #0B47B840 !important; }
+.ima-blue-site main .pix-qr { box-shadow: 0 0 0 1px var(--tc-line); }
+.ima-blue-site main .pix-info dt { color: var(--tc-accent) !important; }
+.ima-blue-site main .pix-info div { border-top-color: var(--tc-line); }
+.ima-blue-site main .pix-safety { background: #FFF6D6; border-left-color: #C99700; }
+.ima-blue-site main .pix-feedback { color: #1F6B2E !important; }
+
+/* Rodapé e barra superior continuam azuis, com texto branco. */
+.ima-blue-site .footer { background: linear-gradient(180deg, #0B47B8, #08348C); }
+.ima-blue-site .utility { background: #0B47B8; }
+.ima-blue-site .footer :is(h2, h3, h4) { text-shadow: none; }
+/* Topo da página inicial no computador: véu claro atrás do texto para leitura confortável. */
+@media (min-width: 901px) {
+  .ima-home .portal-hero { background: linear-gradient(90deg, #DCEBFFF2 0%, #DCEBFFD9 34%, #DCEBFF00 56%); }
+  .ima-home .home-hero-visual::after { background: linear-gradient(90deg, #DCEBFFF2 0%, #DCEBFFCC 32%, #DCEBFF00 56%); }
+}
