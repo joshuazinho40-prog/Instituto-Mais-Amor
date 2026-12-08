@@ -1,5 +1,6 @@
 // The MP4 is streamed directly into R2. It is never buffered in Worker memory.
-const HERO_VIDEO_LIMIT=100*1024*1024;
+// O armazenamento (Supabase) aceita até 50 MB por arquivo.
+const HERO_VIDEO_LIMIT=50*1024*1024;
 // The presentation belongs to this exact upload. A later upload takes precedence.
 const HERO_VIDEO_PRESENTATION=/*PRESENTATION_VIDEO*/null;
 const heroPresentationAsset=row=>HERO_VIDEO_PRESENTATION&&row?.atualizado_em===HERO_VIDEO_PRESENTATION.origem_atualizado_em&&typeof assets!=='undefined'?assets[HERO_VIDEO_PRESENTATION.arquivo]:null;
