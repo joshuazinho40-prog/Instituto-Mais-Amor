@@ -65,6 +65,24 @@ export function prepareBrandTheme() {
       const pageUrl = siteUrl + (name === 'index.html' ? '/' : '/' + name);
       html = html.replace('</head>', '<link rel="canonical" data-ima href="' + pageUrl + '"></head>');
     }
+    // Compartilhamento (WhatsApp, Facebook, Google): imagem, endereço e idioma.
+    html = html.replace(/<meta (?:property="og:(?:image|image:width|image:height|image:alt|url|locale|site_name)"|name="twitter:card") data-ima[^>]*>/g, '');
+    if (!name.startsWith('projeto-')) {
+      const pageUrl = siteUrl + (name === 'index.html' ? '/' : '/' + name);
+      html = html.replace('</head>',
+        '<meta property="og:url" data-ima content="' + pageUrl + '">' +
+        '<meta property="og:site_name" data-ima content="Instituto Mais Amor">' +
+        '<meta property="og:locale" data-ima content="pt_BR">' +
+        '<meta property="og:image" data-ima content="' + siteUrl + '/assets/compartilhar-instituto.jpg">' +
+        '<meta property="og:image:width" data-ima content="1200"><meta property="og:image:height" data-ima content="630">' +
+        '<meta property="og:image:alt" data-ima content="Crianças sorrindo com a camiseta do Instituto Mais Amor">' +
+        '<meta name="twitter:card" data-ima content="summary_large_image"></head>');
+    }
+    // Política de privacidade: aviso sobre cookies (o site público não usa cookies de rastreamento).
+    if (name === 'privacidade.html') {
+      html = html.replace(/<section class="section" id="cookies">[\s\S]*?<\/section>/, '');
+      html = html.replace('</main>', '<section class="section" id="cookies"><div class="wrap article"><h2>Cookies</h2><p>As páginas públicas do site não usam cookies de publicidade, de análise de visitas nem de redes sociais. Por isso o site não mostra aviso de cookies.</p><p>Só a Área da equipe usa um cookie essencial de login, chamado <code>__Host-ima</code>. Ele mantém a pessoa da equipe conectada com segurança, não serve para rastrear ninguém e é apagado ao sair da conta ou quando a sessão expira.</p><p>Se no futuro o Instituto passar a usar uma ferramenta de estatísticas que dependa de cookies, esta página será atualizada e o site vai pedir a sua permissão antes.</p></div></section></main>');
+    }
     if (name === 'index.html') {
       html = html.replace('</head>', '<link rel="alternate" type="text/markdown" href="/llms.txt" title="Resumo do site para ferramentas de IA">' + organizationJsonLd() + '</head>');
     }

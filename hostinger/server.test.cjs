@@ -126,6 +126,18 @@ test('ferramentas de IA encontram resumo, dados estruturados e o endereço corre
   assert.equal(page.headers.get('cache-control'), 'no-store');
 });
 
+test('domínio secundário redireciona para o endereço oficial só quando ativado', async () => {
+  const redirecting = createApp({worker: {fetch: async () => new Response('')}, origin: publicOrigin, env: {}, canonicalRedirect: true,
+    auth: {supabaseUrl: 'https://auth.example.test', publishableKey: 'teste', ownerEmail: 'owner@example.test', ownerId: 'owner'}}).listen(0, '127.0.0.1');
+  await once(redirecting, 'listening');
+  try {
+    const response = await fetch('http://127.0.0.1:' + redirecting.address().port + '/contato?x=1', {redirect: 'manual'});
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('location'), publicOrigin + '/contato?x=1');
+  } finally { redirecting.close(); }
+  assert.equal((await fetch(origin + '/contato', {redirect: 'manual'})).status, 200);
+});
+
 test('login próprio valida a sessão e rejeita identidade fornecida pelo visitante', async () => {
   const redirect = await fetch(origin + '/admin', {redirect: 'manual'});
   assert.equal(redirect.headers.get('location'), publicOrigin + '/entrar?return_to=%2Fadmin');
