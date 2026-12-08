@@ -124,6 +124,9 @@ test('ferramentas de IA encontram resumo, dados estruturados e o endereço corre
   assert.match(style.headers.get('cache-control'), /max-age=604800/);
   const page = await fetch(origin + '/contato', {headers: {'Accept-Encoding': 'gzip'}});
   assert.equal(page.headers.get('cache-control'), 'no-store');
+  const script = await fetch(origin + '/crm-admin.js');
+  assert.equal(script.status, 200);
+  assert.equal(script.headers.get('cache-control'), 'no-cache', 'Correções do painel valem na próxima visita');
 });
 
 test('domínio secundário redireciona para o endereço oficial só quando ativado', async () => {
@@ -301,4 +304,38 @@ test('instalação nova prepara o catálogo de apoios do CRM no PostgreSQL', asy
   assert.ok(total > 0);
   await api('/api/admin/crm/base', {privateRoute: true});
   assert.equal((await pg.query('SELECT count(*)::int AS total FROM instituto.crm_servicos')).rows[0].total, total);
+});
+
+test('arquivo ausente no Supabase (HEAD 400) não derruba a lista de documentos', async () => {
+  const {privateBucket} = require('./storage.cjs');
+  const calls = [];
+  const bucket = privateBucket({supabaseUrl: 'https://storage.example.test', secretKey: 'chave-ficticia', bucket: 'teste',
+    request: async (url, options) => { calls.push(options.method); return new Response(null, {status: 400}); }});
+  assert.equal(await bucket.head('institucional/estatuto-social.pdf'), null);
+  await assert.rejects(bucket.get('institucional/estatuto-social.pdf'), /Armazenamento indisponível \(400\)/);
+  assert.deepEqual(calls, ['HEAD', 'GET']);
+  const response = await fetch(origin + '/api/admin/documentos', {headers: {Origin: publicOrigin, Cookie: authCookie}});
+  assert.equal(response.status, 200);
+});
+
+test('pedido de apoio é classificado e concluído com a entrega no PostgreSQL', async () => {
+  const privateRoute = true;
+  const {protocolo} = await api('/api/cadastros', {status: 201, body: {
+    nome: 'Solicitante fictícia', contato: 'solicitante@example.test', organizacao: '', mensagem: 'Preciso de uma cesta, mensagem fictícia.', ciente: true,
+    tipo: 'acolhimento', perfil: 'receber_apoio', regiao: 'Brasília - DF', canal_retorno: 'email', horario_retorno: 'tarde',
+    formulario_versao: '2026-12-01.1', dados_formulario: {destinatario: 'para_mim', apoio_principal: 'alimentos'},
+  }});
+  await api('/api/admin/crm/servicos/iniciais', {privateRoute, body: {confirmado: true}});
+  const base = await api('/api/admin/crm/base', {privateRoute});
+  const cesta = base.servicos.find(s => s.tipo === 'cesta');
+  const {id} = await api('/api/admin/crm/casos', {privateRoute, body: {cadastro_id: protocolo, iniciar_triagem: true,
+    etapa: 'em_analise', servico_id: cesta.id, prioridade: 'normal', proxima_acao: 'Combinar a entrega', notas: ''}});
+  const ficha = await api('/api/admin/crm/casos/' + id, {privateRoute});
+  const hoje = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+  await api('/api/admin/crm/casos/concluir', {privateRoute, body: {id, atualizado_em: ficha.item.atualizado_em,
+    realizacao: {data_ocorrencia: hoje, quantidade: 1, notas: 'Cesta entregue, registro fictício.'}}});
+  const concluida = await api('/api/admin/crm/casos/' + id, {privateRoute});
+  assert.equal(concluida.item.etapa, 'concluido');
+  assert.ok(concluida.historico.some(m => /concluído/i.test(m.texto)));
+  assert.equal(concluida.cadastro.mensagem, 'Preciso de uma cesta, mensagem fictícia.');
 });
