@@ -168,7 +168,7 @@ assert.equal((await call('/api/admin/integracoes','POST',settings,owner)).status
 const contacts=await data(await call('/api/configuracao-publica'));assert.equal(contacts.whatsapp,'5511999991111');assert.equal(contacts.email,settings.email);assert.ok(contacts.atualizado_em);
 // Pix: sem chave a página fica "em breve"; CPF não é publicado; CNPJ fictício gera BR Code com CRC válido.
 assert.equal(contacts.pix,null);
-assert.ok(readFileSync('dist/doar.html','utf8').includes('id="pix-em-breve"'));assert.ok(readFileSync('dist/como-ajudar.html','utf8').includes('<li id="doar-pix-card" hidden>'));
+assert.ok(readFileSync('dist/doar.html','utf8').includes('id="pix-em-breve"'));assert.ok(readFileSync('dist/admin.html','utf8').includes('name="pix_chave"'));assert.ok(readFileSync('dist/como-ajudar.html','utf8').includes('<li id="doar-pix-card" hidden>'));
 assert.equal((await call('/api/admin/integracoes','POST',{...settings,pix_chave:'529.982.247-25',pix_nome:'Teste',pix_cidade:'Brasilia'},owner)).status,400);
 assert.equal((await call('/api/admin/integracoes','POST',{...settings,pix_chave:'11.222.333/0001-80',pix_nome:'Teste',pix_cidade:'Brasilia'},owner)).status,400);
 assert.equal((await call('/api/admin/integracoes','POST',{...settings,pix_chave:'11.222.333/0001-81',pix_nome:'',pix_cidade:''},owner)).status,400);
