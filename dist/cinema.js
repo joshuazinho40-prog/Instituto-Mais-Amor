@@ -11,7 +11,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
 
   // Menu do celular: mostra a aba da página atual na faixa de abas.
   const current = document.querySelector('#navigation a[aria-current="page"]');
-  if (current && small) current.scrollIntoView({block: 'nearest', inline: 'center'});
+  if (current && innerWidth > 640 && innerWidth <= 900) current.scrollIntoView({block: 'nearest', inline: 'center'});
 
   // ---------- Palco ----------
   const stage = document.createElement('div');

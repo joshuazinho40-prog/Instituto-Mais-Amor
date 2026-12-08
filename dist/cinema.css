@@ -269,9 +269,10 @@ html:has(.ima-blue-site) { background: #0A3291; }
   .cine-piece { transform: translate3d(var(--x), 0, 0) rotateZ(var(--r, 0deg)) !important; }
 }
 
-/* Menu sempre à vista no celular e no tablet: as abas (Início, Projetos, Impacto...)
-   ficam numa faixa logo abaixo da logo, que dá para deslizar para o lado. */
-@media (max-width: 900px) {
+/* Menu sempre à vista em computadores com janela menor ou zoom e em tablets:
+   as abas (Início, Projetos, Impacto...) ficam numa faixa logo abaixo da logo.
+   No celular (até 640px) continua o botão ☰, como o Matheus prefere. */
+@media (min-width: 641px) and (max-width: 900px) {
   .ima-blue-site header .header-row { flex-wrap: wrap; row-gap: 0; }
   .ima-blue-site header #navigation,
   .ima-blue-site header #navigation.open {
