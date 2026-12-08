@@ -9,6 +9,7 @@ import {prepareCrm} from './prepare-crm.mjs';
 import {prepareIntake} from './prepare-intake.mjs';
 import {prepareHeroVideoCard} from './prepare-hero-video-card.mjs';
 import {prepareBrandTheme} from './prepare-brand-theme.mjs';
+import {prepareDoarPage} from './prepare-doar-page.mjs';
 import {bundlePublicCss} from './bundle-public-css.mjs';
 prepareProjectPages();
 prepareInstitutional();
@@ -19,6 +20,7 @@ prepareCrm();
 prepareAdminWorkspace();
 prepareHeroVideoCard();
 prepareIntake();
+prepareDoarPage();
 prepareBrandTheme();
 const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.pdf':'application/pdf','.mp4':'video/mp4','.vtt':'text/vtt','.ttf':'font/ttf','.xml':'application/xml','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2','.md':'text/markdown; charset=utf-8'};
 const assets={};function walk(dir,prefix=''){for(const e of readdirSync(dir,{withFileTypes:true})){if(e.name==='server'||e.name==='.openai'||e.name==='content.json'||e.name==='documentos'||e.name==='private')continue;const rel=prefix+'/'+e.name;if(e.isDirectory())walk(path.join(dir,e.name),rel);else assets[rel]={type:types[path.extname(e.name)]||'application/octet-stream',data:readFileSync(path.join(dir,e.name)).toString('base64')};}}
