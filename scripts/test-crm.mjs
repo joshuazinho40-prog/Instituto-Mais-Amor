@@ -289,6 +289,32 @@ await post('realizacoes',{
 });
 assert.equal((await get('casos?fila=concluidos&busca='+submittedSupport)).total,0);
 assert.equal((await get('casos?fila=pendentes&busca='+submittedSupport)).items[0].etapa,'em_analise');
+{
+ // Period report: read-only, totals by form/stage/service, referrals and deliveries; never exposes contacts or answers.
+ const today=new Date(Date.now()-3*3600000).toISOString().slice(0,10);
+ assert.equal((await call('/api/admin/crm/relatorio?inicio=2020-01-01&fim=2020-12-31','GET',undefined,{})).status,403);
+ await get('relatorio?inicio=2020-12-31&fim=2020-01-01',400);await get('relatorio?inicio=2010-01-01&fim=2026-01-01',400);await get('relatorio?inicio=2020-02-30&fim=2020-03-01',400);await get('relatorio?fim=2020-03-01',400);
+ const before=JSON.stringify(db.prepare('SELECT count(*) AS n FROM crm_movimentos').get());
+ const report=await get('relatorio?inicio=2020-01-01&fim='+today);
+ assert.equal(JSON.stringify(db.prepare('SELECT count(*) AS n FROM crm_movimentos').get()),before,'Report must not write');
+ assert.ok(report.resumo.pedidos_recebidos>=1);assert.equal(report.items.length,Math.min(report.resumo.pedidos_recebidos,2000));
+ assert.equal(report.por_tipo.reduce((n,r)=>n+r.total,0),report.resumo.pedidos_recebidos);
+ assert.ok(report.realizacoes.some(r=>r.quantidade>=3),'Deliveries in the period are summed');
+ assert.ok(report.encaminhamentos.some(r=>r.destino==='Local de apoio fictício'));
+ const text=JSON.stringify(report);
+ for(const secret of ['private-contact@example.org','MENSAGEM_PRI','INSTRUCOES_DESTINO_PRIVADAS','NOTAS_CASO_PRIVADAS','REALIZACAO_PRIVADA','dados_formulario'])assert.ok(!text.includes(secret),'Report leaked '+secret);
+ assert.ok(!('nome' in report.items[0]),'Names only on request');
+ const named=await get('relatorio?nomes=1&inicio=2020-01-01&fim='+today);assert.ok(named.com_nomes&&named.items.some(r=>r.nome));
+ const empty=await get('relatorio?inicio=2021-01-01&fim=2021-01-31');assert.equal(empty.resumo.pedidos_recebidos,0);assert.equal(empty.items.length,0);
+ const summaryNow=await get('resumo');assert.ok(Number.isSafeInteger(summaryNow.retornos_vencidos));
+ const {reportPeriod,reportCsv}=await import('../dist/crm-report.js');
+ assert.deepEqual(reportPeriod('mes',{mes:'2024-02'}),{inicio:'2024-02-01',fim:'2024-02-29',titulo:'fevereiro de 2024'});
+ assert.equal(reportPeriod('ano',{ano:'2025'}).fim,'2025-12-31');
+ assert.throws(()=>reportPeriod('periodo',{inicio:'2025-03-02',fim:'2025-03-01'}));
+ const csv=reportCsv({com_nomes:false,items:[{protocolo:'ABC',recebido_em:'2025-01-02T12:00:00Z',tipo_rotulo:'Pedido de apoio',etapa:'concluido',servico_nome:'=HYPERLINK("x")',destino:'Destino "A"'}]},{concluido:'Concluído'});
+ assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`)&&csv.includes('"Destino ""A"""')&&csv.includes('Concluído'));
+ console.log('PASS: period report is admin-only, read-only, private by default, and its CSV neutralizes formulas.');
+}
 console.log('PASS: dedicated support inbox, guarded classification, separate queues, referral destination, confirmed realization, completion and reopening after cancellation.');
 
 }

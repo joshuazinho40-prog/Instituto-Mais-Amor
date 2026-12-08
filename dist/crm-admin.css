@@ -673,3 +673,51 @@
 .crm-dialog .crm-case-tools summary { cursor: pointer; }
 #crm .crm-tools[open] summary { margin-bottom: 10px; }
 .crm-dialog .crm-receipt-actions { margin-bottom: 18px; }
+
+/* Relatório de pedidos: tela de prévia e folha A4 para imprimir ou salvar em PDF. */
+.crm-report-dialog .crm-report-modes{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;border:0;padding:0;margin:0 0 1rem}
+.crm-report-dialog .crm-report-modes legend{font-weight:700;margin-bottom:.5rem}
+.crm-report-dialog .crm-report-modes label,.crm-report-names{display:flex;align-items:center;gap:.5rem;min-height:44px}
+.crm-report-field label{display:grid;gap:.35rem;font-weight:600}
+.crm-report-range{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem}
+.crm-report-names{margin-top:1rem}
+html.rel-open{overflow:hidden}
+.rel-sheet{position:fixed;inset:0;z-index:1000;overflow:auto;background:#e9eef6;padding:1rem}
+.rel-toolbar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;padding:.75rem;margin:-1rem -1rem 1rem;background:#0B2A5B}
+.rel-page{box-sizing:border-box;max-width:210mm;margin:0 auto;background:#fff;color:#14213d;padding:14mm 12mm;box-shadow:0 10px 30px #0b2a5b33;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.rel-header{display:flex;gap:1rem;align-items:center;border-bottom:3px solid #0B2A5B;padding-bottom:.75rem;margin-bottom:1rem}
+.rel-header img{border-radius:12px;flex:none}
+.rel-header h1{font-size:1.35rem;margin:.1rem 0;color:#0B2A5B}
+.rel-kicker{margin:0;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#0B47B8;font-weight:700}
+.rel-meta{margin:0;color:#44506a;font-size:.85rem}
+.rel-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1rem}
+.rel-kpi{border:1px solid #c9d6ea;border-radius:10px;padding:.6rem .75rem;background:#f4f8ff}
+.rel-kpi strong{display:block;font-size:1.5rem;color:#0B2A5B}
+.rel-kpi span{font-size:.8rem;color:#44506a}
+.rel-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.rel-block{margin-bottom:1rem;break-inside:avoid}
+.rel-block.rel-list{break-inside:auto}
+.rel-block h2{font-size:1rem;color:#0B2A5B;margin:0 0 .4rem}
+.rel-block table{width:100%;border-collapse:collapse;font-size:.82rem}
+.rel-block th,.rel-block td{border-bottom:1px solid #dde4ef;padding:.3rem .4rem;text-align:left;vertical-align:top}
+.rel-block th{background:#eef3fb;color:#0B2A5B}
+.rel-block thead{display:table-header-group}
+.rel-block tr{break-inside:avoid}
+.rel-num{text-align:right!important;font-variant-numeric:tabular-nums}
+.rel-empty,.rel-note{color:#44506a;font-size:.8rem;margin:.25rem 0}
+.rel-private{font-weight:700;color:#8a1c1c}
+@media (max-width:700px){.rel-kpis{grid-template-columns:1fr 1fr}.rel-grid{grid-template-columns:1fr}.rel-page{padding:6mm}.rel-list{overflow-x:auto}}
+@page{size:A4;margin:12mm}
+@media print{
+ html.rel-open,html.rel-open body{overflow:visible!important;background:#fff!important}
+ html.rel-open body>*:not(#crm-report-sheet){display:none!important}
+ html.rel-open .rel-sheet{position:static;padding:0;background:#fff;overflow:visible}
+ html.rel-open .rel-toolbar{display:none}
+ html.rel-open .rel-page{box-shadow:none;max-width:none;padding:0;margin:0}
+ .rel-kpis{grid-template-columns:repeat(4,1fr)!important}.rel-grid{grid-template-columns:1fr 1fr!important}
+ .rel-sheet *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+#crm .crm-report-dialog .crm-report-modes label,#crm .crm-report-dialog label.crm-report-names{display:flex;flex-direction:row;align-items:center;gap:.5rem;grid-template-columns:none}
+#crm .crm-report-dialog .crm-report-modes input,#crm .crm-report-dialog .crm-report-names input{width:1.25rem;height:1.25rem;margin:0;flex:none}
+.rel-block td:first-child{white-space:nowrap}
+.rel-list td:nth-child(2),.rel-list td:last-child{white-space:nowrap}
