@@ -285,8 +285,12 @@
     <div class="crm-report-field" data-report-mode="mes"><label>Mês<input type="month" name="mes" required></label></div>
     <div class="crm-report-field" data-report-mode="ano" hidden><label>Ano<input type="number" name="ano" min="2020" max="2100" step="1" inputmode="numeric"></label></div>
     <div class="crm-report-field crm-report-range" data-report-mode="periodo" hidden><label>De<input type="date" name="inicio"></label><label>Até<input type="date" name="fim"></label></div>
-    <label class="crm-report-names"><input type="checkbox" name="nomes" value="1"> Mostrar o nome das pessoas na lista (uso interno da equipe)</label>
-    <p class="crm-help">Contatos, telefones e respostas dos formulários nunca entram no relatório.</p>
+    <fieldset class="crm-report-modes crm-report-detail"><legend>O que mostrar</legend>
+      <label><input type="radio" name="detalhe" value="resumo" checked> Só números e protocolos</label>
+      <label><input type="radio" name="detalhe" value="nomes"> Com o nome das pessoas</label>
+      <label><input type="radio" name="detalhe" value="completo"> Ficha completa para a equipe (nome, contato, mensagem e respostas)</label>
+    </fieldset>
+    <p class="crm-help">A ficha completa tem dados pessoais. Use só para organizar o apoio, guarde o papel com cuidado e descarte depois.</p>
     <p id="crm-report-status" role="status" aria-live="polite"></p>
   </div><div class="dialog-footer crm-actions"><button type="button" class="button secondary" id="crm-report-cancel">Cancelar</button><button type="submit" class="button primary">Gerar relatório</button></div></form></dialog>
 </section>

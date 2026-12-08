@@ -57,6 +57,13 @@ export function prepareBrandTheme() {
     // Painel fora do cabeçalho público.
     html = html.replace(/<div class="wrap site-admin-bar">[\s\S]*?<\/div>(?=<\/header>)/, '');
     html = html.replace(/<a href="\/admin">Área administrativa<\/a>/g, '<a href="/admin" rel="nofollow">Área da equipe</a>');
+    // Acesso da equipe visível: faixa do topo (computador) e menu (celular), sem competir com pedir apoio e doar.
+    html = html.replace(/<a [^>]*data-ima-equipe[^>]*>[\s\S]*?<\/a>/g, '');
+    const lock = '<svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+    html = html.replace(/(<div class="utility"><div class="wrap">[\s\S]*?<a href="acessibilidade\.html">Acessibilidade<\/a>)/,
+      '$1<a class="utility-team" data-ima-equipe href="/admin" rel="nofollow">' + lock + 'Área da equipe</a>');
+    html = html.replace(/(<nav id="navigation"[^>]*>[\s\S]*?)(<\/nav>)/,
+      '$1<a class="nav-team" data-ima-equipe href="/admin" rel="nofollow">' + lock + 'Área da equipe</a>$2');
     // Sem peças decorativas sobre a foto do topo.
     html = html.replace(/<div class="marca-pecas"[\s\S]*?<\/svg><\/div>/, '');
     // Endereço oficial da página, dados estruturados e resumo para ferramentas de IA.
