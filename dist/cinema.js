@@ -9,6 +9,10 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const root = document.documentElement;
 
+  // Menu do celular: mostra a aba da página atual na faixa de abas.
+  const current = document.querySelector('#navigation a[aria-current="page"]');
+  if (current && small) current.scrollIntoView({block: 'nearest', inline: 'center'});
+
   // ---------- Palco ----------
   const stage = document.createElement('div');
   stage.className = 'cine-stage';

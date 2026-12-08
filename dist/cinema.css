@@ -59,7 +59,8 @@ html:has(.ima-blue-site) { background: #04102A; }
   perspective: 900px;
   contain: strict;
 }
-.ima-blue-site main, .ima-blue-site .footer, .ima-blue-site .utility, .ima-blue-site header { position: relative; }
+.ima-blue-site main, .ima-blue-site .footer, .ima-blue-site .utility { position: relative; }
+/* O cabeçalho continua fixo no topo ao rolar (position: sticky do style.css). */
 
 /* Camadas: cada uma se desloca numa velocidade (--depth) conforme a rolagem (--sy). */
 .cine-layer {
@@ -243,4 +244,46 @@ html:has(.ima-blue-site) { background: #04102A; }
   .cine-layer, .cine-on .home-hero-visual, .cine-on .portal-hero-copy { transform: none !important; opacity: 1 !important; }
   .cine-on [data-cine] { opacity: 1; transform: none; transition: none; }
   .cine-dust { display: none; }
+}
+
+/* Menu sempre à vista no celular e no tablet: as abas (Início, Projetos, Impacto...)
+   ficam numa faixa logo abaixo da logo, que dá para deslizar para o lado. */
+@media (max-width: 900px) {
+  .ima-blue-site header .header-row { flex-wrap: wrap; row-gap: 0; }
+  .ima-blue-site header #navigation,
+  .ima-blue-site header #navigation.open {
+    display: flex !important;
+    position: static;
+    order: 3;
+    flex: 0 0 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin: 0 -4px;
+    padding: 4px 4px 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ima-blue-site header #navigation::-webkit-scrollbar { display: none; }
+  .ima-blue-site header #navigation a {
+    flex: none;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1px solid #0B2A5B26;
+    background: #FFFFFF;
+    color: var(--ima-navy);
+    font-size: .92rem;
+  }
+  .ima-blue-site header #navigation a[aria-current="page"] {
+    background: var(--ima-navy);
+    border-color: var(--ima-navy);
+    color: #fff;
+  }
+  .ima-blue-site header .menu-toggle { display: none !important; }
 }
