@@ -1,0 +1,25 @@
+import {readFileSync, writeFileSync} from 'node:fs';
+
+// Página "Doar com Pix" criada a partir de "Como ajudar", para herdar cabeçalho, rodapé e visual.
+// A chave Pix vem do painel (Integrações). Sem chave, a página mostra "em breve"
+// e o card de doação em "Como ajudar" continua escondido (pix-doacao.js).
+const card = '<li id="doar-pix-card" hidden><h2>Doar com Pix</h2><p>Faça uma doação em dinheiro pelo Pix, com QR Code ou código copia e cola.</p><a class="portal-link" href="doar.html">Doar agora <span aria-hidden="true">↗</span></a></li>';
+const main = readFileSync('scripts/templates/doar-main.html', 'utf8');
+
+export function prepareDoarPage() {
+  let help = readFileSync('dist/como-ajudar.html', 'utf8');
+  help = help.replace(/<li id="doar-pix-card" hidden>[\s\S]*?<\/li>/, '').replace('<li><h2>Doar itens</h2>', card + '<li><h2>Doar itens</h2>');
+  help = help.replace(/<script type="module" src="pix-doacao\.js"><\/script>/g, '').replace('</body>', '<script type="module" src="pix-doacao.js"></script></body>');
+  writeFileSync('dist/como-ajudar.html', help);
+
+  const description = 'Doe ao Instituto Mais Amor pelo Pix, com QR Code e código copia e cola. Confira o recebedor no aplicativo do seu banco antes de confirmar.';
+  let page = help
+    .replace(/<title>[^<]*<\/title>/, '<title>Doar com Pix | Instituto Mais Amor</title>')
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*"/g, '$1' + description + '"')
+    .replace(/<meta property="og:title" content="[^"]*"/, '<meta property="og:title" content="Doar com Pix | Instituto Mais Amor"')
+    .replace('<link rel="stylesheet" href="portal.css">', '<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="doar.css">')
+    .replace(/<main\b[\s\S]*<\/main>/, main.trim())
+    .replace(/<script type="module" src="public-center\.js"><\/script>/, '')
+    .replace(/<script type="module" src="pix-doacao\.js"><\/script>/, '<script src="vendor/qrcode-generator.js" defer></script><script type="module" src="pix-doacao.js"></script>');
+  writeFileSync('dist/doar.html', page);
+}

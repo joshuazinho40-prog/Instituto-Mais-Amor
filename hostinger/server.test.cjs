@@ -126,6 +126,18 @@ test('ferramentas de IA encontram resumo, dados estruturados e o endereço corre
   assert.equal(page.headers.get('cache-control'), 'no-store');
 });
 
+test('domínio secundário redireciona para o endereço oficial só quando ativado', async () => {
+  const redirecting = createApp({worker: {fetch: async () => new Response('')}, origin: publicOrigin, env: {}, canonicalRedirect: true,
+    auth: {supabaseUrl: 'https://auth.example.test', publishableKey: 'teste', ownerEmail: 'owner@example.test', ownerId: 'owner'}}).listen(0, '127.0.0.1');
+  await once(redirecting, 'listening');
+  try {
+    const response = await fetch('http://127.0.0.1:' + redirecting.address().port + '/contato?x=1', {redirect: 'manual'});
+    assert.equal(response.status, 301);
+    assert.equal(response.headers.get('location'), publicOrigin + '/contato?x=1');
+  } finally { redirecting.close(); }
+  assert.equal((await fetch(origin + '/contato', {redirect: 'manual'})).status, 200);
+});
+
 test('login próprio valida a sessão e rejeita identidade fornecida pelo visitante', async () => {
   const redirect = await fetch(origin + '/admin', {redirect: 'manual'});
   assert.equal(redirect.headers.get('location'), publicOrigin + '/entrar?return_to=%2Fadmin');
@@ -174,6 +186,15 @@ test('formulário público segue da entrada até a conclusão no PostgreSQL', as
   const complete = await api(list + '?fila=concluidos', {privateRoute});
   assert.equal(complete.items[0].id, id);
   assert.equal((await api('/api/impacto')).totais.cadastros, 1);
+  // Relatório do período no PostgreSQL: conta o pedido concluído e não expõe contato nem mensagem.
+  const hoje = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+  const report = await api('/api/admin/crm/relatorio?inicio=2026-01-01&fim=' + hoje, {privateRoute});
+  assert.equal(report.resumo.pedidos_recebidos, 1);
+  assert.equal(report.resumo.concluidos_no_periodo, 1);
+  assert.equal(report.items[0].destino, 'Equipe de projetos');
+  assert.ok(!JSON.stringify(report).includes('pessoa@example.test') && !JSON.stringify(report).includes(mensagem));
+  assert.ok(Number.isSafeInteger((await api('/api/admin/crm/resumo', {privateRoute})).retornos_vencidos));
+  await api('/api/admin/crm/relatorio?inicio=2026-01-01&fim=2026-01-31', {status: 403});
 });
 
 test('agenda, voluntariado, parcerias e auditoria gravam no próprio banco', async () => {

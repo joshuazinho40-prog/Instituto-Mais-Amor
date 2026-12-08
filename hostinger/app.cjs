@@ -11,11 +11,21 @@ const longCache = /^\/(?:assets\/.+\.(?:webp|jpe?g|png|svg|mp4|vtt|woff2|ttf)|si
 const shortCache = /^\/(?!config\.js$|equipe\.js$)[\w.-]+\.(?:css|js)$/;
 const signOutForm = '<form method="post" action="/sair" style="text-align:right;padding:.5rem 1rem"><button type="submit">Sair da conta</button></form>';
 
-function createApp({worker, env, origin, auth, proxyHops = 1}) {
+function createApp({worker, env, origin, auth, proxyHops = 1, canonicalRedirect = false}) {
   const session = associateSession(auth);
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', proxyHops);
+  // Endereço único para o Google: com IMA_REDIRECT_TO_ORIGIN=1, qualquer outro domínio
+  // (www, domínio antigo ou secundário) leva o visitante ao endereço oficial com 301.
+  const officialHost = new URL(origin).host;
+  if (canonicalRedirect) {
+    app.use((req, res, next) => {
+      if (req.path === '/healthz' || req.get('host') === officialHost) return next();
+      if (!req.originalUrl.startsWith('/') || req.originalUrl.startsWith('//')) return res.sendStatus(400);
+      return res.redirect(301, origin + req.originalUrl);
+    });
+  }
   // Compacta HTML, CSS, JS e textos (gzip/brotli): menos dados no celular.
   app.use(compression());
   app.use((_req, res, next) => {

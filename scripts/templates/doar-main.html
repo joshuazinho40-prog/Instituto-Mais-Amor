@@ -1,0 +1,40 @@
+<main id="conteudo" tabindex="-1">
+<section class="portal-intro">
+    <div class="wrap">
+      <a class="portal-back" href="como-ajudar.html">Como ajudar</a>
+      <h1>Doar com Pix</h1>
+      <p>Uma doação em dinheiro ajuda o Instituto Mais Amor a manter as entregas solidárias às famílias.</p>
+    </div>
+  </section>
+  <section class="portal-section">
+    <div class="wrap pix-area" id="pix-doacao" aria-live="polite">
+      <div class="pix-card" id="pix-em-breve">
+        <p class="portal-label">Em breve</p>
+        <h2>As doações pelo Pix vão abrir em breve</h2>
+        <p>O Instituto está preparando a conta oficial para receber doações em dinheiro. Assim que ela estiver pronta, o QR Code e o código para copiar vão aparecer aqui.</p>
+        <p>Enquanto isso, você já pode ajudar doando itens, apoiando o bazar ou sendo voluntário.</p>
+        <a class="portal-button portal-button-primary" href="como-ajudar.html">Outras formas de ajudar</a>
+      </div>
+      <div class="pix-card pix-ready" id="pix-pronto" hidden>
+        <div class="pix-qr-box">
+          <div id="pix-qr" class="pix-qr" role="img" aria-label="QR Code do Pix do Instituto Mais Amor"></div>
+          <p class="pix-hint">Abra o app do seu banco, escolha <strong>Pix</strong> e depois <strong>ler QR Code</strong>.</p>
+        </div>
+        <div class="pix-details">
+          <h2>Faça sua doação</h2>
+          <p>Você escolhe o valor no aplicativo do banco. Qualquer quantia ajuda.</p>
+          <label for="pix-copia">Pix copia e cola</label>
+          <textarea id="pix-copia" readonly rows="4"></textarea>
+          <button type="button" class="portal-button portal-button-primary" id="pix-copiar">Copiar código Pix</button>
+          <p id="pix-copiado" class="pix-feedback" role="status"></p>
+          <dl class="pix-info">
+            <div><dt>Recebedor</dt><dd id="pix-nome"></dd></div>
+            <div><dt>Cidade</dt><dd id="pix-cidade"></dd></div>
+            <div><dt>Chave Pix</dt><dd id="pix-chave"></dd></div>
+          </dl>
+          <p class="pix-safety"><strong>Antes de confirmar,</strong> veja no app do banco se o recebedor é o Instituto Mais Amor. O Instituto nunca pede senha, código ou pagamento por mensagem.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

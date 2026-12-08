@@ -1,25 +1,26 @@
 /* Visual cinematográfico do site público.
-   Cor nova: "azul-noite" (#071A3D), mais profundo que o azul-marinho anterior.
-   Ele vem da mesma família azul da logo, deixa o amarelo, o vermelho e o verde-água
-   da marca mais vivos e combina com o creme do cabeçalho e as fotos quentes.
+   Cor: azul vivo e mais claro (família do azul da logo, no estilo "azul BB").
+   Texto branco fica acima de 7:1 de contraste e o amarelo da marca acima de 4,5:1,
+   então a leitura continua acessível. Combina com o creme do cabeçalho e as fotos.
    Atrás do conteúdo fica um palco fixo com camadas de luz que se movem em
    profundidades diferentes (parallax), anéis em 3D, partículas de luz e vinheta.
    Quem prefere menos movimento vê o palco parado. Carregado depois de marca.css. */
 
 .ima-blue-site {
-  --cine-night: #071A3D;
-  --cine-night-deep: #04102A;
-  --cine-card: #0D2654;
-  --cine-card-top: #143270;
-  --cine-glow-yellow: #FDC30033;
-  --cine-glow-sky: #3FA0E04D;
-  --cine-glow-teal: #4FB3A633;
-  --cine-glow-coral: #E8434F26;
+  --cine-night: #0B47B8;
+  --cine-night-deep: #08348C;
+  --cine-card: #1C4FB5;
+  --cine-card-top: #2459C4;
+  --cine-glow-yellow: #FDC30038;
+  --cine-glow-sky: #7DB8FF59;
+  --cine-glow-teal: #4FD1C140;
+  --cine-glow-coral: #FF6B7829;
+  --cine-shadow: #00186A;
   --ima-navy-deep: var(--cine-night-deep);
   --ima-navy-card: var(--cine-card);
   background: transparent;
 }
-html:has(.ima-blue-site) { background: #04102A; }
+html:has(.ima-blue-site) { background: #0A3291; }
 
 /* Seções transparentes: o palco aparece por trás. As alternadas ganham um véu escuro. */
 .ima-blue-site main,
@@ -28,10 +29,10 @@ html:has(.ima-blue-site) { background: #04102A; }
   .portal-institute, .section.navy, .inclusion-section, .portal-call) { background: transparent; }
 .ima-blue-site :is(.portal-plans, .section.soft, .portal-institute, .portal-call),
 .ima-blue-site :is(.portal-section, .section):nth-of-type(even) {
-  background: linear-gradient(180deg, #04102A00 0%, #04102A8C 18%, #04102A8C 82%, #04102A00 100%);
+  background: linear-gradient(180deg, #08348C00 0%, #08348C80 18%, #08348C80 82%, #08348C00 100%);
 }
 .ima-blue-site :is(.portal-section, .section) { border-top-color: transparent; }
-.ima-blue-site .footer { background: linear-gradient(180deg, #04102AE6, #030B1F); }
+.ima-blue-site .footer { background: linear-gradient(180deg, #08348CF2, #062A75); }
 .ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer)::before { opacity: 0; }
 
 /* Cartões com profundidade: luz no topo, borda fina e sombra longa. */
@@ -41,9 +42,21 @@ html:has(.ima-blue-site) { background: #04102A; }
 .ima-blue-site :is(.portal-form, .portal-aside, .card, .program-card, .project-card,
   .institutional-gallery figure, .project-update, .impact-panel, .impact-metric,
   .portal-support-grid li) {
-  border: 1px solid #FFFFFF1A;
-  box-shadow: 0 1px 0 #FFFFFF1F inset, 0 24px 48px -18px #00061ACC;
+  border: 1px solid #FFFFFF26;
+  /* Sombra em 3 camadas: brilho no topo, "espessura" embaixo e sombra longa no chão. */
+  box-shadow: 0 1px 0 #FFFFFF40 inset, 0 -2px 0 #0000001F inset,
+    0 3px 0 #0A3291, 0 18px 30px -12px #00186AB3, 0 44px 64px -34px #00103F99;
 }
+/* Botões com relevo: parecem uma tecla que afunda ao tocar. */
+.ima-blue-site :is(.portal-button-primary, .header-cta) {
+  box-shadow: 0 4px 0 #C99700, 0 14px 26px -10px #00186AB3;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.ima-blue-site .header-cta { box-shadow: 0 4px 0 #04205F, 0 14px 26px -10px #00186A80; }
+.ima-blue-site :is(.portal-button-primary, .header-cta):active { transform: translateY(3px); box-shadow: 0 1px 0 #C99700, 0 6px 14px -8px #00186AB3; }
+.ima-blue-site .header-cta:active { box-shadow: 0 1px 0 #04205F, 0 6px 14px -8px #00186A80; }
+.ima-blue-site .portal-button-secondary { box-shadow: 0 4px 0 #FFFFFF33, 0 14px 26px -12px #00186A99; }
+.ima-blue-site :is(h1, h2) { text-shadow: 0 2px 0 #00186A40, 0 10px 30px #00186A66; }
 
 /* ---------- Palco fixo ---------- */
 .cine-stage {
@@ -53,9 +66,9 @@ html:has(.ima-blue-site) { background: #04102A; }
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(120% 70% at 85% -10%, #1B4C9A 0%, #1B4C9A00 55%),
-    radial-gradient(80% 60% at -15% 75%, #0E5C6B66 0%, #0E5C6B00 60%),
-    linear-gradient(180deg, #0A2252 0%, var(--cine-night) 45%, var(--cine-night-deep) 100%);
+    radial-gradient(120% 70% at 85% -10%, #3D7BFF 0%, #3D7BFF00 55%),
+    radial-gradient(80% 60% at -15% 75%, #1AA0B04D 0%, #1AA0B000 60%),
+    linear-gradient(180deg, #1453C8 0%, var(--cine-night) 45%, #0A3291 100%);
   perspective: 900px;
   contain: strict;
 }
@@ -116,26 +129,34 @@ html:has(.ima-blue-site) { background: #04102A; }
 @keyframes cine-spin { to { transform: rotate(360deg); } }
 
 /* Peças de quebra-cabeça (símbolo do autismo e da identidade do Instituto)
-   flutuando e girando em 3D, em profundidades diferentes, nas cores da logo. */
+   atravessando a tela devagar, em 3D, em profundidades diferentes, nas cores da logo.
+   Cada peça leva de 1 a 2 minutos para cruzar a tela; as de trás são menores,
+   mais lentas e mais apagadas (profundidade). A opacidade é baixa para não
+   competir com o texto, que fica sempre por cima. */
 .cine-layer { perspective: 1000px; }
 .cine-piece {
   position: absolute;
-  left: var(--x); top: var(--y);
+  left: 0; top: var(--y);
   width: var(--s, 90px); aspect-ratio: 1;
-  background: linear-gradient(135deg, #FFFFFFCC 0%, var(--c) 38%, var(--c2, var(--c)) 100%);
+  background: linear-gradient(135deg, #FFFFFFE6 0%, var(--c) 36%, var(--c2, var(--c)) 100%);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-18 -18 156 156'%3E%3Cpath d='M10 10h38c-8-25 32-25 24 0h38v38c25-8 25 32 0 24v38H72c8 25-32 25-24 0H10V72c-25 8-25-32 0-24Z'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-18 -18 156 156'%3E%3Cpath d='M10 10h38c-8-25 32-25 24 0h38v38c25-8 25 32 0 24v38H72c8 25-32 25-24 0H10V72c-25 8-25-32 0-24Z'/%3E%3C/svg%3E") center / contain no-repeat;
   opacity: var(--o, .3);
-  filter: drop-shadow(0 0 14px var(--c));
+  filter: drop-shadow(0 10px 8px #00186A73) drop-shadow(0 0 12px var(--c));
   transform-style: preserve-3d;
-  animation: cine-tumble var(--t, 22s) ease-in-out infinite alternate;
+  transform: translate3d(var(--x), 0, 0) rotateZ(var(--r, 0deg));
+  animation: cine-travel var(--t, 80s) linear infinite;
   animation-delay: var(--d, 0s);
+  animation-direction: var(--dir, normal);
 }
-@keyframes cine-tumble {
-  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(-25deg) rotateZ(var(--r, 0deg)); }
-  50% { transform: translate3d(1.5vw, -4vh, 60px) rotateX(28deg) rotateY(20deg) rotateZ(calc(var(--r, 0deg) + 18deg)); }
-  100% { transform: translate3d(-1vw, -8vh, 0) rotateX(-18deg) rotateY(38deg) rotateZ(calc(var(--r, 0deg) - 12deg)); }
+@keyframes cine-travel {
+  0%   { transform: translate3d(-22vw, 0, 0) rotateX(10deg) rotateY(-30deg) rotateZ(var(--r, 0deg)); }
+  25%  { transform: translate3d(14vw, -4vh, 40px) rotateX(-12deg) rotateY(10deg) rotateZ(calc(var(--r, 0deg) + 30deg)); }
+  50%  { transform: translate3d(50vw, 2vh, 0) rotateX(14deg) rotateY(34deg) rotateZ(calc(var(--r, 0deg) + 60deg)); }
+  75%  { transform: translate3d(86vw, -3vh, 40px) rotateX(-10deg) rotateY(-8deg) rotateZ(calc(var(--r, 0deg) + 90deg)); }
+  100% { transform: translate3d(122vw, 0, 0) rotateX(10deg) rotateY(-30deg) rotateZ(calc(var(--r, 0deg) + 120deg)); }
 }
+.cine-piece.is-far { filter: drop-shadow(0 6px 6px #00186A59) blur(1.5px); }
 
 .cine-dust { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -145,7 +166,7 @@ html:has(.ima-blue-site) { background: #04102A; }
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(130% 90% at 50% 40%, transparent 60%, #00061A80 100%),
+    radial-gradient(130% 90% at 50% 40%, transparent 62%, #00186A59 100%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -158,7 +179,7 @@ html:has(.ima-blue-site) { background: #04102A; }
           mask-image: linear-gradient(90deg, transparent 0%, #000 48%), linear-gradient(0deg, transparent 0%, #000 22%);
           mask-composite: intersect;
 }
-.ima-home .home-hero-visual::after { background: linear-gradient(90deg, #04102A66, #04102A00 60%); }
+.ima-home .home-hero-visual::after { background: linear-gradient(90deg, #08348C66, #08348C00 60%); }
 @media (max-width: 900px) {
   .ima-home .home-hero-visual {
     -webkit-mask-image: linear-gradient(0deg, transparent 0%, #000 45%);
@@ -197,7 +218,7 @@ html:has(.ima-blue-site) { background: #04102A; }
   0% { transform: translateX(-60%); }
   45%, 100% { transform: translateX(60%); }
 }
-.cine-on .portal-hero-copy h1 { text-shadow: 0 10px 40px #00061A99; }
+.cine-on .portal-hero-copy h1 { text-shadow: 0 3px 0 #00186A59, 0 12px 40px #00186A99; }
 
 /* Topo das outras páginas: entrada com profundidade. */
 .cine-on :is(.page-intro, .portal-intro) .wrap > * { animation: cine-rise 1s cubic-bezier(.16, 1, .3, 1) both; }
@@ -244,6 +265,8 @@ html:has(.ima-blue-site) { background: #04102A; }
   .cine-layer, .cine-on .home-hero-visual, .cine-on .portal-hero-copy { transform: none !important; opacity: 1 !important; }
   .cine-on [data-cine] { opacity: 1; transform: none; transition: none; }
   .cine-dust { display: none; }
+  /* Peças paradas em posições fixas, mesma cor e profundidade. */
+  .cine-piece { transform: translate3d(var(--x), 0, 0) rotateZ(var(--r, 0deg)) !important; }
 }
 
 /* Menu sempre à vista no celular e no tablet: as abas (Início, Projetos, Impacto...)

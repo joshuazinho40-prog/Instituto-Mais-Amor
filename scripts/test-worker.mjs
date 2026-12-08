@@ -166,6 +166,18 @@ assert.equal((await call('/api/admin/integracoes','POST',settings)).status,403);
 assert.equal((await call('/api/admin/integracoes','POST',{...settings,instagram:'javascript:alert(1)'},owner)).status,400);
 assert.equal((await call('/api/admin/integracoes','POST',settings,owner)).status,200);
 const contacts=await data(await call('/api/configuracao-publica'));assert.equal(contacts.whatsapp,'5511999991111');assert.equal(contacts.email,settings.email);assert.ok(contacts.atualizado_em);
+// Pix: sem chave a página fica "em breve"; CPF não é publicado; CNPJ fictício gera BR Code com CRC válido.
+assert.equal(contacts.pix,null);
+assert.ok(readFileSync('dist/doar.html','utf8').includes('id="pix-em-breve"'));assert.ok(readFileSync('dist/admin.html','utf8').includes('name="pix_chave"'));assert.ok(readFileSync('dist/como-ajudar.html','utf8').includes('<li id="doar-pix-card" hidden>'));
+assert.equal((await call('/api/admin/integracoes','POST',{...settings,pix_chave:'529.982.247-25',pix_nome:'Teste',pix_cidade:'Brasilia'},owner)).status,400);
+assert.equal((await call('/api/admin/integracoes','POST',{...settings,pix_chave:'11.222.333/0001-80',pix_nome:'Teste',pix_cidade:'Brasilia'},owner)).status,400);
+assert.equal((await call('/api/admin/integracoes','POST',{...settings,pix_chave:'11.222.333/0001-81',pix_nome:'',pix_cidade:''},owner)).status,400);
+assert.equal((await call('/api/admin/integracoes','POST',{...settings,pix_chave:'11.222.333/0001-81',pix_nome:'Instituto Fictício Ação',pix_cidade:'Brasília'},owner)).status,200);
+{const pix=(await data(await call('/api/configuracao-publica'))).pix;assert.equal(pix.chave,'11222333000181');assert.equal(pix.tipo,'cnpj');assert.equal(pix.nome,'INSTITUTO FICTICIO ACAO');assert.equal(pix.cidade,'BRASILIA');
+ const code=pix.copia_e_cola;assert.ok(code.startsWith('000201'));assert.ok(code.includes('0014br.gov.bcb.pix011411222333000181'));assert.ok(code.includes('5303986'));
+ let crc=0xFFFF;for(const byte of Buffer.from(code.slice(0,-4)))
+ {crc^=byte<<8;for(let i=0;i<8;i++)crc=crc&0x8000?((crc<<1)^0x1021)&0xFFFF:(crc<<1)&0xFFFF;}assert.equal(code.slice(-4),crc.toString(16).toUpperCase().padStart(4,'0'));}
+assert.equal((await call('/api/admin/integracoes','POST',settings,owner)).status,200);assert.equal((await data(await call('/api/configuracao-publica'))).pix,null);
 const integrationStatus=await data(await call('/api/admin/integracoes','GET',undefined,owner));assert.equal(integrationStatus.banco,'conectado');assert.equal(integrationStatus.notificacoes,'nao_configuradas');
 assert.equal((await call('/api/admin/midia/chamada')).status,403);
 assert.equal((await call('/api/admin/midia/chamada','PUT',{},owner)).status,415);

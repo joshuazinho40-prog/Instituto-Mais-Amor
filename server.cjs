@@ -33,7 +33,7 @@ if (Buffer.from(cpfKey, 'base64').length !== 32) throw new Error('Chave de CPF i
 const bundlePath = join(__dirname, 'hostinger', 'site.mjs');
 const worker = require(existsSync(bundlePath) ? bundlePath : join(__dirname, 'hostinger-dist', 'hostinger', 'site.mjs')).default;
 const app = createApp({
-  worker, origin,
+  worker, origin, canonicalRedirect: process.env.IMA_REDIRECT_TO_ORIGIN === '1',
   auth: {supabaseUrl, publishableKey: required('SUPABASE_PUBLISHABLE_KEY'), ownerEmail, ownerId},
   env: {
     DB: database(pool), BUCKET: privateBucket({supabaseUrl, secretKey, bucket}), VOLUNTEER_CPF_KEY: cpfKey,

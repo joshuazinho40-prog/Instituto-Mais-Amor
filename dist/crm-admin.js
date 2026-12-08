@@ -1,4 +1,5 @@
 import {intakeOptions} from './intake-options.js';
+import {initCrmReport} from './crm-report.js';
 import {appendIntakeAnswers,intakeChannels,intakeContactTimes,intakeProfileLabel,intakeSummary,intakeMessageHighlight} from './intake-details.js';
 // CRM interface. Identity is reviewed explicitly; loading a view never mutates records.
 export function initCrmAdmin() {
@@ -102,7 +103,8 @@ export function initCrmAdmin() {
   const cards=[
    ['Pedidos abertos',summary.abertos,'Todos os pedidos em acompanhamento.'],
    ['Sem responsável',summary.sem_responsavel,'Pedidos abertos sem responsável definido.'],
-   ['Formulários para triagem',summary.formularios_recebidos,'Formulários na Caixa de entrada.']
+   ['Formulários para triagem',summary.formularios_recebidos,'Formulários na Caixa de entrada.'],
+   ['Retornos vencidos',summary.retornos_vencidos,'Encaminhamentos que passaram da data de retorno combinada sem resposta registrada.']
   ];
   for(const [label,value,hint]of cards){
    const card=el('article',undefined,'crm-metric');
@@ -697,5 +699,6 @@ export function initCrmAdmin() {
   loadQueue();
  });
  $('#crm-network-filters').elements.tipo.addEventListener('change',()=>{pages.network=1;loadNetwork();});
+ initCrmReport(root,{stages,priorities});
  return {refresh,ensureLoaded,invalidate(){loaded=false;if(!root.hidden)refresh();},openCase:showDetail,openTab:switchTab};
 }

@@ -44,16 +44,16 @@ export function prepareBrandTheme() {
       }
       return '<body' + attributes + ' class="ima-blue-site">';
     });
-    html = html.replace(/<link rel="stylesheet" href="(brand-blue|marca|cinema)\.css">/g, '');
+    html = html.replace(/<link rel="stylesheet" href="(brand-blue|marca|cinema|tema-claro)\.css">/g, '');
     html = html.replace(/<script type="module" src="cinema\.js"><\/script>/g, '');
     html = html.replace(/<link rel="preload" href="assets\/fonts\/[^"]+" as="font"[^>]*>/g, '');
     html = html.replace('</head>',
       '<link rel="preload" href="assets/fonts/sora-var.woff2" as="font" type="font/woff2" crossorigin>' +
       '<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>' +
-      '<link rel="stylesheet" href="brand-blue.css"><link rel="stylesheet" href="marca.css"><link rel="stylesheet" href="cinema.css"></head>');
+      '<link rel="stylesheet" href="brand-blue.css"><link rel="stylesheet" href="marca.css"><link rel="stylesheet" href="cinema.css"><link rel="stylesheet" href="tema-claro.css"></head>');
     // Visual cinematográfico: fundo em camadas que se movem, 3D e revelação ao rolar.
     html = html.replace('</body>', '<script type="module" src="cinema.js"></script></body>');
-    html = html.replace(/<meta name="theme-color"[^>]*>/g, '').replace('</head>', '<meta name="theme-color" content="#071A3D"></head>');
+    html = html.replace(/<meta name="theme-color"[^>]*>/g, '').replace('</head>', '<meta name="theme-color" content="#0B47B8"></head>');
     // Painel fora do cabeçalho público.
     html = html.replace(/<div class="wrap site-admin-bar">[\s\S]*?<\/div>(?=<\/header>)/, '');
     html = html.replace(/<a href="\/admin">Área administrativa<\/a>/g, '<a href="/admin" rel="nofollow">Área da equipe</a>');
@@ -64,6 +64,24 @@ export function prepareBrandTheme() {
     if (!name.startsWith('projeto-')) {
       const pageUrl = siteUrl + (name === 'index.html' ? '/' : '/' + name);
       html = html.replace('</head>', '<link rel="canonical" data-ima href="' + pageUrl + '"></head>');
+    }
+    // Compartilhamento (WhatsApp, Facebook, Google): imagem, endereço e idioma.
+    html = html.replace(/<meta (?:property="og:(?:image|image:width|image:height|image:alt|url|locale|site_name)"|name="twitter:card") data-ima[^>]*>/g, '');
+    if (!name.startsWith('projeto-')) {
+      const pageUrl = siteUrl + (name === 'index.html' ? '/' : '/' + name);
+      html = html.replace('</head>',
+        '<meta property="og:url" data-ima content="' + pageUrl + '">' +
+        '<meta property="og:site_name" data-ima content="Instituto Mais Amor">' +
+        '<meta property="og:locale" data-ima content="pt_BR">' +
+        '<meta property="og:image" data-ima content="' + siteUrl + '/assets/compartilhar-instituto.jpg">' +
+        '<meta property="og:image:width" data-ima content="1200"><meta property="og:image:height" data-ima content="630">' +
+        '<meta property="og:image:alt" data-ima content="Crianças sorrindo com a camiseta do Instituto Mais Amor">' +
+        '<meta name="twitter:card" data-ima content="summary_large_image"></head>');
+    }
+    // Política de privacidade: aviso sobre cookies (o site público não usa cookies de rastreamento).
+    if (name === 'privacidade.html') {
+      html = html.replace(/<section class="section" id="cookies">[\s\S]*?<\/section>/, '');
+      html = html.replace('</main>', '<section class="section" id="cookies"><div class="wrap article"><h2>Cookies</h2><p>As páginas públicas do site não usam cookies de publicidade, de análise de visitas nem de redes sociais. Por isso o site não mostra aviso de cookies.</p><p>Só a Área da equipe usa um cookie essencial de login, chamado <code>__Host-ima</code>. Ele mantém a pessoa da equipe conectada com segurança, não serve para rastrear ninguém e é apagado ao sair da conta ou quando a sessão expira.</p><p>Se no futuro o Instituto passar a usar uma ferramenta de estatísticas que dependa de cookies, esta página será atualizada e o site vai pedir a sua permissão antes.</p></div></section></main>');
     }
     if (name === 'index.html') {
       html = html.replace('</head>', '<link rel="alternate" type="text/markdown" href="/llms.txt" title="Resumo do site para ferramentas de IA">' + organizationJsonLd() + '</head>');

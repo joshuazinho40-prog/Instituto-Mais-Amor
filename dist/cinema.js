@@ -26,7 +26,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     return el;
   };
   const glow = (x, y, s, c, t) => `<span class="cine-glow" style="--x:${x};--y:${y};--s:${s};--c:${c};--t:${t}"></span>`;
-  const piece = (x, y, s, c, c2, o, t, r, d) => `<span class="cine-piece" style="--x:${x};--y:${y};--s:${s};--c:${c};--c2:${c2};--o:${o};--t:${t};--r:${r};--d:${d}"></span>`;
+  const piece = (x, y, s, c, c2, o, t, r, d, dir = 'normal', extra = '') => `<span class="cine-piece ${extra}" style="--x:${x};--y:${y};--s:${s};--c:${c};--c2:${c2};--o:${o};--t:${t};--r:${r};--d:${d};--dir:${dir}"></span>`;
 
   const far = layer(.05,
     glow('55%', '-5%', '70vmax', 'var(--cine-glow-sky)', '46s') +
@@ -35,16 +35,18 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
   const mid = layer(.12,
     '<div class="cine-rings"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div>' +
     glow('70%', '30%', '38vmax', 'var(--cine-glow-yellow)', '38s'));
+  // piece(x, y, tamanho, cor, cor2, opacidade, tempo da travessia, giro, atraso, direção, classe)
+  // Atrasos negativos espalham as peças pela tela já na abertura da página.
   const near = layer(.28,
-    piece('6%', '20%', '86px', '#FDC300', '#F29A00', 0.85, '20s', '-14deg', '0s') +
-    piece('84%', '54%', '120px', '#E8434F', '#B3122E', 0.85, '26s', '22deg', '-6s') +
-    piece('16%', '76%', '64px', '#3FA0E0', '#1D5FB8', 0.85, '17s', '8deg', '-3s') +
-    piece('64%', '10%', '52px', '#4FB3A6', '#00796B', 0.9, '23s', '-30deg', '-9s') +
-    piece('44%', '90%', '96px', '#FDC300', '#E8434F', 0.85, '29s', '40deg', '-12s') +
-    piece('92%', '24%', '44px', '#3FA0E0', '#4FB3A6', 0.85, '19s', '-8deg', '-4s'));
+    piece('6vw', '18%', '84px', '#FDC300', '#F29A00', 0.42, '70s', '-14deg', '-8s') +
+    piece('80vw', '56%', '112px', '#E8434F', '#B3122E', 0.4, '95s', '22deg', '-60s', 'reverse') +
+    piece('20vw', '78%', '66px', '#7DB8FF', '#1D5FB8', 0.42, '80s', '8deg', '-30s') +
+    piece('64vw', '8%', '54px', '#4FD1C1', '#00796B', 0.42, '75s', '-30deg', '-45s', 'reverse') +
+    piece('44vw', '88%', '92px', '#FDC300', '#E8434F', 0.4, '105s', '40deg', '-70s') +
+    piece('92vw', '30%', '46px', '#7DB8FF', '#4FD1C1', 0.42, '65s', '-8deg', '-20s', 'reverse'));
   const far2 = layer(.08,
-    piece('30%', '40%', '150px', '#3FA0E0', '#0B2A5B', 0.28, '34s', '12deg', '-5s') +
-    piece('74%', '82%', '130px', '#FDC300', '#0B2A5B', 0.24, '38s', '-20deg', '-15s'));
+    piece('30vw', '40%', '150px', '#7DB8FF', '#0B47B8', 0.22, '130s', '12deg', '-40s', 'normal', 'is-far') +
+    piece('74vw', '70%', '130px', '#FDC300', '#0B47B8', 0.2, '150s', '-20deg', '-100s', 'reverse', 'is-far'));
   const canvas = document.createElement('canvas');
   canvas.className = 'cine-dust';
   stage.append(canvas);
