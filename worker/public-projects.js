@@ -2,7 +2,7 @@
 // outside schema migrations; deleting the last project never restores old entries.
 const ORIGINAL_PROJECTS = /*PUBLIC_PROJECT_SEEDS*/[];
 const PROJECT_STATES = {planejamento:'Em planejamento',desenvolvimento:'Em desenvolvimento',atividade:'Em atividade',concluido:'Concluído',pausado:'Pausado'};
-const PROJECT_DEFAULT_COVERS = ['/assets/familia-inclusiva.jpg','/assets/educacao-diversa.jpg','/assets/aprender-juntos.jpg',...['solidariedade-mochilas','apoio-inclusivo','solidariedade-abraco','convivencia-parque','oficina-criativa','brincar-aprender','vinculos-familiares','acolhimento-familias','amizade-inclusiva'].map(name=>'/assets/galeria/'+name+'.webp')];
+const PROJECT_DEFAULT_COVERS = ['/assets/familia-inclusiva.jpg','/assets/educacao-diversa.jpg','/assets/aprender-juntos.jpg',...['solidariedade-mochilas','apoio-inclusivo','solidariedade-abraco','convivencia-parque','oficina-criativa','brincar-aprender','vinculos-familiares','acolhimento-familias','amizade-inclusiva'].map(name=>'/assets/galeria/'+name+'.webp'),...['mais-amor-news','mais-amor-educa','mais-amor-em-acao'].map(name=>'/assets/projetos/'+name+'.webp')];
 const PROJECT_ID = /^(?:[1-9]\d{0,8}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/;
 const PROJECT_MEDIA = /^\/midia\/projetos\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/;
 const projectEscape = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

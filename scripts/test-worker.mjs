@@ -134,6 +134,9 @@ let preview=await call(draft.url+'?preview=1','GET',undefined,owner);assert.equa
 assert.ok(!(await (await call('/projetos.html')).text()).includes('Projeto de teste privado'));
 assert.ok(!(await (await call('/sitemap.xml')).text()).includes(draft.item.id));
 assert.equal((await call('/api/admin/projetos-site','POST',{...fresh,publicada:true,capa:'https://untrusted.example/capa.jpg'},owner)).status,400);
+// As capas próprias dos projetos (/assets/projetos) precisam continuar editáveis no painel.
+for(const capa of ['/assets/projetos/mais-amor-news.webp','/assets/projetos/mais-amor-educa.webp','/assets/projetos/mais-amor-em-acao.webp']){const saved=await data(await call('/api/admin/projetos-site','POST',{...fresh,titulo:'Capa própria '+capa.slice(-12),capa},owner));assert.equal(saved.item.capa,capa);await call('/api/admin/projetos-site/excluir','POST',{id:saved.item.id,confirmacao:saved.item.id,versao:saved.item.versao},owner);}
+assert.match(readFileSync('dist/crm-admin.js','utf8'),/const today=\(\)=>/,'O CRM precisa definir today() para abrir os formulários com data.');
 assert.equal((await call('/api/admin/projetos-site','POST',{...fresh,publicada:true,capa:''},owner)).status,400);
 assert.equal((await call('/api/admin/projetos-site','POST',{...fresh,data_inicio:'2026-02-30'},owner)).status,400);
 assert.equal((await call('/api/admin/projetos-site','POST',{...fresh,objetivos:Array(21).fill('Objetivo')},owner)).status,400);

@@ -2,6 +2,8 @@ import {intakeOptions} from './intake-options.js';
 import {initCrmReport} from './crm-report.js';
 import {appendIntakeAnswers,intakeChannels,intakeContactTimes,intakeProfileLabel,intakeSummary,intakeMessageHighlight} from './intake-details.js';
 // CRM interface. Identity is reviewed explicitly; loading a view never mutates records.
+// Data de hoje no horário de Brasília (AAAA-MM-DD), usada como padrão e limite dos campos de data.
+const today=()=>new Date(Date.now()-3*3600000).toISOString().slice(0,10);
 export function initCrmAdmin() {
  const root=document.getElementById('crm');
  if(!root)return {ensureLoaded(){},refresh:async()=>{},invalidate(){},openCase(){},openTab(){}};
