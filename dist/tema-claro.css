@@ -171,3 +171,8 @@ nav .nav-team{display:none}
  nav .nav-team{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;border-top:1px solid #0B2A5B22;padding-top:14px;font-weight:600}
 }
 @media (max-width:600px){.utility .utility-team{display:none}}
+
+/* As camadas do fundo em movimento não podem criar rolagem para o lado no celular. */
+html,body{overflow-x:clip}
+/* Links dentro de textos corridos ficam sublinhados (não dependem só da cor). */
+main p a:not(.button),main li a:not(.button){text-decoration:underline;text-underline-offset:.18em}
