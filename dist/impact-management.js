@@ -1,3 +1,4 @@
+import {optimizeImage} from './image-optimize.js';
 export function initImpactManagement({api,openAction}){
  const root=document.getElementById('acoes-projetos');
  const $=selector=>root.querySelector(selector);
@@ -68,10 +69,9 @@ export function initImpactManagement({api,openAction}){
    const logo_file=logoField.files[0];
    const values={nome,contribuicao,publicada};
    if(logo_file?.name&&logo_file!==uploadedFile){
-    if(logo_file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(logo_file.type)){
-     throw Error('Escolha uma logo JPG, PNG ou WebP de até 5 MB.');
-    }
-    const response=await fetch('/api/admin/impacto/parcerias/logo',{method:'POST',headers:{'Content-Type':logo_file.type},body:logo_file});
+    // Logos mantêm a transparência; ficam menores e sem dados extras da foto.
+    const logo=await optimizeImage(logo_file,{maxSide:600,keepAlpha:true});
+    const response=await fetch('/api/admin/impacto/parcerias/logo',{method:'POST',headers:{'Content-Type':logo.type},body:logo});
     const result=await response.json();
     if(!response.ok)throw Error(result.error||'Não foi possível enviar a logo.');
     logoPath=result.capa;
