@@ -32,7 +32,7 @@ html:has(.ima-blue-site) { background: #04102A; }
 }
 .ima-blue-site :is(.portal-section, .section) { border-top-color: transparent; }
 .ima-blue-site .footer { background: linear-gradient(180deg, #04102AE6, #030B1F); }
-.ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer)::before { opacity: .04; }
+.ima-blue-site :is(.portal-section, .portal-intro, .section, .page-intro, .footer)::before { opacity: 0; }
 
 /* Cartões com profundidade: luz no topo, borda fina e sombra longa. */
 .ima-blue-site :is(.card, .program-card, .project-card, .path-card) {
@@ -114,21 +114,26 @@ html:has(.ima-blue-site) { background: #04102A; }
 .cine-rings i:nth-child(4) { --dot: #FF6B78; animation-direction: reverse; }
 @keyframes cine-spin { to { transform: rotate(360deg); } }
 
-/* Corações de luz flutuando em profundidades diferentes. */
-.cine-heart {
+/* Peças de quebra-cabeça (símbolo do autismo e da identidade do Instituto)
+   flutuando e girando em 3D, em profundidades diferentes, nas cores da logo. */
+.cine-layer { perspective: 1000px; }
+.cine-piece {
   position: absolute;
   left: var(--x); top: var(--y);
   width: var(--s, 90px); aspect-ratio: 1;
-  background: var(--c);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-10-9.3C.4 8.6 2 4.5 6 4.1c2.3-.2 4.2 1.1 6 3.2 1.8-2.1 3.7-3.4 6-3.2 4 .4 5.6 4.5 4 7.6C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-10-9.3C.4 8.6 2 4.5 6 4.1c2.3-.2 4.2 1.1 6 3.2 1.8-2.1 3.7-3.4 6-3.2 4 .4 5.6 4.5 4 7.6C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center / contain no-repeat;
-  opacity: var(--o, .18);
-  mix-blend-mode: screen;
-  animation: cine-float var(--t, 18s) ease-in-out infinite alternate;
+  background: linear-gradient(135deg, #FFFFFFCC 0%, var(--c) 38%, var(--c2, var(--c)) 100%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-18 -18 156 156'%3E%3Cpath d='M10 10h38c-8-25 32-25 24 0h38v38c25-8 25 32 0 24v38H72c8 25-32 25-24 0H10V72c-25 8-25-32 0-24Z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-18 -18 156 156'%3E%3Cpath d='M10 10h38c-8-25 32-25 24 0h38v38c25-8 25 32 0 24v38H72c8 25-32 25-24 0H10V72c-25 8-25-32 0-24Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: var(--o, .3);
+  filter: drop-shadow(0 0 14px var(--c));
+  transform-style: preserve-3d;
+  animation: cine-tumble var(--t, 22s) ease-in-out infinite alternate;
+  animation-delay: var(--d, 0s);
 }
-@keyframes cine-float {
-  from { transform: translate3d(0, 0, 0) rotate(-8deg); }
-  to { transform: translate3d(2vw, -6vh, 0) rotate(10deg); }
+@keyframes cine-tumble {
+  0% { transform: translate3d(0, 0, 0) rotateX(0deg) rotateY(-25deg) rotateZ(var(--r, 0deg)); }
+  50% { transform: translate3d(1.5vw, -4vh, 60px) rotateX(28deg) rotateY(20deg) rotateZ(calc(var(--r, 0deg) + 18deg)); }
+  100% { transform: translate3d(-1vw, -8vh, 0) rotateX(-18deg) rotateY(38deg) rotateZ(calc(var(--r, 0deg) - 12deg)); }
 }
 
 .cine-dust { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -139,7 +144,7 @@ html:has(.ima-blue-site) { background: #04102A; }
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(130% 90% at 50% 40%, transparent 55%, #00061AB3 100%),
+    radial-gradient(130% 90% at 50% 40%, transparent 60%, #00061A80 100%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -226,13 +231,13 @@ html:has(.ima-blue-site) { background: #04102A; }
 /* Celular: menos camadas para ficar leve. */
 @media (max-width: 760px) {
   .cine-rings { width: 110vmax; right: -50vmax; top: -6vh; opacity: .4; }
-  .cine-heart:nth-of-type(n+4) { display: none; }
+  .cine-piece:nth-of-type(n+5) { display: none; }
   .cine-glow { --s: 90vmax; }
 }
 
 /* Menos movimento: tudo parado, mas com a mesma cor e profundidade. */
 @media (prefers-reduced-motion: reduce) {
-  .cine-glow, .cine-rings i, .cine-heart, .cine-on .home-hero-visual img, .cine-on .portal-hero::after,
+  .cine-glow, .cine-rings i, .cine-piece, .cine-on .home-hero-visual img, .cine-on .portal-hero::after,
   .cine-on :is(.page-intro, .portal-intro) .wrap > * { animation: none !important; }
   .cine-on .portal-hero::after { display: none; }
   .cine-layer, .cine-on .home-hero-visual, .cine-on .portal-hero-copy { transform: none !important; opacity: 1 !important; }

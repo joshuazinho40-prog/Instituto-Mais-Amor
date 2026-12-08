@@ -22,7 +22,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     return el;
   };
   const glow = (x, y, s, c, t) => `<span class="cine-glow" style="--x:${x};--y:${y};--s:${s};--c:${c};--t:${t}"></span>`;
-  const heart = (x, y, s, c, o, t) => `<span class="cine-heart" style="--x:${x};--y:${y};--s:${s};--c:${c};--o:${o};--t:${t}"></span>`;
+  const piece = (x, y, s, c, c2, o, t, r, d) => `<span class="cine-piece" style="--x:${x};--y:${y};--s:${s};--c:${c};--c2:${c2};--o:${o};--t:${t};--r:${r};--d:${d}"></span>`;
 
   const far = layer(.05,
     glow('55%', '-5%', '70vmax', 'var(--cine-glow-sky)', '46s') +
@@ -32,11 +32,15 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     '<div class="cine-rings"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i></div>' +
     glow('70%', '30%', '38vmax', 'var(--cine-glow-yellow)', '38s'));
   const near = layer(.28,
-    heart('8%', '22%', '70px', '#FDC300', .3, '16s') +
-    heart('86%', '58%', '110px', '#FF6B78', .26, '21s') +
-    heart('18%', '78%', '54px', '#8FC1FF', .34, '14s') +
-    heart('62%', '12%', '40px', '#4FB3A6', .4, '19s') +
-    heart('42%', '92%', '80px', '#FDC300', .22, '24s'));
+    piece('6%', '20%', '86px', '#FDC300', '#F29A00', 0.85, '20s', '-14deg', '0s') +
+    piece('84%', '54%', '120px', '#E8434F', '#B3122E', 0.85, '26s', '22deg', '-6s') +
+    piece('16%', '76%', '64px', '#3FA0E0', '#1D5FB8', 0.85, '17s', '8deg', '-3s') +
+    piece('64%', '10%', '52px', '#4FB3A6', '#00796B', 0.9, '23s', '-30deg', '-9s') +
+    piece('44%', '90%', '96px', '#FDC300', '#E8434F', 0.85, '29s', '40deg', '-12s') +
+    piece('92%', '24%', '44px', '#3FA0E0', '#4FB3A6', 0.85, '19s', '-8deg', '-4s'));
+  const far2 = layer(.08,
+    piece('30%', '40%', '150px', '#3FA0E0', '#0B2A5B', 0.28, '34s', '12deg', '-5s') +
+    piece('74%', '82%', '130px', '#FDC300', '#0B2A5B', 0.24, '38s', '-20deg', '-15s'));
   const canvas = document.createElement('canvas');
   canvas.className = 'cine-dust';
   stage.append(canvas);
@@ -92,6 +96,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     far.style.setProperty('--py', (my * -8).toFixed(1) + 'px');
     mid.style.setProperty('--px', (mx * -26).toFixed(1) + 'px');
     mid.style.setProperty('--py', (my * -18).toFixed(1) + 'px');
+    far2.style.setProperty('--px', (mx * -16).toFixed(1) + 'px');
     near.style.setProperty('--px', (mx * -48).toFixed(1) + 'px');
     near.style.setProperty('--py', (my * -34).toFixed(1) + 'px');
     if (!dots.length) return;
