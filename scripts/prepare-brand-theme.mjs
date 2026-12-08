@@ -53,7 +53,7 @@ export function prepareBrandTheme() {
       '<link rel="stylesheet" href="brand-blue.css"><link rel="stylesheet" href="marca.css"><link rel="stylesheet" href="cinema.css"></head>');
     // Visual cinematográfico: fundo em camadas que se movem, 3D e revelação ao rolar.
     html = html.replace('</body>', '<script type="module" src="cinema.js"></script></body>');
-    html = html.replace(/<meta name="theme-color"[^>]*>/g, '').replace('</head>', '<meta name="theme-color" content="#071A3D"></head>');
+    html = html.replace(/<meta name="theme-color"[^>]*>/g, '').replace('</head>', '<meta name="theme-color" content="#0B47B8"></head>');
     // Painel fora do cabeçalho público.
     html = html.replace(/<div class="wrap site-admin-bar">[\s\S]*?<\/div>(?=<\/header>)/, '');
     html = html.replace(/<a href="\/admin">Área administrativa<\/a>/g, '<a href="/admin" rel="nofollow">Área da equipe</a>');
