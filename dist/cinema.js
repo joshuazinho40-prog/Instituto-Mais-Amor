@@ -37,16 +37,20 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     glow('70%', '30%', '38vmax', 'var(--cine-glow-yellow)', '38s'));
   // piece(x, y, tamanho, cor, cor2, opacidade, tempo da travessia, giro, atraso, direção, classe)
   // Atrasos negativos espalham as peças pela tela já na abertura da página.
+  // Peças sempre em movimento, sozinhas, sem depender da rolagem: cada uma cruza
+  // a tela em 26 a 48 segundos girando em 3D; as de trás são maiores, mais lentas e apagadas.
   const near = layer(.28,
-    piece('6vw', '18%', '84px', '#FDC300', '#F29A00', 0.42, '70s', '-14deg', '-8s') +
-    piece('80vw', '56%', '112px', '#E8434F', '#B3122E', 0.4, '95s', '22deg', '-60s', 'reverse') +
-    piece('20vw', '78%', '66px', '#7DB8FF', '#1D5FB8', 0.42, '80s', '8deg', '-30s') +
-    piece('64vw', '8%', '54px', '#4FD1C1', '#00796B', 0.42, '75s', '-30deg', '-45s', 'reverse') +
-    piece('44vw', '88%', '92px', '#FDC300', '#E8434F', 0.4, '105s', '40deg', '-70s') +
-    piece('92vw', '30%', '46px', '#7DB8FF', '#4FD1C1', 0.42, '65s', '-8deg', '-20s', 'reverse'));
+    piece('6vw', '14%', '88px', '#FDC300', '#F29A00', 0.85, '30s', '-14deg', '-4s') +
+    piece('80vw', '52%', '116px', '#E8434F', '#B3122E', 0.8, '38s', '22deg', '-22s', 'reverse') +
+    piece('20vw', '76%', '70px', '#3FA0E0', '#1D5FB8', 0.85, '28s', '8deg', '-12s') +
+    piece('64vw', '6%', '58px', '#4FD1C1', '#00796B', 0.85, '32s', '-30deg', '-18s', 'reverse') +
+    piece('44vw', '88%', '96px', '#FDC300', '#E8434F', 0.8, '42s', '40deg', '-30s') +
+    piece('92vw', '32%', '50px', '#7DB8FF', '#1D5FB8', 0.85, '26s', '-8deg', '-6s', 'reverse') +
+    piece('30vw', '44%', '62px', '#E8434F', '#FDC300', 0.8, '34s', '16deg', '-26s') +
+    piece('56vw', '66%', '76px', '#4FD1C1', '#3FA0E0', 0.8, '36s', '-24deg', '-9s', 'reverse'));
   const far2 = layer(.08,
-    piece('30vw', '40%', '150px', '#7DB8FF', '#0B47B8', 0.22, '130s', '12deg', '-40s', 'normal', 'is-far') +
-    piece('74vw', '70%', '130px', '#FDC300', '#0B47B8', 0.2, '150s', '-20deg', '-100s', 'reverse', 'is-far'));
+    piece('30vw', '28%', '150px', '#7DB8FF', '#0B47B8', 0.35, '60s', '12deg', '-20s', 'normal', 'is-far') +
+    piece('74vw', '70%', '130px', '#FDC300', '#0B47B8', 0.32, '70s', '-20deg', '-45s', 'reverse', 'is-far'));
   const canvas = document.createElement('canvas');
   canvas.className = 'cine-dust';
   stage.append(canvas);
@@ -78,6 +82,23 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
 
   // ---------- Rolagem e mouse ----------
   let sy = scrollY, mx = 0, my = 0, tx = 0, ty = 0, running = true, last = 0;
+
+  // Botão para pausar ou retomar as animações (acessibilidade): a escolha fica salva.
+  let paused = false;
+  try { paused = localStorage.getItem('ima-animacoes') === 'pausadas'; } catch {}
+  const pauseButton = document.createElement('button');
+  pauseButton.type = 'button';
+  pauseButton.className = 'cine-pause';
+  const setPaused = value => {
+    paused = value;
+    root.classList.toggle('cine-paused', paused);
+    pauseButton.setAttribute('aria-pressed', String(paused));
+    pauseButton.textContent = paused ? '▶ Retomar animações' : '❚❚ Pausar animações';
+    try { localStorage.setItem('ima-animacoes', paused ? 'pausadas' : 'ativas'); } catch {}
+    if (!paused) start();
+  };
+  pauseButton.addEventListener('click', () => setPaused(!paused));
+  body.append(pauseButton);
   addEventListener('scroll', () => { sy = scrollY; }, {passive: true});
   if (finePointer && !reduce) {
     addEventListener('pointermove', e => {
@@ -87,11 +108,13 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
   }
   document.addEventListener('visibilitychange', () => {
     running = !document.hidden;
-    if (running) requestAnimationFrame(frame);
+    start();
   });
 
+  let looping = false;
+  const start = () => { if (!looping && running && !paused) { looping = true; requestAnimationFrame(frame); } };
   const frame = time => {
-    if (!running) return;
+    if (!running || paused) { looping = false; return; }
     requestAnimationFrame(frame);
     if (time - last < (small ? 33 : 16)) return; // ~30 qps no celular
     last = time;
@@ -122,7 +145,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
       ctx.fill();
     }
   };
-  requestAnimationFrame(frame);
+  setPaused(paused);
 
   // ---------- Revelação dos blocos ----------
   const targets = document.querySelectorAll([
@@ -133,13 +156,21 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     'main section:not(.portal-hero) .wrap > p',
     'main :is(.card, .program-card, .project-card, .path-card, .portal-support-grid li, .institutional-gallery figure, .project-update, .impact-metric, .portal-video, .portal-form, .portal-aside, figure)',
   ].join(','));
+  // Cada tipo de bloco entra como numa cena: títulos se revelam de baixo para cima,
+  // cartões chegam em 3D alternando os lados e imagens saem do desfoque.
+  const kindOf = el => el.matches('h2') ? 'title'
+    : el.matches('.section-kicker, .portal-label, .eyebrow') ? 'kick'
+    : el.matches('figure, .portal-video, .institutional-gallery figure') ? 'media'
+    : el.matches('p') ? 'text' : 'card';
   const groups = new Map();
   for (const el of targets) {
     if (el.closest('.portal-hero, .page-intro, .portal-intro') || el.closest('[data-cine]')) continue;
-    el.setAttribute('data-cine', '');
+    const kind = kindOf(el);
+    el.setAttribute('data-cine', kind);
     const parent = el.parentElement;
     const n = groups.get(parent) || 0;
     el.style.setProperty('--i', Math.min(n, 5));
+    if (kind === 'card') el.style.setProperty('--side', n % 2 ? 1 : -1);
     groups.set(parent, n + 1);
   }
   const reveal = new IntersectionObserver(entries => {
@@ -149,7 +180,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
         reveal.unobserve(entry.target);
       }
     }
-  }, {rootMargin: '0px 0px -8% 0px', threshold: .08});
+  }, {rootMargin: '0px 0px -12% 0px', threshold: .12});
   document.querySelectorAll('[data-cine]').forEach(el => reveal.observe(el));
   // Blocos acrescentados depois (projetos carregados do banco) também entram com efeito.
   new MutationObserver(records => {
@@ -158,8 +189,9 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
       const cards = node.matches?.('.project-card, .card, .project-update') ? [node] : node.querySelectorAll?.('.project-card, .card, .project-update') || [];
       cards.forEach((card, i) => {
         if (card.hasAttribute('data-cine')) return;
-        card.setAttribute('data-cine', '');
+        card.setAttribute('data-cine', 'card');
         card.style.setProperty('--i', Math.min(i, 5));
+        card.style.setProperty('--side', i % 2 ? 1 : -1);
         if (finePointer && !reduce) addTilt(card);
         reveal.observe(card);
       });
