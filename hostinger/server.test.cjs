@@ -193,6 +193,9 @@ test('formulário público segue da entrada até a conclusão no PostgreSQL', as
   assert.equal(report.resumo.concluidos_no_periodo, 1);
   assert.equal(report.items[0].destino, 'Equipe de projetos');
   assert.ok(!JSON.stringify(report).includes('pessoa@example.test') && !JSON.stringify(report).includes(mensagem));
+  const full = await api('/api/admin/crm/relatorio?completo=1&inicio=2026-01-01&fim=' + hoje, {privateRoute});
+  assert.equal(full.items[0].contato, 'pessoa@example.test');
+  assert.equal(full.items[0].mensagem, mensagem);
   assert.ok(Number.isSafeInteger((await api('/api/admin/crm/resumo', {privateRoute})).retornos_vencidos));
   await api('/api/admin/crm/relatorio?inicio=2026-01-01&fim=2026-01-31', {status: 403});
 });

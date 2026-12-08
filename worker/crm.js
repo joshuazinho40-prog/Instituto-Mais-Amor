@@ -735,7 +735,7 @@ async function crmReport(env,url){
  const start=crmDate(url.searchParams.get('inicio'),'a data inicial',true),end=crmDate(url.searchParams.get('fim'),'a data final',true);
  crmAssert(start<=end,'A data inicial deve vir antes da data final.');
  crmAssert((Date.parse(end)-Date.parse(start))/86400000<=3660,'Escolha um período de até 10 anos.');
- const names=url.searchParams.get('nomes')==='1';
+ const full=url.searchParams.get('completo')==='1',names=full||url.searchParams.get('nomes')==='1';
  const received="(a.id IS NOT NULL OR "+crmSubmittedScope+") AND date(c.criado_em,'-3 hours') BETWEEN ? AND ?";
  const from=crmRequestSource+' WHERE '+received,args=[start,end];
  const rows=`SELECT c.id AS cadastro_id,c.tipo,${crmRequestStage} AS etapa,s.nome AS servico_nome`+from;
@@ -752,8 +752,8 @@ async function crmReport(env,url){
   s.nome AS servico_nome,d.prioridade,e.nome AS responsavel_nome,a.destino_formulario,
   (SELECT u.nome ${crmReferralSource} WHERE r.apoio_id=a.id ORDER BY r.criado_em DESC,r.id LIMIT 1) AS destino_encaminhamento,
   (SELECT max(mv.criado_em) FROM crm_movimentos mv WHERE mv.apoio_id=a.id AND mv.tipo IN ${crmClosingActions}) AS concluido_em
-  ${names?',COALESCE(p.nome,c.nome) AS nome':''}`+from+' ORDER BY c.criado_em,c.id LIMIT ?',[...args,limit]);
- return {inicio:start,fim:end,gerado_em:new Date().toISOString(),com_nomes:names,
+  ${names?',COALESCE(p.nome,c.nome) AS nome':''}${full?',c.contato,c.organizacao,c.regiao,c.canal_retorno,c.horario_retorno,c.mensagem,c.dados_formulario,a.proxima_acao':''}`+from+' ORDER BY c.criado_em,c.id LIMIT ?',[...args,limit]);
+ return {inicio:start,fim:end,gerado_em:new Date().toISOString(),com_nomes:names,completo:full,
   resumo:{pedidos_recebidos:total,concluidos_no_periodo:concluidos,
    encaminhamentos_no_periodo:encaminhamentos.reduce((n,r)=>n+Number(r.total),0),
    realizacoes_no_periodo:realizacoes.reduce((n,r)=>n+Number(r.registros),0)},
@@ -762,7 +762,7 @@ async function crmReport(env,url){
   items:items.map(r=>({...r,protocolo:String(r.cadastro_id).slice(0,8).toUpperCase(),tipo_rotulo:crmReportTypes[r.tipo]||r.tipo,
    destino:r.destino_encaminhamento||r.destino_formulario||''})),
   itens_truncados:total>limit,
-  criterio:'Pedidos contados pela data de chegada (horário de Brasília). Encaminhamentos pela data de envio, ou de registro quando o envio não foi informado. Entregas pela data em que aconteceram. Concluídos pela data da conclusão. Contatos e respostas dos formulários não entram no relatório.'};
+  criterio:'Pedidos contados pela data de chegada (horário de Brasília). Encaminhamentos pela data de envio, ou de registro quando o envio não foi informado. Entregas pela data em que aconteceram. Concluídos pela data da conclusão. '+(full?'Versão completa para a equipe: inclui contatos, mensagens e respostas originais dos formulários.':'Contatos e respostas dos formulários não entram nesta versão.')};
 }
 async function handleCrmAdmin(req,env,path,url=new URL(req.url)){
  if(!path.startsWith('/api/admin/crm/'))return;

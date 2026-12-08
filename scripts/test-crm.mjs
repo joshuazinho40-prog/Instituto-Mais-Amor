@@ -305,6 +305,8 @@ assert.equal((await get('casos?fila=pendentes&busca='+submittedSupport)).items[0
  for(const secret of ['private-contact@example.org','MENSAGEM_PRI','INSTRUCOES_DESTINO_PRIVADAS','NOTAS_CASO_PRIVADAS','REALIZACAO_PRIVADA','dados_formulario'])assert.ok(!text.includes(secret),'Report leaked '+secret);
  assert.ok(!('nome' in report.items[0]),'Names only on request');
  const named=await get('relatorio?nomes=1&inicio=2020-01-01&fim='+today);assert.ok(named.com_nomes&&named.items.some(r=>r.nome));
+ const full=await get('relatorio?completo=1&inicio=2020-01-01&fim='+today);assert.ok(full.completo&&full.com_nomes&&full.items.some(r=>r.contato==='private-contact@example.org'&&r.mensagem));
+ assert.equal(JSON.stringify(db.prepare('SELECT count(*) AS n FROM crm_movimentos').get()),before,'Full report must not write');
  const empty=await get('relatorio?inicio=2021-01-01&fim=2021-01-31');assert.equal(empty.resumo.pedidos_recebidos,0);assert.equal(empty.items.length,0);
  const summaryNow=await get('resumo');assert.ok(Number.isSafeInteger(summaryNow.retornos_vencidos));
  const {reportPeriod,reportCsv}=await import('../dist/crm-report.js');
