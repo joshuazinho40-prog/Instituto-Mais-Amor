@@ -299,3 +299,31 @@ test('instalação nova prepara o catálogo de apoios do CRM no PostgreSQL', asy
   await api('/api/admin/crm/base', {privateRoute: true});
   assert.equal((await pg.query('SELECT count(*)::int AS total FROM instituto.crm_servicos')).rows[0].total, total);
 });
+
+test('ficha de acompanhamento: encerrar sem apoio e reabrir com histórico', async () => {
+  const privateRoute = true;
+  const {protocolo} = await api('/api/cadastros', {status: 201, body: {
+    nome: 'Família fictícia para encerrar', contato: 'encerrar@example.test', organizacao: '', mensagem: 'Pedido fictício.',
+    ciente: true, tipo: 'acolhimento', perfil: 'receber_apoio', regiao: 'Região fictícia', canal_retorno: 'email',
+    horario_retorno: 'tarde', formulario_versao: '2026-11-25.1', dados_formulario: {destinatario: 'familia', apoio_principal: 'utensilios'},
+  }});
+  const base = await api('/api/admin/crm/base', {privateRoute});
+  const {id} = await api('/api/admin/crm/casos', {privateRoute, body: {
+    iniciar_triagem: true, cadastro_id: protocolo, servico_id: base.servicos[0].id, profissional_id: '', projeto_id: '',
+    projeto_publico_id: '', etapa: 'em_analise', prioridade: 'normal', prazo: '', proxima_acao: '', notas: '',
+  }});
+  let ficha = await api('/api/admin/crm/casos/' + id, {privateRoute});
+  await api('/api/admin/crm/casos/encerrar', {privateRoute, status: 400, body: {id, atualizado_em: ficha.item.atualizado_em, motivo: 'outro', registro: ''}});
+  await api('/api/admin/crm/casos/encerrar', {privateRoute, body: {id, atualizado_em: ficha.item.atualizado_em, motivo: 'sem_retorno', registro: 'Três tentativas sem resposta.'}});
+  ficha = await api('/api/admin/crm/casos/' + id, {privateRoute});
+  assert.equal(ficha.item.etapa, 'arquivado');
+  assert.ok(ficha.historico.some(row => /encerrado sem apoio\. Motivo: Sem retorno da pessoa/.test(row.texto)));
+  assert.ok((await api('/api/admin/crm/pedidos?fila=concluidos', {privateRoute})).items.some(row => row.id === id));
+  await api('/api/admin/crm/casos/encerrar', {privateRoute, status: 409, body: {id, atualizado_em: ficha.item.atualizado_em, motivo: 'sem_retorno'}});
+  await api('/api/admin/crm/casos/reabrir', {privateRoute, status: 400, body: {id, atualizado_em: ficha.item.atualizado_em, registro: ''}});
+  await api('/api/admin/crm/casos/reabrir', {privateRoute, body: {id, atualizado_em: ficha.item.atualizado_em, registro: 'A família voltou a fazer contato.'}});
+  ficha = await api('/api/admin/crm/casos/' + id, {privateRoute});
+  assert.equal(ficha.item.etapa, 'em_analise');
+  assert.ok(ficha.historico.some(row => /reaberto\. Motivo: A família voltou/.test(row.texto)));
+  assert.ok((await api('/api/admin/crm/pedidos?fila=pendentes', {privateRoute})).items.some(row => row.id === id));
+});
