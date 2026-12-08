@@ -28,6 +28,7 @@ function postgresSql(sql, values, previousChanges) {
     .replace(/\?\s+IS NULL/g, '?::text IS NULL')
     .replace(/CASE WHEN \? THEN/g, 'CASE WHEN ?::integer <> 0 THEN')
     .replace(/json_object\(([^()]*)\)/g, 'json_build_object($1)::text')
+    .replace(/json_group_array\(([^()]*)\)/g, "COALESCE(json_agg($1),'[]'::json)::text")
     .replace(/date\('now','-3 hours'\)/g, "(CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo')::date::text")
     .replace(/date\(([\w.]+),'-3 hours'\)/g, "($1::timestamptz AT TIME ZONE 'America/Sao_Paulo')::date::text")
     .replace(/strftime\('%Y-%m',([\w.]+),'-3 hours'\)/g, "to_char($1::timestamptz AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')")

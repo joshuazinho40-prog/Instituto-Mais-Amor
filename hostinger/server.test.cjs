@@ -205,6 +205,9 @@ test('agenda, voluntariado, parcerias e auditoria gravam no próprio banco', asy
     situacao: 'planejado', categoria: 'compromisso', local: 'Sala de teste', descricao: '',
   }});
   assert.ok(id);
+  // A grade mensal da Agenda usa json_group_array, traduzido para o PostgreSQL.
+  const month = await api('/api/admin/operacao-agenda?mes=' + today.slice(0, 7), {privateRoute});
+  assert.ok(Array.isArray(month.items));
   const audit = await api('/api/admin/atividade', {privateRoute});
   assert.ok(audit.items.some(row => row.registro_id === id));
   const partnerPath = '/api/admin/impacto/parcerias';
