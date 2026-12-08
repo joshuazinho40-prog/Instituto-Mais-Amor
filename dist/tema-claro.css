@@ -161,3 +161,13 @@ html:has(.ima-blue-site) { background: var(--tc-bg); }
   .ima-home .portal-hero { background: linear-gradient(90deg, #DCEBFFF2 0%, #DCEBFFD9 34%, #DCEBFF00 56%); }
   .ima-home .home-hero-visual::after { background: linear-gradient(90deg, #DCEBFFF2 0%, #DCEBFFCC 32%, #DCEBFF00 56%); }
 }
+
+/* Acesso da equipe: discreto, sempre no mesmo lugar. */
+.utility .wrap{align-items:center}.utility .wrap>div{display:flex;align-items:center;flex-wrap:wrap}
+.utility .utility-team{display:inline-flex;align-items:center;gap:.35rem;padding:.15rem .7rem;border:1px solid currentColor;border-radius:999px;font-weight:600}
+.utility .utility-team svg,.nav-team svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+nav .nav-team{display:none}
+@media (max-width:900px){
+ nav .nav-team{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;border-top:1px solid #0B2A5B22;padding-top:14px;font-weight:600}
+}
+@media (max-width:600px){.utility .utility-team{display:none}}
