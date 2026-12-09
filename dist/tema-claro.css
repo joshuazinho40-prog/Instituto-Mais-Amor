@@ -225,3 +225,56 @@ main p a:not(.button),main li a:not(.button){text-decoration:underline;text-unde
 .ima-blue-site main .media-press { margin-top: 24px; }
 .ima-blue-site main .media-press .card a:not(.text-link) { color: var(--tc-accent) !important; text-decoration: underline; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .ima-blue-site main .media-video-grid { grid-template-columns: 1fr; gap: 24px; } }
+
+/* Página inicial: seis frentes em "O que fazemos hoje". */
+.ima-blue-site main .portal-support-grid li:nth-child(5) { border-top-color: #FDC300 !important; }
+.ima-blue-site main .portal-support-grid li:nth-child(6) { border-top-color: #3FA0E0 !important; }
+.ima-blue-site main .portal-support-grid li { display: flex; flex-direction: column; }
+.ima-blue-site main .portal-support-grid .support-valor {
+  margin: auto 0 0; padding-top: 14px; border-top: 1px dashed #0B47B833;
+  font-weight: 700; color: var(--tc-ink) !important;
+}
+.ima-blue-site main .support-more { margin-top: 24px; display: inline-flex; }
+@media (min-width: 661px) and (max-width: 980px) {
+  .ima-blue-site main .portal-support-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Letras maiores no site inteiro (pedido do Matheus em 09/12/2026).
+   Regra simples: texto corrido nunca abaixo de 16px, etiquetas pequenas no
+   mínimo 13px e menus e rodapé com 15px. Títulos e cores continuam iguais. */
+.ima-blue-site main :is(p, li, dd, blockquote) { font-size: 1.0625rem; line-height: 1.65; }
+.ima-blue-site main :is(.card, .program-card, .project-card, .path-card, .portal-support-grid li,
+  .institutional-gallery figure, .project-update, .impact-metric, .welcome-steps, .care-description) :is(p, li, dd) {
+  font-size: 1rem; line-height: 1.6;
+}
+.ima-blue-site main :is(.page-intro, .portal-intro) .wrap > p,
+.ima-blue-site main .portal-hero-copy > p { font-size: clamp(1.125rem, 1.6vw, 1.25rem); line-height: 1.6; }
+.ima-blue-site main :is(small, figcaption:not(:has(h2, h3, h4)), .intake-hint, .form-hint, .section-footnote, .media-note,
+  .check, .check span, .document-row p, .document-row span) { font-size: .9375rem; line-height: 1.55; }
+.ima-blue-site main :is(label:not(.intake-profile), select, option, input, textarea, .intake-field) { font-size: 1rem; }
+.ima-blue-site main :is(.text-link, .portal-link, .portal-back) { font-size: 1rem; }
+.ima-blue-site main :is(.button, .portal-button, .filters button) { font-size: 1rem; }
+.ima-blue-site main :is(.eyebrow, .portal-label, .section-kicker, .intake-kicker, .program-body > span) { font-size: .8125rem; }
+.ima-blue-site main :is(.breadcrumb, .breadcrumb a) { font-size: .9375rem; }
+.ima-blue-site main :is(.status, .pill, .values span, dt, .project-index) { font-size: .875rem; }
+.ima-blue-site main .status { padding: 5px 11px; }
+/* Menu, barra superior e rodapé. */
+.ima-blue-site header nav#navigation a { font-size: clamp(.875rem, 1.05vw, .9875rem); }
+.ima-blue-site .header-cta { font-size: .95rem !important; }
+.ima-blue-site .utility { font-size: .8125rem; }
+.ima-blue-site .utility :is(span, a) { font-size: .8125rem !important; }
+.ima-blue-site .footer :is(p, a:not(.brand)) { font-size: .9375rem !important; line-height: 1.9; }
+.ima-blue-site .footer .footer-heading { font-size: 1.0625rem; }
+.ima-blue-site .footer .footer-bottom { font-size: .875rem; }
+@media (max-width: 900px) {
+  .ima-blue-site header nav#navigation a { font-size: 1.0625rem; }
+}
+@media (max-width: 600px) {
+  .ima-blue-site .utility :is(span, a) { font-size: .75rem !important; }
+  .ima-blue-site main :is(p, li, dd) { font-size: 1.0625rem; }
+}
+.ima-blue-site main :is(.notice, .notice span, .intake-profile-status) { font-size: .9375rem; }
+.ima-blue-site main .intake-form label.intake-profile strong { font-size: 1rem; }
+.ima-blue-site main .pillar h3 { font-size: 1.125rem; }
+.ima-blue-site .footer a:not(.brand) { line-height: 1.45; padding: 6px 0; }
+.ima-blue-site .footer .footer-bottom span { display: block; }
