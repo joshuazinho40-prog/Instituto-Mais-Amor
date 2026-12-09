@@ -142,6 +142,8 @@ await post('casos',{...intakeBody,id:intakeCase.id,atualizado_em:intakeDetail.at
  const fresh=await (await track({codigo:phoneCode.toLowerCase(),contato:'+55 11 988887777'},'198.51.100.9')).json();assert.equal(fresh.passo,'recebido');assert.equal(fresh.etapa,'Recebido');
  assert.equal((await track({codigo:phoneCode,contato:'(11) 98888-0000'},'198.51.100.9')).status,404);
  let limited;for(let i=0;i<12;i++)limited=await track({codigo:phoneCode,contato:'(11) 98888-7777'},'198.51.100.10');assert.equal(limited.status,429);
+ const novos=await get('novos');assert.ok(novos.total>=1);assert.deepEqual(Object.keys(novos).sort(),['total','ultimo_em']);
+ assert.equal((await call('/api/admin/crm/novos','GET',undefined,{})).status,403);
  console.log('PASS: public tracking shows only the stage with code plus contact, hides personal data, and is rate-limited.');
 }
 assert.equal((await get('casos/'+intakeCase.id)).item.etapa,'em_analise');

@@ -232,6 +232,7 @@ async function agendaSignup(req,env){
  const answers={acao_titulo:item.titulo,acao_data:data,acao_hora:item.hora||'Não informado',acao_agenda:item.id};
  await env.DB.prepare("INSERT INTO cadastros(id,tipo,nome,contato,organizacao,mensagem,situacao,notas,privacidade_versao,criado_em,atualizado_em,perfil,regiao,canal_retorno,horario_retorno,formulario_versao,dados_formulario) VALUES(?,'voluntariado',?,?,'',?,'novo','',?,?,?,'voluntario','',?,'',?,?)")
   .bind(id,nome,contato,mensagem,'2026-12-07',now,now,email?'email':'whatsapp',agendaFormVersion,JSON.stringify(answers)).run();
+ env.NOTIFY_NEW_REQUEST?.({tipo:'voluntariado',codigo:id.slice(0,8).toUpperCase()})?.catch?.(()=>{});
  return json({ok:true,protocolo:id},201);
 }
 async function handleOperationsPublic(req,env,path){

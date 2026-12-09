@@ -803,6 +803,7 @@ async function handleCrmAdmin(req,env,path,url=new URL(req.url)){
  const route=path.slice('/api/admin/crm/'.length);
  try{
   if(req.method==='GET'){
+   if(route==='novos'){const row=await env.DB.prepare('SELECT count(*) AS total,max(c.criado_em) AS ultimo_em FROM cadastros c WHERE '+crmInboxScope).first();return json({total:Number(row?.total)||0,ultimo_em:row?.ultimo_em||null});}
    if(route==='base')return json(await crmBase(env,url));
    if(route==='casos')return json(await crmCaseList(env,url));
    if(route==='recebidos')return json(await crmReceivedList(env,url));

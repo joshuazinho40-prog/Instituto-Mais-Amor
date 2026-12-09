@@ -33,3 +33,16 @@
 .campaign-form{border-top:1px solid #d5def0;margin-top:16px;padding-top:16px}
 .campaign-check{display:flex;align-items:center;gap:8px}
 .campaign-check input{width:auto}
+/* Aviso de pedido novo */
+.aviso-contador{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:8px;border-radius:999px;background:#c8102e;color:#fff;font-size:12px;font-weight:800;vertical-align:middle}
+.aviso-contador[hidden]{display:none}
+.aviso-pedidos{position:fixed;right:20px;bottom:20px;z-index:60;max-width:380px;background:#fff;border:1px solid #d5def0;border-left:6px solid #c8102e;border-radius:14px;box-shadow:0 12px 32px #0b2a5b33;padding:16px 44px 16px 18px;display:grid;gap:12px}
+.aviso-pedidos[hidden]{display:none}
+.aviso-pedidos p{margin:0;font-weight:700;color:#0b2a5b}
+.aviso-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.aviso-acoes [hidden]{display:none}
+.aviso-fechar{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;background:none;font-size:22px;cursor:pointer;color:#3a4a66;border-radius:8px}
+.aviso-fechar:focus-visible{outline:3px solid #0b47b8}
+@media (max-width:600px){.aviso-pedidos{left:12px;right:12px;bottom:12px;max-width:none}}
+@media (prefers-reduced-motion:no-preference){.aviso-pedidos:not([hidden]){animation:aviso-in .3s ease-out}}
+@keyframes aviso-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}

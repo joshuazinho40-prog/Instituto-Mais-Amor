@@ -12,7 +12,7 @@ const worker = readFileSync(join(root, 'dist/server/index.js'), 'utf8').replace(
 );
 rmSync(output, {recursive: true, force: true});
 mkdirSync(join(output, 'hostinger'), {recursive: true});
-for (const file of ['server.cjs', 'hostinger/app.cjs', 'hostinger/auth.cjs', 'hostinger/database.cjs',
+for (const file of ['server.cjs', 'hostinger/app.cjs', 'hostinger/notify.cjs', 'hostinger/auth.cjs', 'hostinger/database.cjs',
   'hostinger/storage.cjs', 'package.json', 'package-lock.json']) {
   copyFileSync(join(root, file), join(output, file));
 }

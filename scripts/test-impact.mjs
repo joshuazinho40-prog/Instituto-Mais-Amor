@@ -157,3 +157,10 @@ console.log('PASS: cumulative public and admin totals, request classification an
  assert.equal((await call('/api/agenda',{headers:{}})).acoes.length,0);
  console.log('PASS: public agenda lists only marked future actions, signups enter the volunteer inbox, respect slots and expose no personal data.');
 }
+{
+ const avisos=[];const spyEnv={...env,NOTIFY_NEW_REQUEST:async a=>{avisos.push(a);}};
+ const r=await worker.fetch(new Request(origin+'/api/cadastros',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'198.51.100.77'},body:JSON.stringify({tipo:'acolhimento',nome:'Pessoa Aviso Fictícia',contato:'aviso@example.org',ciente:true})}),spyEnv);
+ assert.equal(r.status,201);const {protocolo}=await r.json();
+ assert.deepEqual(avisos,[{tipo:'acolhimento',codigo:protocolo.slice(0,8).toUpperCase()}]);
+ console.log('PASS: a new request triggers the team alert with only type and code.');
+}

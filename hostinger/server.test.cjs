@@ -372,3 +372,22 @@ test('agenda pública e inscrição de voluntário funcionam no PostgreSQL', asy
   const etapa = await api('/api/acompanhar', {body: {codigo: protocolo.slice(0, 8), contato: 'pessoa@example.test'}});
   assert.equal(etapa.tipo, 'Inscrição de voluntariado');
 });
+
+test('aviso por e-mail fica desligado sem configuração e não leva dados pessoais', async () => {
+  const {newRequestNotifier} = require('./notify.cjs');
+  assert.equal(newRequestNotifier({}, {origin: 'https://exemplo.test'}), null);
+  assert.equal(newRequestNotifier({IMA_SMTP_USER: 'a@example.test', IMA_SMTP_PASS: 'x'}, {origin: 'https://exemplo.test'}), null);
+  const enviados = [];
+  let agora = 0;
+  const avisar = newRequestNotifier({IMA_SMTP_USER: 'aviso@example.test', IMA_SMTP_PASS: 'senha-ficticia', IMA_ALERT_TO: 'equipe@example.test, invalido'},
+    {origin: 'https://exemplo.test', sender: async m => enviados.push(m), now: () => agora});
+  assert.equal(await avisar({tipo: 'acolhimento', codigo: 'A1B2C3D4'}), true);
+  assert.deepEqual(enviados[0].to, ['equipe@example.test']);
+  assert.equal(enviados[0].host, 'smtp.gmail.com');
+  assert.match(enviados[0].text, /A1B2C3D4/);
+  assert.match(enviados[0].text, /https:\/\/exemplo\.test\/admin#crm/);
+  for (let i = 0; i < 25; i++) await avisar({tipo: 'contato', codigo: 'X'});
+  assert.equal(enviados.length, 20);
+  agora = 3600001;
+  assert.equal(await avisar({tipo: 'contato', codigo: 'Y'}), true);
+});
