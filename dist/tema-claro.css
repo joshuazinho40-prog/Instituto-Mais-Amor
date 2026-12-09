@@ -176,3 +176,43 @@ nav .nav-team{display:none}
 html,body{overflow-x:clip}
 /* Links dentro de textos corridos ficam sublinhados (não dependem só da cor). */
 main p a:not(.button),main li a:not(.button){text-decoration:underline;text-underline-offset:.18em}
+
+/* Leitura sobre o fundo animado (pedido do Matheus em 09/12/2026).
+   As peças continuam passando, mas: (1) ficam um pouco mais suaves,
+   (2) o texto que fica direto sobre o fundo ganha um tom mais escuro, peso maior
+   e um "halo" claro em volta das letras, que separa a letra da peça que passa
+   atrás sem criar caixa nem mudar as cores da marca. Nos cartões brancos o halo
+   é invisível, então nada muda lá. */
+.ima-blue-site {
+  --tc-copy: #1E3358;
+  --tc-halo: 0 0 1px #F4F9FF, 0 0 2px #F4F9FF, 0 0 4px #F4F9FF, 0 0 10px #EAF3FFE6, 0 0 22px #EAF3FFB3;
+}
+/* Véu claro e sem bordas atrás do texto de abertura de cada página: as peças
+   continuam passando, mas ficam mais apagadas exatamente onde está o texto. */
+.ima-blue-site main :is(.page-intro, .portal-intro) {
+  background: radial-gradient(ellipse 75% 85% at 28% 55%, #F4F9FFC7 0%, #F4F9FF8C 45%, #F4F9FF00 75%) !important;
+}
+@media (max-width: 760px) {
+  .ima-blue-site main :is(.page-intro, .portal-intro) {
+    background: radial-gradient(ellipse 110% 80% at 40% 55%, #F4F9FFC7 0%, #F4F9FF8C 50%, #F4F9FF00 85%) !important;
+  }
+}
+.ima-blue-site .cine-piece { opacity: calc(var(--o, .3) * .68); }
+/* Só o texto que fica direto sobre o fundo; dentro de cartões, fotos e formulários nada muda. */
+.ima-blue-site main :is(p, li, dd, figcaption, small, blockquote, .breadcrumb, .portal-label, .eyebrow,
+  .section-kicker, h1, h2, h3, h4):not(:is(.card, .program-card, .project-card, .path-card,
+  .portal-form, .portal-aside, .project-update, .impact-panel, .impact-metric, .portal-support-grid li,
+  .welcome-steps, .care-description, .pix-card, .notice, .quote, .footer, form, table,
+  .portal-hero-visual, .home-hero-visual, .video-frame, figure, [class*="-card"]) *) {
+  text-shadow: var(--tc-halo) !important;
+}
+.ima-blue-site main :is(p, li, dd, small, .breadcrumb):not(:is(.card, .program-card, .project-card, .path-card,
+  .portal-form, .portal-aside, .project-update, .impact-panel, .impact-metric, .portal-support-grid li,
+  .welcome-steps, .care-description, .pix-card, .notice, .quote, .footer, form, table,
+  .portal-hero-visual, .home-hero-visual, .video-frame, figure, [class*="-card"]) *) {
+  font-weight: 500;
+  color: #142B52 !important;
+}
+.ima-blue-site main :is(.portal-label, .eyebrow, .section-kicker, .intake-kicker) { font-weight: 800; }
+/* Botões e links-botão não usam o halo (têm fundo próprio). */
+.ima-blue-site main :is(.portal-button, .button, button) { text-shadow: none !important; }
