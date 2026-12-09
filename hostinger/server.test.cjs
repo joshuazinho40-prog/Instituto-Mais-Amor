@@ -347,6 +347,8 @@ test('pedido de apoio é classificado e concluído com a entrega no PostgreSQL',
   const atual = anual.anos.find(r => r.ano === anual.ano_atual);
   assert.ok(atual.cadastros >= 1);
   assert.ok(atual.pessoas >= 1);
+  assert.ok(atual.cestas >= 1);
+  assert.ok((await api('/api/impacto')).totais.cestas >= 1);
 });
 
 test('campanha com meta é salva no PostgreSQL e aparece no site', async () => {

@@ -1,3 +1,8 @@
+// Cestas: registros manuais de entrega + cestas confirmadas na conclusão dos pedidos (CRM).
+// Cada fonte guarda um fato diferente, então as duas são somadas sem repetir linhas.
+const impactBasketRows=`SELECT data_ocorrencia,quantidade FROM registros_operacionais WHERE tipo='cesta'
+ UNION ALL SELECT r.data_ocorrencia,r.quantidade FROM crm_realizacoes r JOIN crm_servicos s ON s.id=r.servico_id
+ WHERE s.tipo='cesta' AND r.status='realizado' AND (r.agenda_id IS NULL OR EXISTS(SELECT 1 FROM op_agenda ag WHERE ag.id=r.agenda_id AND ag.situacao='realizado'))`;
 async function impactResults(env){
  const [totais,{results:parcerias}]=await Promise.all([
   env.DB.prepare(`
@@ -13,7 +18,7 @@ async function impactResults(env){
    (SELECT count(DISTINCT cadastro_id) FROM apoios a WHERE a.etapa NOT IN ('recebido','arquivado')
     OR (a.etapa='arquivado' AND EXISTS(SELECT 1 FROM crm_movimentos m WHERE m.apoio_id=a.id AND
       (m.tipo IN ('equipe_classificar_pedido','equipe_concluir_pedido','crm_concluir_pedido') OR m.texto LIKE 'Pedido enviado para análise.%')))) AS atendimentos,
-   (SELECT COALESCE(sum(quantidade),0) FROM registros_operacionais WHERE tipo='cesta') AS cestas,
+   (SELECT COALESCE(sum(quantidade),0) FROM (${impactBasketRows}) cestas_unidas) AS cestas,
    (SELECT count(*) FROM op_voluntarios v WHERE ${crmVolunteerMembers}) AS voluntarios,
    (SELECT count(*) FROM acoes a JOIN projetos_publicos p ON p.id=a.projeto_publico_id WHERE a.publicada=1 AND p.publicada=1
     AND p.id=(SELECT valor FROM site_configuracoes WHERE chave='projeto_acoes_impacto')) AS acoes
@@ -81,7 +86,7 @@ async function impactYears(env){
   pessoas:`SELECT substr(a.atualizado_em,1,4) AS ano,count(DISTINCT COALESCE('p:'||m.pessoa_id,'c:'||a.cadastro_id)) AS total FROM op_apoios a
    LEFT JOIN crm_cadastro_pessoas m ON m.cadastro_id=a.cadastro_id WHERE a.formulario_geral=0 AND (a.etapa='concluido'
    OR EXISTS(SELECT 1 FROM crm_encaminhamentos e WHERE e.apoio_id=a.id AND e.status='concluido')) GROUP BY substr(a.atualizado_em,1,4)`,
-  cestas:`SELECT substr(data_ocorrencia,1,4) AS ano,COALESCE(sum(quantidade),0) AS total FROM registros_operacionais WHERE tipo='cesta' GROUP BY substr(data_ocorrencia,1,4)`,
+  cestas:`SELECT substr(data_ocorrencia,1,4) AS ano,COALESCE(sum(quantidade),0) AS total FROM (${impactBasketRows}) cestas_unidas GROUP BY substr(data_ocorrencia,1,4)`,
   voluntarios:`SELECT substr(v.criado_em,1,4) AS ano,count(*) AS total FROM op_voluntarios v WHERE v.etapa IN ('aprovado','vinculado','ativo') GROUP BY substr(v.criado_em,1,4)`,
   acoes:`SELECT substr(a.data_realizacao,1,4) AS ano,count(*) AS total FROM acoes a JOIN projetos_publicos p ON p.id=a.projeto_publico_id WHERE a.publicada=1 AND p.publicada=1
    AND p.id=(SELECT valor FROM site_configuracoes WHERE chave='projeto_acoes_impacto') GROUP BY substr(a.data_realizacao,1,4)`,
@@ -92,5 +97,5 @@ async function impactYears(env){
  results.forEach(({results:rows},i)=>{for(const row of rows){const ano=String(row.ano||'');if(!/^20\d\d$/.test(ano)||Number(ano)>year)continue;(years[ano]||={ano:Number(ano),cadastros:0,pessoas:0,cestas:0,voluntarios:0,acoes:0})[keys[i]]=Number(row.total)||0;}});
  if(!years[year])years[year]={ano:year,cadastros:0,pessoas:0,cestas:0,voluntarios:0,acoes:0};
  return{anos:Object.values(years).sort((a,b)=>b.ano-a.ano),ano_atual:year,
-  criterio:'Cadastros recebidos contam os formulários enviados pelo site no ano. Pessoas alcançadas contam cada pessoa uma vez, no ano em que o apoio ou o encaminhamento foi concluído. Cestas vêm das entregas registradas. Voluntários contam quem foi aprovado, pelo ano da inscrição. Ações contam as ações publicadas, pelo ano em que aconteceram. O ano corrente ainda está em andamento.'};
+  criterio:'Cadastros recebidos contam os formulários enviados pelo site no ano. Pessoas alcançadas contam cada pessoa uma vez, no ano em que o apoio ou o encaminhamento foi concluído. Cestas somam os registros de entrega feitos pela equipe e as cestas confirmadas ao concluir pedidos. Voluntários contam quem foi aprovado, pelo ano da inscrição. Ações contam as ações publicadas, pelo ano em que aconteceram. O ano corrente ainda está em andamento.'};
 }

@@ -56,12 +56,12 @@ assert.equal((await publicTotals()).pessoas,1);
 await close(await classify({cadastro_id:second}));
 assert.equal((await publicTotals()).pessoas,1);
 assert.equal((await publicTotals()).atendimentos,2);
-assert.equal((await publicTotals()).cestas,0,'Cestas usam as entregas registradas pela equipe no painel');
+assert.equal((await publicTotals()).cestas,8,'Cestas confirmadas na conclusão dos pedidos entram na contagem');
 const basket={id:crypto.randomUUID(),tipo:'cesta',data_ocorrencia:'2026-09-16',quantidade:4,notas:'Nota interna',descricao_tipo:'Entrega de teste'};
 await call('/api/admin/operacoes',{body:basket});
 await call('/api/admin/operacoes',{body:{...basket,quantidade:5}});
 await call('/api/admin/operacoes',{body:{...basket,id:crypto.randomUUID(),data_ocorrencia:'2026-10-16',quantidade:3}});
-assert.equal((await publicTotals()).cestas,8);
+assert.equal((await publicTotals()).cestas,16,'Registros manuais somam com as cestas dos pedidos');
 await request({tipo:'voluntariado'});
 assert.equal((await publicTotals()).voluntarios,0);
 await call('/api/admin/crm/voluntarios/cadastrar',{expected:201,body:{id:crypto.randomUUID(),nome:'Integrante fictício',contato:'voluntario@example.org',
