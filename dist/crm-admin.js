@@ -469,7 +469,7 @@ export function initCrmAdmin() {
   adjust();
  }
  function completionPayload(v){return {data_ocorrencia:v.apoio_data,quantidade:Number(v.apoio_quantidade),notas:v.apoio_nota};}
- async function openEdit(type,row={},caseRow=null){
+ async function openEdit(type,row={},caseRow=null){if(!['unit','professional'].includes(type))pendingReferral=null;
  if(saving)return;
  if(type==='case'&&!base.servicos){
   try{ingestBase(await api('/base'));}catch(error){notify(error.message,'error');return;}
@@ -608,6 +608,19 @@ export function initCrmAdmin() {
    field('retorno_previsto','Previsão de retorno (opcional)','date',row.retorno_previsto||''),
    field('notas','O que foi combinado ou qual retorno chegou?','textarea',row.notas||'',{maxLength:600,full:true})
   );
+  if(!row.id){
+   const activeFor=kind=>[...store[kind].values()].filter(item=>item.ativo&&item.servicos_ids?.includes(serviceID)).length;
+   const units=activeFor('unidades'),people=activeFor('profissionais'),serviceName=store.servicos.get(serviceID)?.nome||'este apoio';
+   if(!units){
+    const help=el('div',undefined,'crm-referral-empty crm-full');
+    help.append(el('strong','Ainda não há destino cadastrado para '+serviceName+'.'),
+     el('p','A lista mostra só os locais e pessoas marcados para este tipo de apoio. Cadastre quem vai receber o pedido; depois de salvar, este encaminhamento abre de novo com a opção na lista.'));
+    const actions=el('div',undefined,'crm-actions');
+    actions.append(button('Cadastrar destino para '+serviceName,()=>{pendingReferral=caseRow;openEdit('unit',{servicos_ids:[serviceID]});},'primary'));
+    if(!people)actions.append(button('Cadastrar profissional',()=>{pendingReferral=caseRow;openEdit('professional',{servicos_ids:[serviceID]});}));
+    help.append(actions);fields.prepend(help);
+   }
+  }
   $('#crm-editor-title').textContent=row.id?'Atualizar encaminhamento':'Registrar encaminhamento';
   $('#crm-editor-help').textContent='Registre o repasse ou a resposta que chegou. A conclusão do pedido é uma etapa separada.';
   const sent=form.elements.data_envio,expected=form.elements.retorno_previsto;
@@ -619,6 +632,7 @@ export function initCrmAdmin() {
  if(type==='task'){const item=caseRow||{};fields.append(field('titulo','O que precisa ser feito','text',row.titulo||'',{required:true,minLength:2,maxLength:200,full:true}),lookup('responsavel_id','Responsável pela tarefa','profissionais',row.responsavel_id||(!item.responsavel_coletivo&&item.profissional_id)||'',{filter:staff=>staff.ativo||staff.id===row.responsavel_id}),field('prazo','Prazo combinado','date',row.prazo||today(),{required:true}),field('situacao','Situação da tarefa','select',row.situacao||'aberta',{items:Object.entries(taskStates)}));}
  if(type==='fulfillment'){const item=caseRow||{},serviceID=row.servico_id||item.servico_id,service=store.servicos.get(serviceID);fields.append(lookup('servico_id','Apoio efetivamente realizado','servicos',serviceID||'',{required:true,filter:service=>service.ativo||service.id===row.servico_id}),field('data_ocorrencia','Data da realização ou entrega','date',row.data_ocorrencia||today(),{required:true,max:today()}),field('quantidade','Quantidade efetivamente entregue ou realizada','number',row.quantidade||1,{required:true,min:1,max:100000,step:1}),field('status','Situação do registro','select',row.status||'realizado',{items:[['realizado','Realizado'],['cancelado','Cancelar esta ocorrência']]}),lookup('profissional_id','Profissional que realizou (opcional)','profissionais',row.id?row.profissional_id||'':(!item.responsavel_coletivo&&item.profissional_id)||'',{filter:staff=>staff.ativo||staff.id===row.profissional_id}),lookup('unidade_id','Local onde o apoio ocorreu (opcional)','unidades',row.unidade_id||'',{filter:unit=>unit.ativo||unit.id===row.unidade_id}),field('notas','Observações ou justificativa de cancelamento','textarea',row.notas||'',{maxLength:600,full:true}));const agendas=(detailData?.item?.id===item.id?detailData.agenda:[])||[],choices=[['','Ocorrência nova, sem vínculo com agenda'],...agendas.filter(agenda=>agenda.situacao==='realizado').map(agenda=>[agenda.id,agenda.tipo+' · '+clock(agenda.data_hora)])];if(row.agenda_id&&!choices.some(([id])=>id===row.agenda_id))choices.push([row.agenda_id,'Atividade da agenda já vinculada']);fields.append(field('agenda_id','É a mesma ocorrência registrada na agenda?','select',row.agenda_id||'',{items:choices,disabled:!!row.id,full:true,hint:'Vincule somente quando for exatamente a mesma ocorrência. O vínculo evita contar a atividade duas vezes.'}));const quantityRule=()=>{const selected=store.servicos.get(form.elements.servico_id.value),single=selected?.tipo==='atendimento';form.elements.quantidade.readOnly=single;if(single)form.elements.quantidade.value=1;const label=form.elements.quantidade.closest('label');let unit=label.querySelector('small');if(!unit){unit=el('small');label.append(unit);}unit.textContent='Unidade: '+(unitNames[selected?.unidade_medida]||'conforme o tipo de apoio')+'. Uma ocorrência é contada uma vez, independentemente da quantidade de itens.';};form.elements.servico_id.addEventListener('change',quantityRule);quantityRule();const cancelRule=()=>{form.elements.notas.required=form.elements.status.value==='cancelado';};form.elements.status.addEventListener('change',cancelRule);cancelRule();}
  if(!editor.open)editor.showModal();fields.querySelector('input:not([type=checkbox]),select,textarea')?.focus();}
+ let pendingReferral=null;
  function closeEditor(){if(saving)return;editor.close();activeEdit=null;returnFocus?.focus();}
  function collectEdit(){const {type,row,caseRow}=activeEdit,v=Object.fromEntries(new FormData(form)),id=row.id;const payload=id?{id}:{};
  if(type==='person'){Object.assign(payload,{nome:v.nome,ativo:form.elements.ativo.checked,contatos:[...fields.querySelectorAll('.crm-contact-row')].map(line=>({tipo:line.querySelector('[name=contact_type]').value,valor:line.querySelector('[name=contact_value]').value}))});if(!id)payload.criar_cadastro=!!form.elements.criar_cadastro?.checked;return ['/pessoas',payload];}
@@ -663,7 +677,7 @@ export function initCrmAdmin() {
  if(type==='task'){Object.assign(payload,{apoio_id:row.apoio_id||caseRow.id,responsavel_id:v.responsavel_id||'',titulo:v.titulo,prazo:v.prazo,situacao:v.situacao});return ['/tarefas',payload];}
  if(type==='fulfillment'){Object.assign(payload,{apoio_id:row.apoio_id||caseRow.id,servico_id:v.servico_id,profissional_id:v.profissional_id||'',unidade_id:v.unidade_id||'',agenda_id:id?row.agenda_id||'':v.agenda_id||'',data_ocorrencia:v.data_ocorrencia,quantidade:Number(v.quantidade),status:v.status,notas:v.notas||''});return ['/realizacoes',payload];}
  throw Error('Tipo de edição não reconhecido.');}
- form.addEventListener('submit',async event=>{event.preventDefault();if(saving||!activeEdit||!form.reportValidity())return;let route,payload;try{[route,payload]=collectEdit();}catch(error){$('#crm-editor-feedback').textContent=error.message;return;}saving=true;$('#crm-editor-save').disabled=true;$('#crm-editor-feedback').textContent='Salvando no banco de dados…';const editingType=activeEdit.type,caseToReload=editingType==='case'?(activeEdit.row.id||null):activeEdit.caseRow?.id||activeEdit.row.apoio_id||null;try{const result=await api(route,payload);
+ form.addEventListener('submit',async event=>{event.preventDefault();if(saving||!activeEdit||!form.reportValidity())return;let route,payload;try{[route,payload]=collectEdit();}catch(error){$('#crm-editor-feedback').textContent=error.message;return;}saving=true;$('#crm-editor-save').disabled=true;$('#crm-editor-feedback').textContent='Salvando no banco de dados…';const editingType=activeEdit.type,caseToReload=editingType==='case'?(activeEdit.row.id||null):activeEdit.caseRow?.id||activeEdit.row.apoio_id||null;try{const result=await api(route,payload);const chainReferral=['unit','professional'].includes(editingType)?pendingReferral:null;pendingReferral=null;if(chainReferral){saving=false;closeEditor();try{ingestBase(await api('/base'));}catch{}openEdit('referral',{},chainReferral);$('#crm-editor-feedback').textContent=editingType==='unit'?'Destino cadastrado. Agora escolha-o na lista.':'Profissional cadastrado. Agora escolha o destino e o profissional.';return;}
  if(editingType==='volunteer')switchQueue(payload.decisao==='em_avaliacao'?'pendentes':'concluidos');
  else if(editingType==='general')switchQueue(payload.acao==='concluir'?'concluidos':'pendentes');
  else if(payload.iniciar_triagem)switchQueue(payload.realizacao?'concluidos':'pendentes');
