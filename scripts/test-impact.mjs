@@ -103,3 +103,12 @@ await call('/api/admin/impacto/parcerias',{body:{...partner,versao:1},expected:4
 await call('/api/admin/impacto/parcerias',{body:{...partner,versao:2,publicada:false}});
 assert.equal((await call('/api/impacto')).parcerias.length,1);
 console.log('PASS: cumulative public and admin totals, request classification and deduplicated completed reach, donations, active approved volunteers, designated project, and partner publishing.');
+{
+ const years=await call('/api/transparencia/anual',{headers:{}}),totals=await publicTotals();
+ assert.ok(years.anos.length>=1);assert.equal(years.anos[0].ano,years.ano_atual);
+ for(const row of years.anos)assert.deepEqual(Object.keys(row).sort(),['acoes','cadastros','cestas','ano','pessoas','voluntarios'].sort());
+ const sum=key=>years.anos.reduce((n,r)=>n+r[key],0);
+ for(const key of ['cadastros','cestas','voluntarios','acoes'])assert.equal(sum(key),totals[key],key);
+ assert.ok(sum('pessoas')>=totals.pessoas);
+ console.log('PASS: yearly transparency matches the cumulative criteria and exposes only aggregate numbers.');
+}

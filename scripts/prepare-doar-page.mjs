@@ -24,20 +24,34 @@ export function prepareDoarPage() {
   writeFileSync('dist/doar.html', page);
 }
 
-// Página "Acompanhar pedido": mesmo cabeçalho e rodapé, consulta por código + contato.
-export function prepareAcompanharPage() {
+// Páginas públicas simples criadas a partir de "Como ajudar" (mesmo cabeçalho e rodapé).
+export function publicPage({file, title, description, css, js, template, extraHead = ''}) {
   const help = readFileSync('dist/como-ajudar.html', 'utf8');
-  const main = readFileSync('scripts/templates/acompanhar-main.html', 'utf8');
-  const description = 'Acompanhe a etapa do seu pedido ao Instituto Mais Amor com o código recebido no envio do formulário.';
+  const main = readFileSync('scripts/templates/' + template, 'utf8');
   const page = help
-    .replace(/<title>[^<]*<\/title>/, '<title>Acompanhar pedido | Instituto Mais Amor</title>')
+    .replace(/<title>[^<]*<\/title>/, '<title>' + title + ' | Instituto Mais Amor</title>')
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*"/g, '$1' + description + '"')
-    .replace(/<meta property="og:title" content="[^"]*"/, '<meta property="og:title" content="Acompanhar pedido | Instituto Mais Amor"')
-    .replace('<link rel="stylesheet" href="portal.css">', '<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="acompanhar.css">')
+    .replace(/<meta property="og:title" content="[^"]*"/, '<meta property="og:title" content="' + title + ' | Instituto Mais Amor"')
+    .replace(/(<link rel="canonical" data-ima href="[^"]*\/)como-ajudar\.html"/, '$1' + file + '"')
+    .replace(/(<meta property="og:url" data-ima content="[^"]*\/)como-ajudar\.html"/, '$1' + file + '"')
+    .replace('<link rel="stylesheet" href="portal.css">', '<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="' + css + '">' + extraHead)
     .replace(/<main\b[\s\S]*<\/main>/, main.trim())
     .replace(/<script type="module" src="(public-center|pix-doacao)\.js"><\/script>/g, '')
-    .replace('</body>', '<script type="module" src="acompanhar.js"></script></body>');
-  writeFileSync('dist/acompanhar.html', page);
+    .replace('</body>', '<script type="module" src="' + js + '"></script></body>');
+  writeFileSync('dist/' + file, page);
+}
+
+// Página "Acompanhar pedido": consulta por código + contato.
+export function prepareAcompanharPage() {
+  publicPage({file: 'acompanhar.html', title: 'Acompanhar pedido', css: 'acompanhar.css', js: 'acompanhar.js', template: 'acompanhar-main.html',
+    description: 'Acompanhe a etapa do seu pedido ao Instituto Mais Amor com o código recebido no envio do formulário.'});
+  publicPage({file: 'transparencia-anual.html', title: 'Transparência: números por ano', css: 'transparencia-anual.css', js: 'transparencia-anual.js', template: 'transparencia-anual-main.html',
+    description: 'Números do Instituto Mais Amor por ano: pedidos recebidos, pessoas apoiadas, cestas entregues, voluntários e ações realizadas.'});
+  let impact = readFileSync('dist/impacto.html', 'utf8');
+  if (!impact.includes('data-ima-transparencia')) {
+    impact = impact.replace('<p>Resultados acumulados do trabalho do Instituto.</p>', '<p>Resultados acumulados do trabalho do Instituto.</p>\n  <p class="portal-track" data-ima-transparencia><a href="transparencia-anual.html">Ver os números separados por ano</a></p>');
+    writeFileSync('dist/impacto.html', impact);
+  }
   let intake = readFileSync('dist/acolhimento.html', 'utf8');
   if (!intake.includes('data-ima-acompanhar')) {
     intake = intake.replace(/(<h1>Pedir acolhimento<\/h1>\s*<p>[\s\S]*?<\/p>)/, '$1\n      <p class="portal-track" data-ima-acompanhar>Já enviou um pedido? <a href="acompanhar.html">Acompanhe a etapa com o seu código</a>.</p>');

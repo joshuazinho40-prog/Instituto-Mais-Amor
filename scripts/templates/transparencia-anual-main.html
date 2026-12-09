@@ -1,0 +1,38 @@
+<main id="conteudo" tabindex="-1">
+  <section class="portal-intro">
+    <div class="wrap">
+      <a class="portal-back" href="impacto.html">Impacto</a>
+      <h1>Transparência: números por ano</h1>
+      <p>Os números saem dos registros que a equipe faz no painel do Instituto. Mostramos só totais, sem nomes nem dados pessoais.</p>
+    </div>
+  </section>
+  <section class="portal-section">
+    <div class="wrap tr-area">
+      <div class="tr-years" id="tr-anos" role="group" aria-label="Escolha o ano"></div>
+      <p class="tr-status" id="tr-status" role="status">Carregando os números…</p>
+      <section class="tr-panel" id="tr-painel" hidden aria-labelledby="tr-titulo" data-cine="static">
+        <h2 id="tr-titulo"></h2>
+        <p class="tr-note" id="tr-andamento" hidden>O ano ainda está em andamento. Os números mudam conforme a equipe registra os atendimentos.</p>
+        <ul class="tr-stats" id="tr-numeros"></ul>
+      </section>
+      <section class="tr-table-box" id="tr-tabela-box" hidden aria-labelledby="tr-tabela-titulo" data-cine="static">
+        <h2 id="tr-tabela-titulo">Todos os anos</h2>
+        <div class="tr-scroll" tabindex="0" role="region" aria-labelledby="tr-tabela-titulo">
+          <table class="tr-table">
+            <thead><tr><th scope="col">Ano</th><th scope="col">Cadastros recebidos</th><th scope="col">Pessoas alcançadas</th><th scope="col">Cestas básicas entregues</th><th scope="col">Voluntários</th><th scope="col">Ações realizadas</th></tr></thead>
+            <tbody id="tr-linhas"></tbody>
+          </table>
+        </div>
+      </section>
+      <details class="tr-criteria" data-cine="static">
+        <summary>Como contamos</summary>
+        <p id="tr-criterio"></p>
+      </details>
+      <aside class="tr-help" data-cine="static">
+        <h2>Quer saber mais?</h2>
+        <p>Documentos institucionais, como o estatuto, podem ser pedidos à equipe pelos canais oficiais.</p>
+        <a class="portal-button portal-button-primary" href="contato.html">Falar com a equipe</a>
+      </aside>
+    </div>
+  </section>
+</main>

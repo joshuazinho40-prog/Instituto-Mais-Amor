@@ -64,6 +64,10 @@ export function prepareBrandTheme() {
       '$1<a class="utility-team" data-ima-equipe href="/admin" rel="nofollow">' + lock + 'Área da equipe</a>');
     html = html.replace(/(<nav id="navigation"[^>]*>[\s\S]*?)(<\/nav>)/,
       '$1<a class="nav-team" data-ima-equipe href="/admin" rel="nofollow">' + lock + 'Área da equipe</a>$2');
+    // Rodapé: transparência por ano e acompanhamento de pedido.
+    html = html.replace(/<a data-ima-rodape[^>]*>[^<]*<\/a>/g, '');
+    html = html.replace('<a href="contato.html#official-contacts">Canais oficiais</a>',
+      '<a href="contato.html#official-contacts">Canais oficiais</a><a data-ima-rodape href="transparencia-anual.html">Transparência</a><a data-ima-rodape href="acompanhar.html">Acompanhar pedido</a>');
     // Sem peças decorativas sobre a foto do topo.
     html = html.replace(/<div class="marca-pecas"[\s\S]*?<\/svg><\/div>/, '');
     // Endereço oficial da página, dados estruturados e resumo para ferramentas de IA.

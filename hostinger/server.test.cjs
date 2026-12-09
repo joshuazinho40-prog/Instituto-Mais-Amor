@@ -343,4 +343,8 @@ test('pedido de apoio é classificado e concluído com a entrega no PostgreSQL',
   assert.equal(acompanhamento.etapa, 'Concluído');
   assert.ok(!JSON.stringify(acompanhamento).includes('solicitante'));
   await api('/api/acompanhar', {status: 404, body: {codigo: protocolo.slice(0, 8), contato: 'outra@example.test'}});
+  const anual = await api('/api/transparencia/anual');
+  const atual = anual.anos.find(r => r.ano === anual.ano_atual);
+  assert.ok(atual.cadastros >= 1);
+  assert.ok(atual.pessoas >= 1);
 });

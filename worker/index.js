@@ -33,6 +33,7 @@ async function handle(req,env){
  const settingsPublic=await handleSettingsPublic(req,env,p);if(settingsPublic)return settingsPublic;
  const centerPublic=await publicCenter(req,env,p);if(centerPublic)return centerPublic;
  if(p==='/api/impacto'&&req.method==='GET')return json(await impactResults(env));
+ if(p==='/api/transparencia/anual'&&req.method==='GET')return json(await impactYears(env));
  if(p==='/api/acoes'&&req.method==='GET')return json({items:(await env.DB.prepare('SELECT id,titulo,resumo,conteudo,data_realizacao FROM acoes WHERE publicada=1 AND (projeto_publico_id IS NULL OR EXISTS(SELECT 1 FROM projetos_publicos p WHERE p.id=acoes.projeto_publico_id AND p.publicada=1)) ORDER BY data_realizacao DESC,criado_em DESC LIMIT 100').all()).results});
  if(p.startsWith('/api/admin')){
   if(!admin(req))return json({error:'Acesso restrito ao administrador.'},403);
