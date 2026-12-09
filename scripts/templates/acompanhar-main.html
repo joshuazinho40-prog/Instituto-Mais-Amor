@@ -1,0 +1,42 @@
+<main id="conteudo" tabindex="-1">
+  <section class="portal-intro">
+    <div class="wrap">
+      <a class="portal-back" href="acolhimento.html">Pedir apoio</a>
+      <h1>Acompanhar pedido</h1>
+      <p>Digite o código que apareceu quando você enviou o formulário e o telefone ou e-mail que você informou. Mostramos só a etapa do pedido, sem dados pessoais.</p>
+    </div>
+  </section>
+  <section class="portal-section">
+    <div class="wrap acomp-area">
+      <form class="acomp-card" id="acomp-form" novalidate>
+        <div class="acomp-field">
+          <label for="acomp-codigo">Código do pedido</label>
+          <input id="acomp-codigo" name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="36" required placeholder="Ex.: A1B2C3D4" aria-describedby="acomp-codigo-ajuda">
+          <p class="acomp-help" id="acomp-codigo-ajuda">São 8 letras e números.</p>
+        </div>
+        <div class="acomp-field">
+          <label for="acomp-contato">Telefone com DDD ou e-mail usado no pedido</label>
+          <input id="acomp-contato" name="contato" autocomplete="off" maxlength="150" required>
+        </div>
+        <button type="submit" class="portal-button portal-button-primary" id="acomp-enviar">Ver etapa</button>
+        <p class="acomp-status" id="acomp-status" role="status" tabindex="-1"></p>
+      </form>
+      <section class="acomp-card acomp-result" id="acomp-resultado" data-cine="static" hidden aria-labelledby="acomp-titulo">
+        <p class="portal-label" id="acomp-tipo"></p>
+        <h2 id="acomp-titulo"></h2>
+        <p id="acomp-descricao"></p>
+        <ol class="acomp-steps" id="acomp-etapas">
+          <li data-passo="recebido"><span>Recebido</span></li>
+          <li data-passo="analise"><span>Em análise</span></li>
+          <li data-passo="encaminhado"><span>Encaminhado</span></li>
+          <li data-passo="concluido"><span>Concluído</span></li>
+        </ol>
+        <p class="acomp-dates" id="acomp-datas"></p>
+      </section>
+      <aside class="acomp-note" data-cine="static">
+        <h2>Perdeu o código?</h2>
+        <p>Fale com a equipe pelos contatos no rodapé do site. Por segurança, não enviamos dados do pedido por aqui sem o código e o contato.</p>
+      </aside>
+    </div>
+  </section>
+</main>

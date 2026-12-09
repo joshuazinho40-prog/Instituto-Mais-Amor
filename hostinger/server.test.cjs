@@ -338,4 +338,9 @@ test('pedido de apoio é classificado e concluído com a entrega no PostgreSQL',
   assert.equal(concluida.item.etapa, 'concluido');
   assert.ok(concluida.historico.some(m => /concluído/i.test(m.texto)));
   assert.equal(concluida.cadastro.mensagem, 'Preciso de uma cesta, mensagem fictícia.');
+  const acompanhamento = await api('/api/acompanhar', {body: {codigo: protocolo.slice(0, 8).toUpperCase(), contato: 'SOLICITANTE@example.test'}});
+  assert.equal(acompanhamento.passo, 'concluido');
+  assert.equal(acompanhamento.etapa, 'Concluído');
+  assert.ok(!JSON.stringify(acompanhamento).includes('solicitante'));
+  await api('/api/acompanhar', {status: 404, body: {codigo: protocolo.slice(0, 8), contato: 'outra@example.test'}});
 });

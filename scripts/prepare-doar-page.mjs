@@ -23,3 +23,24 @@ export function prepareDoarPage() {
     .replace(/<script type="module" src="pix-doacao\.js"><\/script>/, '<script src="vendor/qrcode-generator.js" defer></script><script type="module" src="pix-doacao.js"></script>');
   writeFileSync('dist/doar.html', page);
 }
+
+// Página "Acompanhar pedido": mesmo cabeçalho e rodapé, consulta por código + contato.
+export function prepareAcompanharPage() {
+  const help = readFileSync('dist/como-ajudar.html', 'utf8');
+  const main = readFileSync('scripts/templates/acompanhar-main.html', 'utf8');
+  const description = 'Acompanhe a etapa do seu pedido ao Instituto Mais Amor com o código recebido no envio do formulário.';
+  const page = help
+    .replace(/<title>[^<]*<\/title>/, '<title>Acompanhar pedido | Instituto Mais Amor</title>')
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*"/g, '$1' + description + '"')
+    .replace(/<meta property="og:title" content="[^"]*"/, '<meta property="og:title" content="Acompanhar pedido | Instituto Mais Amor"')
+    .replace('<link rel="stylesheet" href="portal.css">', '<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="acompanhar.css">')
+    .replace(/<main\b[\s\S]*<\/main>/, main.trim())
+    .replace(/<script type="module" src="(public-center|pix-doacao)\.js"><\/script>/g, '')
+    .replace('</body>', '<script type="module" src="acompanhar.js"></script></body>');
+  writeFileSync('dist/acompanhar.html', page);
+  let intake = readFileSync('dist/acolhimento.html', 'utf8');
+  if (!intake.includes('data-ima-acompanhar')) {
+    intake = intake.replace(/(<h1>Pedir acolhimento<\/h1>\s*<p>[\s\S]*?<\/p>)/, '$1\n      <p class="portal-track" data-ima-acompanhar>Já enviou um pedido? <a href="acompanhar.html">Acompanhe a etapa com o seu código</a>.</p>');
+    writeFileSync('dist/acolhimento.html', intake);
+  }
+}

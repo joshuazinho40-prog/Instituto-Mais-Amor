@@ -36,7 +36,39 @@ const crmEvents=`WITH eventos AS (
  SELECT 'crm:'||r.id,a.cadastro_id,r.data_ocorrencia,r.quantidade,s.tipo,s.unidade_medida FROM crm_realizacoes r JOIN op_apoios a ON a.id=r.apoio_id JOIN crm_servicos s ON s.id=r.servico_id WHERE r.status='realizado' AND (r.agenda_id IS NULL OR EXISTS(SELECT 1 FROM op_agenda ag WHERE ag.id=r.agenda_id AND ag.situacao='realizado'))
 )`;
 async function crmImpactMetrics(env,period){period=crmPeriod(period);const totals=await env.DB.prepare(crmEvents+` SELECT count(DISTINCT m.pessoa_id) AS pessoas_apoiadas,count(*) AS atividades_realizadas,COALESCE(sum(CASE WHEN e.tipo='cesta' THEN e.quantidade ELSE 0 END),0) AS cestas_entregues,COALESCE(sum(CASE WHEN e.unidade_medida='peca' THEN e.quantidade ELSE 0 END),0) AS pecas_entregues,COALESCE(sum(CASE WHEN e.unidade_medida='item' THEN e.quantidade ELSE 0 END),0) AS itens_entregues,count(DISTINCT CASE WHEN m.pessoa_id IS NULL THEN e.cadastro_id END) AS cadastros_sem_identidade FROM eventos e LEFT JOIN crm_cadastro_pessoas m ON m.cadastro_id=e.cadastro_id WHERE substr(e.data_ocorrencia,1,7)=?`).bind(period).first();return{periodo:period,...totals,criterio:'Somente entregas e atividades realizadas. Pessoas com identidade conciliada são contadas uma vez no mês. Cadastros ainda não conciliados ficam separados. Quantidade de cestas não é quantidade de pessoas. Encaminhamentos, inscrições e totais históricos manuais não são somados.'};}
-async function handleCrmPublic(req,env,path){if(path!=='/api/crm/impacto'||req.method!=='GET')return;try{return json(await crmImpactMetrics(env,new URL(req.url).searchParams.get('periodo')));}catch(error){if(error instanceof CrmInputError)return json({error:error.message},error.status);throw error;}}
+const crmTrackLabels={
+ novo:['recebido','Recebido','Seu pedido chegou e está na fila da equipe.'],
+ recebido:['analise','Em análise','A equipe está lendo as informações e vendo como pode ajudar.'],
+ em_acolhimento:['analise','Em análise','A equipe está lendo as informações e vendo como pode ajudar.'],
+ em_analise:['analise','Em análise','A equipe está lendo as informações e vendo como pode ajudar.'],
+ encaminhado:['encaminhado','Encaminhado','O pedido foi encaminhado para quem pode atender. A equipe acompanha o retorno.'],
+ agendado:['encaminhado','Encaminhado','O atendimento foi combinado. A equipe acompanha o retorno.'],
+ lista_espera:['espera','Lista de espera','No momento não há vaga ou recurso disponível. O pedido continua registrado.'],
+ concluido:['concluido','Concluído','O atendimento deste pedido foi concluído.'],
+ arquivado:['encerrado','Encerrado','Este pedido foi encerrado. Se ainda precisar de apoio, envie um novo pedido.'],
+};
+const crmTrackTypes={acolhimento:'Pedido de apoio',voluntariado:'Inscrição de voluntariado',ajudante:'Oferta de ajuda',parcerias:'Proposta de parceria',contato:'Mensagem'};
+function crmTrackContact(value){value=String(value||'').trim().toLowerCase();if(value.includes('@'))return{email:value};const digits=value.replace(/\D/g,'');return digits.length>=8?{digits:digits.slice(-9)}:null;}
+function crmTrackMatches(stored,given){const a=crmTrackContact(stored),b=crmTrackContact(given);if(!a||!b)return false;if(a.email||b.email)return a.email===b.email;const n=Math.min(a.digits.length,b.digits.length);return n>=8&&a.digits.slice(-n)===b.digits.slice(-n);}
+async function crmTrack(req,env){
+ if(req.headers.get('Origin')!==new URL(req.url).origin)return json({error:'Origem não permitida.'},403);
+ const raw=await req.text();crmAssert(raw.length<=1000,'Dados muito longos.',413);let b;try{b=JSON.parse(raw);}catch{b=null;}
+ crmAssert(b&&typeof b.codigo==='string'&&typeof b.contato==='string'&&b.contato.length<=150,'Informe o código e o contato usados no pedido.');
+ const code=b.codigo.trim().toLowerCase().replace(/^#/,'');crmAssert(/^[a-f0-9]{8}(-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?$/.test(code),'O código tem 8 letras e números, como A1B2C3D4.');
+ crmAssert(crmTrackContact(b.contato),'Informe o telefone com DDD ou o e-mail usado no pedido.');
+ const bucket=Math.floor(Date.now()/600000),ip=req.headers.get('CF-Connecting-IP')||'unknown';
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('acompanhar:'+ip+':'+bucket));const key=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+ const hit=await env.DB.prepare('INSERT INTO limites(chave,quantidade,expira_em) VALUES(?,1,?) ON CONFLICT(chave) DO UPDATE SET quantidade=limites.quantidade+1 RETURNING quantidade').bind(key,Date.now()+1200000).first();
+ crmAssert(hit.quantidade<=10,'Muitas consultas seguidas. Aguarde alguns minutos e tente de novo.',429);
+ const rows=await crmAll(env,`SELECT c.id,c.tipo,c.contato,c.criado_em,COALESCE(a.atualizado_em,c.atualizado_em) AS atualizado_em,${crmRequestStage} AS etapa
+  FROM cadastros c LEFT JOIN op_apoios a ON a.cadastro_id=c.id
+  WHERE substr(c.id,1,8)=? AND ${crmSubmittedScope} ORDER BY a.atualizado_em DESC LIMIT 5`,[code.slice(0,8)]);
+ const row=rows.find(r=>(code.length===8||r.id===code)&&crmTrackMatches(r.contato,b.contato));
+ crmAssert(row,'Não encontramos um pedido com esse código e esse contato. Confira os dados ou fale com a equipe.',404);
+ const [passo,rotulo,descricao]=crmTrackLabels[row.etapa]||crmTrackLabels.recebido;
+ return json({codigo:row.id.slice(0,8).toUpperCase(),tipo:crmTrackTypes[row.tipo]||'Pedido',passo,etapa:rotulo,descricao,recebido_em:String(row.criado_em).slice(0,10),atualizado_em:String(row.atualizado_em||row.criado_em).slice(0,10)});
+}
+async function handleCrmPublic(req,env,path){try{if(path==='/api/acompanhar'){if(req.method!=='POST')return json({error:'Método não permitido.'},405);return await crmTrack(req,env);}if(path!=='/api/crm/impacto'||req.method!=='GET')return;return json(await crmImpactMetrics(env,new URL(req.url).searchParams.get('periodo')));}catch(error){if(error instanceof CrmInputError)return json({error:error.message},error.status);throw error;}}
 function crmPagination(url,limit=30){const raw=url.searchParams.get('pagina')||'1';crmAssert(/^\d{1,7}$/.test(raw)&&Number(raw)>=1,'Página inválida.');const pagina=Number(raw);return{pagina,limite:limit,offset:(pagina-1)*limit};}
 function crmLike(value){return '%'+value.replace(/[\\%_]/g,'\\$&')+'%';}
 async function crmEntityList(env,entity,url,base=false){

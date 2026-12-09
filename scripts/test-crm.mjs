@@ -123,6 +123,27 @@ assert.equal(intakeDetail.pessoa_id,null);
 assert.equal(intakeDetail.pendente_identidade,1);
 assert.equal(intakeDetail.cadastro_id,awaitingIdentity);
 await post('casos',{...intakeBody,id:intakeCase.id,atualizado_em:intakeDetail.atualizado_em,etapa:'em_analise'});
+// Public tracking: code + contact, only the stage, no personal data, generic not-found.
+{
+ const track=async(body,ip='198.51.100.7',o=origin)=>worker.fetch(new Request(origin+'/api/acompanhar',{method:'POST',headers:{Origin:o,'Content-Type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify(body)}),env);
+ const code=awaitingIdentity.slice(0,8).toUpperCase();
+ const ok=await track({codigo:code,contato:'  Acolhimento-Teste@Example.org '});assert.equal(ok.status,200);const data=await ok.json();
+ assert.deepEqual(Object.keys(data).sort(),['atualizado_em','codigo','descricao','etapa','passo','recebido_em','tipo']);
+ assert.equal(data.codigo,code);assert.equal(data.passo,'analise');assert.equal(data.etapa,'Em análise');assert.equal(data.tipo,'Pedido de apoio');
+ const text=JSON.stringify(data);for(const secret of ['acolhimento-teste','Solicitação recebida','apoio alimentar',awaitingIdentity])assert.ok(!text.includes(secret),secret);
+ assert.equal((await track({codigo:awaitingIdentity,contato:'acolhimento-teste@example.org'})).status,200);
+ const wrong=await track({codigo:code,contato:'outra-pessoa@example.org'});assert.equal(wrong.status,404);const missing=await track({codigo:'ABCDEF12',contato:'acolhimento-teste@example.org'});assert.equal(missing.status,404);
+ assert.equal((await wrong.json()).error,(await missing.json()).error);
+ assert.equal((await track({codigo:'xx',contato:'a@b.co'})).status,400);
+ assert.equal((await track({codigo:code,contato:'acolhimento-teste@example.org'},'198.51.100.7','https://outro.example')).status,403);
+ assert.equal((await worker.fetch(new Request(origin+'/api/acompanhar'),env)).status,405);
+ const phone=await worker.fetch(new Request(origin+'/api/cadastros',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'198.51.100.8'},body:JSON.stringify({tipo:'acolhimento',nome:'Pessoa fictícia telefone',contato:'(11) 98888-7777',ciente:true})}),env);
+ const phoneCode=(await phone.json()).protocolo.slice(0,8);
+ const fresh=await (await track({codigo:phoneCode.toLowerCase(),contato:'+55 11 988887777'},'198.51.100.9')).json();assert.equal(fresh.passo,'recebido');assert.equal(fresh.etapa,'Recebido');
+ assert.equal((await track({codigo:phoneCode,contato:'(11) 98888-0000'},'198.51.100.9')).status,404);
+ let limited;for(let i=0;i<12;i++)limited=await track({codigo:phoneCode,contato:'(11) 98888-7777'},'198.51.100.10');assert.equal(limited.status,429);
+ console.log('PASS: public tracking shows only the stage with code plus contact, hides personal data, and is rate-limited.');
+}
 assert.equal((await get('casos/'+intakeCase.id)).item.etapa,'em_analise');
 assert.equal((await get('base?pendentes=1&busca='+awaitingIdentity)).cadastros_total,0);
 await post('vinculos',{cadastro_id:awaitingIdentity,pessoa_id:person.id});
