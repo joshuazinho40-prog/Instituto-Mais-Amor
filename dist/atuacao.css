@@ -1,0 +1,10 @@
+/* Nossa atuação: cinco frentes com frase de valor e chamada para participar. */
+.atuacao-lead { max-width: 62ch; color: var(--tc-copy, #2B3F63); margin: 8px 0 0; }
+.ima-blue-site main .atuacao-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.ima-blue-site main .atuacao-grid li:nth-child(5) { border-top-color: #2E8B57 !important; }
+.atuacao-grid li { display: flex; flex-direction: column; gap: 10px; }
+.atuacao-grid li p { margin: 0; }
+.atuacao-valor { margin-top: auto !important; padding-top: 10px; border-top: 1px dashed var(--tc-line, #0B47B829); font-weight: 700; color: var(--tc-accent, #0B47B8); }
+.atuacao-chamada { margin-top: clamp(24px, 5vw, 40px); background: #FFFFFF; border: 1px solid var(--tc-line, #0B47B829); border-left: 6px solid #FDC300; border-radius: 20px; padding: clamp(18px, 4vw, 28px); box-shadow: var(--tc-card-shadow, none); }
+.atuacao-chamada > p { margin: 0 0 14px; color: var(--tc-ink, #0B2A5B); font-size: 1.08rem; }
+.ima-blue-site main .atuacao-grid li:nth-child(6) { border-top-color: #7B5CC4 !important; }

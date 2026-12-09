@@ -33,6 +33,7 @@ async function handle(req,env){
  const settingsPublic=await handleSettingsPublic(req,env,p);if(settingsPublic)return settingsPublic;
  const centerPublic=await publicCenter(req,env,p);if(centerPublic)return centerPublic;
  if(p==='/api/impacto'&&req.method==='GET')return json(await impactResults(env));
+ if(p==='/api/transparencia/anual'&&req.method==='GET')return json(await impactYears(env));
  if(p==='/api/acoes'&&req.method==='GET')return json({items:(await env.DB.prepare('SELECT id,titulo,resumo,conteudo,data_realizacao FROM acoes WHERE publicada=1 AND (projeto_publico_id IS NULL OR EXISTS(SELECT 1 FROM projetos_publicos p WHERE p.id=acoes.projeto_publico_id AND p.publicada=1)) ORDER BY data_realizacao DESC,criado_em DESC LIMIT 100').all()).results});
  if(p.startsWith('/api/admin')){
   if(!admin(req))return json({error:'Acesso restrito ao administrador.'},403);
@@ -138,6 +139,7 @@ async function handle(req,env){
   if(hit.quantidade>5)return json({error:'Aguarde alguns minutos antes de enviar novamente.'},429);
   const id=crypto.randomUUID(),now=new Date().toISOString();
   await env.DB.batch([env.DB.prepare("INSERT INTO cadastros(id,tipo,nome,contato,organizacao,mensagem,situacao,notas,privacidade_versao,criado_em,atualizado_em,perfil,regiao,canal_retorno,horario_retorno,formulario_versao,dados_formulario) VALUES(?,?,?,?,?,?,'novo','',?,?,?,?,?,?,?,?,?)").bind(id,b.tipo,b.nome.trim(),b.contato.trim(),(b.organizacao||'').trim(),(b.mensagem||'').trim(),'2026-12-07',now,now,intake.perfil,intake.regiao,intake.canal_retorno,intake.horario_retorno,intake.formulario_versao,intake.dados_formulario),env.DB.prepare('DELETE FROM limites WHERE expira_em < ?').bind(Date.now())]);
+  env.NOTIFY_NEW_REQUEST?.({tipo:b.tipo,codigo:id.slice(0,8).toUpperCase()})?.catch?.(()=>{});
   return json({ok:true,protocolo:id},201);
  }
  const requestsPage=p==='/admin-pedidos';

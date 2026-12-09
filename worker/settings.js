@@ -40,8 +40,9 @@ async function readPublicSettings(env) {
   atualizado_em: row?.atualizado_em || null,
  };
 }
-async function handleSettingsPublic(req,env,path){if(path==='/api/configuracao-publica'&&req.method==='GET')return json(await readPublicSettings(env));}
+async function handleSettingsPublic(req,env,path){if(path==='/api/configuracao-publica'&&req.method==='GET')return json(await readPublicSettings(env));if(path==='/api/campanhas')return handleCampaigns(req,env,path);}
 async function handleSettingsAdmin(req,env,path){
+ if(path.startsWith('/api/admin/campanhas'))return handleCampaigns(req,env,path);
  if(path==='/api/admin/integracoes'&&req.method==='GET')return json({contatos:await readPublicSettings(env),banco:'conectado',arquivos:env.BUCKET?'configurado':'indisponivel',notificacoes:'nao_configuradas'});
  if(path==='/api/admin/integracoes'&&req.method==='POST'){
   const raw=await req.text();if(raw.length>4000)return json({error:'Configuração muito longa.'},413);const b=JSON.parse(raw),clean={};
@@ -56,5 +57,38 @@ async function handleSettingsAdmin(req,env,path){
   clean.whatsapp=clean.whatsapp.replace(/[\s()+-]/g,'');if(clean.whatsapp&&!/^\d{10,15}$/.test(clean.whatsapp))return json({error:'Informe o WhatsApp com país e DDD, somente números.'},400);
   if(clean.instagram&&!/^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9_.]+\/?$/.test(clean.instagram))return json({error:'Informe o link HTTPS oficial do Instagram.'},400);
   const now=new Date().toISOString();await env.DB.batch([env.DB.prepare('INSERT INTO configuracao_site(id,dados,atualizado_em) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET dados=excluded.dados,atualizado_em=excluded.atualizado_em').bind('contatos',JSON.stringify(clean),now),env.DB.prepare('INSERT INTO auditoria(id,ator,acao,registro_id,criado_em) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),req.headers.get('oai-authenticated-user-id'),'atualizar_canais_oficiais','contatos',now)]);return json({ok:true});
+ }
+}
+
+// Campanhas com meta: guardadas em configuracao_site (id 'campanhas'), sem tabela nova.
+// O valor alcançado é registrado pela equipe; o site não soma doações sozinho.
+const campaignUnits={reais:'reais',cestas:'cestas básicas',itens:'itens'};
+async function readCampaigns(env){const row=await env.DB.prepare('SELECT dados,atualizado_em FROM configuracao_site WHERE id=?').bind('campanhas').first();let items=[];try{items=row?JSON.parse(row.dados):[];}catch{items=[];}return{items:Array.isArray(items)?items:[],versao:row?.atualizado_em||''};}
+function publicCampaign(c){return{id:c.id,titulo:c.titulo,descricao:c.descricao,unidade:c.unidade,unidade_rotulo:campaignUnits[c.unidade],meta:c.meta,alcancado:c.alcancado,percentual:Math.min(100,Math.floor(c.alcancado*100/c.meta)),prazo:c.prazo||'',atualizado_em:c.atualizado_em};}
+function cleanCampaign(b){
+ const fail=message=>{throw Object.assign(new Error(message),{status:400});};
+ const text=(v,max,min,label)=>{if(typeof v!=='string'||v.trim().length<min||v.length>max)fail('Confira '+label+'.');return v.trim();};
+ const number=(v,label)=>{const n=Number(v);if(!Number.isFinite(n)||n<0||n>100000000||Math.round(n)!==n)fail('Informe '+label+' em números inteiros.');return n;};
+ const unidade=Object.hasOwn(campaignUnits,b.unidade)?b.unidade:fail('Escolha a unidade da meta.');
+ const meta=number(b.meta,'a meta');if(meta<1)fail('A meta precisa ser maior que zero.');
+ const prazo=b.prazo?String(b.prazo):'';if(prazo&&!/^\d{4}-\d{2}-\d{2}$/.test(prazo))fail('Confira a data final.');
+ return{titulo:text(b.titulo,80,3,'o nome da campanha (3 a 80 letras)'),descricao:text(b.descricao??'',300,0,'a descrição (até 300 letras)'),unidade,meta,alcancado:number(b.alcancado??0,'o valor alcançado'),prazo,ativa:b.ativa===true};
+}
+async function handleCampaigns(req,env,path){
+ if(path==='/api/campanhas'&&req.method==='GET'){const today=new Date(Date.now()-3*3600000).toISOString().slice(0,10);const {items}=await readCampaigns(env);return json({campanhas:items.filter(c=>c.ativa&&c.meta>0&&(!c.prazo||c.prazo>=today)).map(publicCampaign)});}
+ if(path==='/api/admin/campanhas'&&req.method==='GET')return json(await readCampaigns(env));
+ if((path==='/api/admin/campanhas'||path==='/api/admin/campanhas/excluir')&&req.method==='POST'){
+  const raw=await req.text();if(raw.length>4000)return json({error:'Campanha muito longa.'},413);let b;try{b=JSON.parse(raw);}catch{return json({error:'Dados inválidos.'},400);}
+  const current=await readCampaigns(env);if(typeof b.versao!=='string'||b.versao!==current.versao)return json({error:'As campanhas mudaram em outra tela. Recarregue antes de salvar.'},409);
+  const now=new Date().toISOString();let items=current.items,id=b.id,acao;
+  if(path.endsWith('/excluir')){if(!items.some(c=>c.id===id))return json({error:'Campanha não encontrada.'},404);items=items.filter(c=>c.id!==id);acao='excluir_campanha';}
+  else{let clean;try{clean=cleanCampaign(b);}catch(error){return json({error:error.message},error.status||400);}
+   if(id){const old=items.find(c=>c.id===id);if(!old)return json({error:'Campanha não encontrada.'},404);items=items.map(c=>c.id===id?{...c,...clean,atualizado_em:now}:c);acao='atualizar_campanha';}
+   else{if(items.length>=12)return json({error:'Limite de 12 campanhas. Exclua uma antiga antes.'},400);id=crypto.randomUUID();items=[{id,...clean,criado_em:now,atualizado_em:now},...items];acao='criar_campanha';}}
+  const write=current.versao?env.DB.prepare('UPDATE configuracao_site SET dados=?,atualizado_em=? WHERE id=? AND atualizado_em=?').bind(JSON.stringify(items),now,'campanhas',current.versao):env.DB.prepare('INSERT INTO configuracao_site(id,dados,atualizado_em) VALUES(?,?,?)').bind('campanhas',JSON.stringify(items),now);
+  const result=await write.run().catch(()=>null);if(!result)return json({error:'As campanhas mudaram em outra tela. Recarregue antes de salvar.'},409);
+  if(current.versao&&!result?.meta?.changes)return json({error:'As campanhas mudaram em outra tela. Recarregue antes de salvar.'},409);
+  await env.DB.prepare('INSERT INTO auditoria(id,ator,acao,registro_id,criado_em) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),req.headers.get('oai-authenticated-user-id'),acao,id,now).run();
+  return json({ok:true,id,versao:now});
  }
 }

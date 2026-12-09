@@ -56,12 +56,12 @@ assert.equal((await publicTotals()).pessoas,1);
 await close(await classify({cadastro_id:second}));
 assert.equal((await publicTotals()).pessoas,1);
 assert.equal((await publicTotals()).atendimentos,2);
-assert.equal((await publicTotals()).cestas,0,'Cestas usam as entregas registradas pela equipe no painel');
+assert.equal((await publicTotals()).cestas,8,'Cestas confirmadas na conclusão dos pedidos entram na contagem');
 const basket={id:crypto.randomUUID(),tipo:'cesta',data_ocorrencia:'2026-09-16',quantidade:4,notas:'Nota interna',descricao_tipo:'Entrega de teste'};
 await call('/api/admin/operacoes',{body:basket});
 await call('/api/admin/operacoes',{body:{...basket,quantidade:5}});
 await call('/api/admin/operacoes',{body:{...basket,id:crypto.randomUUID(),data_ocorrencia:'2026-10-16',quantidade:3}});
-assert.equal((await publicTotals()).cestas,8);
+assert.equal((await publicTotals()).cestas,16,'Registros manuais somam com as cestas dos pedidos');
 await request({tipo:'voluntariado'});
 assert.equal((await publicTotals()).voluntarios,0);
 await call('/api/admin/crm/voluntarios/cadastrar',{expected:201,body:{id:crypto.randomUUID(),nome:'Integrante fictício',contato:'voluntario@example.org',
@@ -103,3 +103,64 @@ await call('/api/admin/impacto/parcerias',{body:{...partner,versao:1},expected:4
 await call('/api/admin/impacto/parcerias',{body:{...partner,versao:2,publicada:false}});
 assert.equal((await call('/api/impacto')).parcerias.length,1);
 console.log('PASS: cumulative public and admin totals, request classification and deduplicated completed reach, donations, active approved volunteers, designated project, and partner publishing.');
+{
+ const years=await call('/api/transparencia/anual',{headers:{}}),totals=await publicTotals();
+ assert.ok(years.anos.length>=1);assert.equal(years.anos[0].ano,years.ano_atual);
+ for(const row of years.anos)assert.deepEqual(Object.keys(row).sort(),['acoes','cadastros','cestas','ano','pessoas','voluntarios'].sort());
+ const sum=key=>years.anos.reduce((n,r)=>n+r[key],0);
+ for(const key of ['cadastros','cestas','voluntarios','acoes'])assert.equal(sum(key),totals[key],key);
+ assert.ok(sum('pessoas')>=totals.pessoas);
+ console.log('PASS: yearly transparency matches the cumulative criteria and exposes only aggregate numbers.');
+}
+{
+ // Campanhas com meta: só o admin cria; o site mostra só as ativas e dentro do prazo.
+ assert.deepEqual((await call('/api/campanhas',{headers:{}})).campanhas,[]);
+ await call('/api/admin/campanhas',{headers:{},expected:403});
+ let state=await call('/api/admin/campanhas');assert.equal(state.versao,'');
+ await call('/api/admin/campanhas',{body:{versao:'',titulo:'Cestas de Natal fictícias',descricao:'Teste.',unidade:'cestas',meta:0,alcancado:0,ativa:true},expected:400});
+ const created=await call('/api/admin/campanhas',{body:{versao:'',titulo:'Cestas de Natal fictícias',descricao:'Teste.',unidade:'cestas',meta:200,alcancado:50,ativa:true}});
+ await call('/api/admin/campanhas',{body:{versao:'',titulo:'Outra',unidade:'itens',meta:10,ativa:true},expected:409});
+ await call('/api/admin/campanhas',{body:{versao:created.versao,titulo:'Oculta fictícia',unidade:'itens',meta:10,alcancado:20,ativa:false}});
+ state=await call('/api/admin/campanhas');assert.equal(state.items.length,2);
+ const past=await call('/api/admin/campanhas',{body:{versao:state.versao,titulo:'Encerrada fictícia',unidade:'reais',meta:1000,alcancado:10,prazo:'2020-01-01',ativa:true}});
+ const pub=(await call('/api/campanhas',{headers:{}})).campanhas;
+ assert.equal(pub.length,1);assert.equal(pub[0].titulo,'Cestas de Natal fictícias');assert.equal(pub[0].percentual,25);assert.equal(pub[0].unidade_rotulo,'cestas básicas');
+ assert.equal(db.prepare("SELECT count(*) AS n FROM auditoria WHERE acao IN ('criar_campanha','atualizar_campanha')").get().n,3);
+ await call('/api/admin/campanhas/excluir',{body:{versao:past.versao,id:created.id}});
+ assert.equal((await call('/api/campanhas',{headers:{}})).campanhas.length,0);
+ console.log('PASS: donation campaigns are admin-only, versioned, audited, and public bars show only active campaigns within the deadline.');
+}
+{
+ // Agenda pública: só itens marcados, planejados e futuros; inscrição vira cadastro de voluntariado.
+ const future=new Date(Date.now()+10*86400000).toISOString().slice(0,10),pastDay='2020-01-10';
+ const make=async(titulo,data_local,extra={})=>{const criar_id=crypto.randomUUID();await call('/api/admin/operacao-calendario',{body:{criar_id,titulo,categoria:'evento',data_local,hora_local:'09:00',local:'Praça fictícia',descricao:'Ação fictícia.',situacao:'planejado',...extra}});return criar_id;};
+ const open=await make('Mutirão fictício',future,{publico:true,vagas:2});
+ await make('Reunião interna fictícia',future,{publico:false});
+ await make('Ação passada fictícia',pastDay,{publico:true,vagas:0});
+ let acoes=(await call('/api/agenda',{headers:{}})).acoes;
+ assert.deepEqual(acoes.map(a=>a.titulo),['Mutirão fictício']);assert.equal(acoes[0].vagas_restantes,2);
+ const signup=async(body,ip='203.0.113.5')=>{const r=await worker.fetch(new Request(origin+'/api/agenda/inscricao',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify(body)}),env);return{status:r.status,body:await r.json()};};
+ const base={acao_id:open,nome:'Voluntária Fictícia',contato:'voluntaria@example.org',mensagem:'Levo luvas.',ciente:true};
+ assert.equal((await signup({...base,ciente:false})).status,400);
+ assert.equal((await signup({...base,acao_id:'nao-existe'})).status,404);
+ const ok=await signup(base);assert.equal(ok.status,201);
+ const row=db.prepare('SELECT * FROM cadastros WHERE id=?').get(ok.body.protocolo);
+ assert.equal(row.tipo,'voluntariado');assert.equal(row.situacao,'novo');assert.match(row.mensagem,/Mutirão fictício/);assert.match(row.mensagem,/Levo luvas/);
+ assert.equal(JSON.parse(row.dados_formulario).acao_agenda,open);
+ assert.equal((await signup({...base,nome:'Outra Pessoa',contato:'(61) 98888-2222'},'203.0.113.6')).status,201);
+ acoes=(await call('/api/agenda',{headers:{}})).acoes;assert.equal(acoes[0].vagas_restantes,0);
+ assert.equal((await signup({...base,nome:'Terceira'},'203.0.113.7')).status,409);
+ assert.ok(!JSON.stringify(acoes).includes('Voluntária'));
+ const month=future.slice(0,7),cal=await call('/api/admin/operacao-agenda?mes='+month);const item=cal.items.find(i=>i.id===open);
+ assert.equal(item.publico,true);assert.equal(item.inscritos,2);
+ await call('/api/admin/operacao-calendario',{body:{id:open,versao:item.versao,titulo:item.titulo,categoria:'evento',data_local:future,hora_local:'09:00',local:item.local,descricao:item.descricao,situacao:'planejado',publico:false}});
+ assert.equal((await call('/api/agenda',{headers:{}})).acoes.length,0);
+ console.log('PASS: public agenda lists only marked future actions, signups enter the volunteer inbox, respect slots and expose no personal data.');
+}
+{
+ const avisos=[];const spyEnv={...env,NOTIFY_NEW_REQUEST:async a=>{avisos.push(a);}};
+ const r=await worker.fetch(new Request(origin+'/api/cadastros',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'198.51.100.77'},body:JSON.stringify({tipo:'acolhimento',nome:'Pessoa Aviso Fictícia',contato:'aviso@example.org',ciente:true})}),spyEnv);
+ assert.equal(r.status,201);const {protocolo}=await r.json();
+ assert.deepEqual(avisos,[{tipo:'acolhimento',codigo:protocolo.slice(0,8).toUpperCase()}]);
+ console.log('PASS: a new request triggers the team alert with only type and code.');
+}

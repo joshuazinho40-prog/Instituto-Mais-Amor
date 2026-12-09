@@ -1,0 +1,32 @@
+<main id="conteudo" tabindex="-1">
+  <section class="portal-intro">
+    <div class="wrap">
+      <a class="portal-back" href="voluntariado.html">Voluntariado</a>
+      <h1>Agenda de ações</h1>
+      <p>Veja as próximas ações do Instituto Mais Amor e inscreva-se para ajudar. A equipe confirma cada inscrição pelo contato que você informar.</p>
+    </div>
+  </section>
+  <section class="portal-section">
+    <div class="wrap ag-area">
+      <p class="ag-status" id="ag-status" role="status">Carregando a agenda…</p>
+      <ol class="ag-list" id="ag-lista" hidden></ol>
+      <div class="ag-empty" id="ag-vazia" hidden data-cine="static">
+        <h2>Nenhuma ação com inscrição aberta agora</h2>
+        <p>Novas datas aparecem aqui assim que a equipe confirmar. Enquanto isso, você pode se cadastrar como voluntário e a equipe chama você quando surgir uma ação.</p>
+        <a class="portal-button portal-button-primary" href="voluntariado.html">Quero ser voluntário</a>
+      </div>
+      <template id="ag-form-modelo">
+        <form class="ag-form" novalidate>
+          <p class="ag-form-title">Inscrição para esta ação</p>
+          <label>Seu nome<input name="nome" autocomplete="name" maxlength="100" required></label>
+          <label>Telefone com DDD ou e-mail<input name="contato" autocomplete="tel" maxlength="150" required></label>
+          <label>Recado para a equipe (opcional)<textarea name="mensagem" maxlength="400" rows="2" placeholder="Ex.: posso chegar às 9h, tenho carro"></textarea></label>
+          <label class="ag-hp" aria-hidden="true">Não preencha<input name="website" tabindex="-1" autocomplete="off"></label>
+          <label class="ag-check"><input type="checkbox" name="ciente" required> Autorizo o Instituto Mais Amor a usar estes dados para combinar minha participação. Li a <a href="privacidade.html">Política de Privacidade</a>.</label>
+          <button type="submit" class="portal-button portal-button-primary">Enviar inscrição</button>
+          <p class="ag-feedback" role="status" tabindex="-1"></p>
+        </form>
+      </template>
+    </div>
+  </section>
+</main>

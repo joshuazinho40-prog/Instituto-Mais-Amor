@@ -3,6 +3,7 @@ const {join} = require('node:path');
 const {createApp} = require('./hostinger/app.cjs');
 const {database, poolFor} = require('./hostinger/database.cjs');
 const {privateBucket} = require('./hostinger/storage.cjs');
+const {newRequestNotifier} = require('./hostinger/notify.cjs');
 
 function required(name) {
   const value = process.env[name]?.trim();
@@ -38,6 +39,7 @@ const app = createApp({
   env: {
     DB: database(pool), BUCKET: privateBucket({supabaseUrl, secretKey, bucket}), VOLUNTEER_CPF_KEY: cpfKey,
     LOGIN_PATH: '/entrar', NORMALIZED_DATA: true,
+    NOTIFY_NEW_REQUEST: newRequestNotifier(process.env, {origin}),
     VIDEO_MAX_BYTES: Number(process.env.IMA_VIDEO_MAX_BYTES || 50 * 1024 * 1024),
   },
 });

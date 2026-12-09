@@ -1,0 +1,16 @@
+/* Barras de meta das campanhas (Como ajudar e Doar). */
+.campanhas[hidden] { display: none; }
+.campanhas { margin-bottom: clamp(20px, 4vw, 32px); }
+.campanhas h2 { margin: 0 0 14px; }
+.campanhas-lista { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.campanha { background: #FFFFFF; border: 1px solid var(--tc-line, #0B47B829); box-shadow: var(--tc-card-shadow, none); border-radius: 20px; padding: clamp(18px, 4vw, 26px); display: grid; gap: 10px; align-content: start; color: var(--tc-ink, #0B2A5B); }
+.campanha h3 { margin: 0; }
+.campanha p { margin: 0; color: var(--tc-copy, #2B3F63); }
+.campanha-barra { height: 16px; border-radius: 999px; background: #E3ECF8; overflow: hidden; box-shadow: inset 0 0 0 1px #0B47B81F; }
+.campanha-barra span { display: block; height: 100%; width: var(--pct); border-radius: inherit; background: linear-gradient(90deg, #1F6B2E, #2E8B57); }
+.campanha-numeros strong { color: var(--tc-ink, #0B2A5B); font-size: 1.15rem; }
+.campanha-prazo { font-size: .92rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .campanhas:not(.is-ready) .campanha-barra span { width: 0; }
+  .campanha-barra span { transition: width 1.1s cubic-bezier(.2, .8, .2, 1); }
+}

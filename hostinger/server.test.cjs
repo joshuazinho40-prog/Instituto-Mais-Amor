@@ -124,6 +124,9 @@ test('ferramentas de IA encontram resumo, dados estruturados e o endereço corre
   assert.match(style.headers.get('cache-control'), /max-age=604800/);
   const page = await fetch(origin + '/contato', {headers: {'Accept-Encoding': 'gzip'}});
   assert.equal(page.headers.get('cache-control'), 'no-store');
+  const script = await fetch(origin + '/crm-admin.js');
+  assert.equal(script.status, 200);
+  assert.equal(script.headers.get('cache-control'), 'no-cache', 'Correções do painel valem na próxima visita');
 });
 
 test('domínio secundário redireciona para o endereço oficial só quando ativado', async () => {
@@ -193,6 +196,9 @@ test('formulário público segue da entrada até a conclusão no PostgreSQL', as
   assert.equal(report.resumo.concluidos_no_periodo, 1);
   assert.equal(report.items[0].destino, 'Equipe de projetos');
   assert.ok(!JSON.stringify(report).includes('pessoa@example.test') && !JSON.stringify(report).includes(mensagem));
+  const full = await api('/api/admin/crm/relatorio?completo=1&inicio=2026-01-01&fim=' + hoje, {privateRoute});
+  assert.equal(full.items[0].contato, 'pessoa@example.test');
+  assert.equal(full.items[0].mensagem, mensagem);
   assert.ok(Number.isSafeInteger((await api('/api/admin/crm/resumo', {privateRoute})).retornos_vencidos));
   await api('/api/admin/crm/relatorio?inicio=2026-01-01&fim=2026-01-31', {status: 403});
 });
@@ -326,4 +332,91 @@ test('ficha de acompanhamento: encerrar sem apoio e reabrir com histórico', asy
   assert.equal(ficha.item.etapa, 'em_analise');
   assert.ok(ficha.historico.some(row => /reaberto\. Motivo: A família voltou/.test(row.texto)));
   assert.ok((await api('/api/admin/crm/pedidos?fila=pendentes', {privateRoute})).items.some(row => row.id === id));
+
+test('arquivo ausente no Supabase (HEAD 400) não derruba a lista de documentos', async () => {
+  const {privateBucket} = require('./storage.cjs');
+  const calls = [];
+  const bucket = privateBucket({supabaseUrl: 'https://storage.example.test', secretKey: 'chave-ficticia', bucket: 'teste',
+    request: async (url, options) => { calls.push(options.method); return new Response(null, {status: 400}); }});
+  assert.equal(await bucket.head('institucional/estatuto-social.pdf'), null);
+  await assert.rejects(bucket.get('institucional/estatuto-social.pdf'), /Armazenamento indisponível \(400\)/);
+  assert.deepEqual(calls, ['HEAD', 'GET']);
+  const response = await fetch(origin + '/api/admin/documentos', {headers: {Origin: publicOrigin, Cookie: authCookie}});
+  assert.equal(response.status, 200);
+});
+
+test('pedido de apoio é classificado e concluído com a entrega no PostgreSQL', async () => {
+  const privateRoute = true;
+  const {protocolo} = await api('/api/cadastros', {status: 201, body: {
+    nome: 'Solicitante fictícia', contato: 'solicitante@example.test', organizacao: '', mensagem: 'Preciso de uma cesta, mensagem fictícia.', ciente: true,
+    tipo: 'acolhimento', perfil: 'receber_apoio', regiao: 'Brasília - DF', canal_retorno: 'email', horario_retorno: 'tarde',
+    formulario_versao: '2026-12-01.1', dados_formulario: {destinatario: 'para_mim', apoio_principal: 'alimentos'},
+  }});
+  await api('/api/admin/crm/servicos/iniciais', {privateRoute, body: {confirmado: true}});
+  const base = await api('/api/admin/crm/base', {privateRoute});
+  const cesta = base.servicos.find(s => s.tipo === 'cesta');
+  const {id} = await api('/api/admin/crm/casos', {privateRoute, body: {cadastro_id: protocolo, iniciar_triagem: true,
+    etapa: 'em_analise', servico_id: cesta.id, prioridade: 'normal', proxima_acao: 'Combinar a entrega', notas: ''}});
+  const ficha = await api('/api/admin/crm/casos/' + id, {privateRoute});
+  const hoje = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+  await api('/api/admin/crm/casos/concluir', {privateRoute, body: {id, atualizado_em: ficha.item.atualizado_em,
+    realizacao: {data_ocorrencia: hoje, quantidade: 1, notas: 'Cesta entregue, registro fictício.'}}});
+  const concluida = await api('/api/admin/crm/casos/' + id, {privateRoute});
+  assert.equal(concluida.item.etapa, 'concluido');
+  assert.ok(concluida.historico.some(m => /concluído/i.test(m.texto)));
+  assert.equal(concluida.cadastro.mensagem, 'Preciso de uma cesta, mensagem fictícia.');
+  const acompanhamento = await api('/api/acompanhar', {body: {codigo: protocolo.slice(0, 8).toUpperCase(), contato: 'SOLICITANTE@example.test'}});
+  assert.equal(acompanhamento.passo, 'concluido');
+  assert.equal(acompanhamento.etapa, 'Concluído');
+  assert.ok(!JSON.stringify(acompanhamento).includes('solicitante'));
+  await api('/api/acompanhar', {status: 404, body: {codigo: protocolo.slice(0, 8), contato: 'outra@example.test'}});
+  const anual = await api('/api/transparencia/anual');
+  const atual = anual.anos.find(r => r.ano === anual.ano_atual);
+  assert.ok(atual.cadastros >= 1);
+  assert.ok(atual.pessoas >= 1);
+  assert.ok(atual.cestas >= 1);
+  assert.ok((await api('/api/impacto')).totais.cestas >= 1);
+});
+
+test('campanha com meta é salva no PostgreSQL e aparece no site', async () => {
+  const privateRoute = true;
+  const estado = await api('/api/admin/campanhas', {privateRoute});
+  const salvo = await api('/api/admin/campanhas', {privateRoute, body: {versao: estado.versao, titulo: 'Campanha fictícia', descricao: '', unidade: 'itens', meta: 40, alcancado: 10, ativa: true}});
+  await api('/api/admin/campanhas', {privateRoute, status: 409, body: {versao: estado.versao, titulo: 'Outra fictícia', unidade: 'itens', meta: 5, ativa: true}});
+  const {campanhas} = await api('/api/campanhas');
+  assert.equal(campanhas.find(c => c.id === salvo.id).percentual, 25);
+});
+
+test('agenda pública e inscrição de voluntário funcionam no PostgreSQL', async () => {
+  const privateRoute = true;
+  const data = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const criar_id = require('node:crypto').randomUUID();
+  await api('/api/admin/operacao-calendario', {privateRoute, body: {criar_id, titulo: 'Ação fictícia PG', categoria: 'evento', data_local: data,
+    hora_local: '10:00', local: 'Local fictício', descricao: '', situacao: 'planejado', publico: true, vagas: 3}});
+  const {acoes} = await api('/api/agenda');
+  assert.equal(acoes.find(a => a.id === criar_id).vagas_restantes, 3);
+  const {protocolo} = await api('/api/agenda/inscricao', {status: 201, body: {acao_id: criar_id, nome: 'Pessoa fictícia', contato: 'pessoa@example.test', ciente: true}});
+  const depois = await api('/api/agenda');
+  assert.equal(depois.acoes.find(a => a.id === criar_id).vagas_restantes, 2);
+  const etapa = await api('/api/acompanhar', {body: {codigo: protocolo.slice(0, 8), contato: 'pessoa@example.test'}});
+  assert.equal(etapa.tipo, 'Inscrição de voluntariado');
+});
+
+test('aviso por e-mail fica desligado sem configuração e não leva dados pessoais', async () => {
+  const {newRequestNotifier} = require('./notify.cjs');
+  assert.equal(newRequestNotifier({}, {origin: 'https://exemplo.test'}), null);
+  assert.equal(newRequestNotifier({IMA_SMTP_USER: 'a@example.test', IMA_SMTP_PASS: 'x'}, {origin: 'https://exemplo.test'}), null);
+  const enviados = [];
+  let agora = 0;
+  const avisar = newRequestNotifier({IMA_SMTP_USER: 'aviso@example.test', IMA_SMTP_PASS: 'senha-ficticia', IMA_ALERT_TO: 'equipe@example.test, invalido'},
+    {origin: 'https://exemplo.test', sender: async m => enviados.push(m), now: () => agora});
+  assert.equal(await avisar({tipo: 'acolhimento', codigo: 'A1B2C3D4'}), true);
+  assert.deepEqual(enviados[0].to, ['equipe@example.test']);
+  assert.equal(enviados[0].host, 'smtp.gmail.com');
+  assert.match(enviados[0].text, /A1B2C3D4/);
+  assert.match(enviados[0].text, /https:\/\/exemplo\.test\/admin#crm/);
+  for (let i = 0; i < 25; i++) await avisar({tipo: 'contato', codigo: 'X'});
+  assert.equal(enviados.length, 20);
+  agora = 3600001;
+  assert.equal(await avisar({tipo: 'contato', codigo: 'Y'}), true);
 });

@@ -79,7 +79,8 @@ function createApp({worker, env, origin, auth, proxyHops = 1, canonicalRedirect 
     if (isPrivate) res.set('X-Robots-Tag', 'noindex, nofollow');
     if (response.ok && !isPrivate && req.method === 'GET' && !url.search) {
       if (longCache.test(url.pathname)) res.set('Cache-Control', 'public, max-age=604800');
-      else if (shortCache.test(url.pathname)) res.set('Cache-Control', 'public, max-age=3600');
+      // Scripts e estilos sem hash no nome: o navegador confere a versão a cada visita, para uma correção publicada valer na hora.
+      else if (shortCache.test(url.pathname)) res.set('Cache-Control', 'no-cache');
     }
     if (isHome) {
       res.set('Link', '</llms.txt>; rel="alternate"; type="text/markdown"');

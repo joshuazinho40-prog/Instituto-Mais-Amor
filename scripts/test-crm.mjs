@@ -123,6 +123,29 @@ assert.equal(intakeDetail.pessoa_id,null);
 assert.equal(intakeDetail.pendente_identidade,1);
 assert.equal(intakeDetail.cadastro_id,awaitingIdentity);
 await post('casos',{...intakeBody,id:intakeCase.id,atualizado_em:intakeDetail.atualizado_em,etapa:'em_analise'});
+// Public tracking: code + contact, only the stage, no personal data, generic not-found.
+{
+ const track=async(body,ip='198.51.100.7',o=origin)=>worker.fetch(new Request(origin+'/api/acompanhar',{method:'POST',headers:{Origin:o,'Content-Type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify(body)}),env);
+ const code=awaitingIdentity.slice(0,8).toUpperCase();
+ const ok=await track({codigo:code,contato:'  Acolhimento-Teste@Example.org '});assert.equal(ok.status,200);const data=await ok.json();
+ assert.deepEqual(Object.keys(data).sort(),['atualizado_em','codigo','descricao','etapa','passo','recebido_em','tipo']);
+ assert.equal(data.codigo,code);assert.equal(data.passo,'analise');assert.equal(data.etapa,'Em análise');assert.equal(data.tipo,'Pedido de apoio');
+ const text=JSON.stringify(data);for(const secret of ['acolhimento-teste','Solicitação recebida','apoio alimentar',awaitingIdentity])assert.ok(!text.includes(secret),secret);
+ assert.equal((await track({codigo:awaitingIdentity,contato:'acolhimento-teste@example.org'})).status,200);
+ const wrong=await track({codigo:code,contato:'outra-pessoa@example.org'});assert.equal(wrong.status,404);const missing=await track({codigo:'ABCDEF12',contato:'acolhimento-teste@example.org'});assert.equal(missing.status,404);
+ assert.equal((await wrong.json()).error,(await missing.json()).error);
+ assert.equal((await track({codigo:'xx',contato:'a@b.co'})).status,400);
+ assert.equal((await track({codigo:code,contato:'acolhimento-teste@example.org'},'198.51.100.7','https://outro.example')).status,403);
+ assert.equal((await worker.fetch(new Request(origin+'/api/acompanhar'),env)).status,405);
+ const phone=await worker.fetch(new Request(origin+'/api/cadastros',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':'198.51.100.8'},body:JSON.stringify({tipo:'acolhimento',nome:'Pessoa fictícia telefone',contato:'(11) 98888-7777',ciente:true})}),env);
+ const phoneCode=(await phone.json()).protocolo.slice(0,8);
+ const fresh=await (await track({codigo:phoneCode.toLowerCase(),contato:'+55 11 988887777'},'198.51.100.9')).json();assert.equal(fresh.passo,'recebido');assert.equal(fresh.etapa,'Recebido');
+ assert.equal((await track({codigo:phoneCode,contato:'(11) 98888-0000'},'198.51.100.9')).status,404);
+ let limited;for(let i=0;i<12;i++)limited=await track({codigo:phoneCode,contato:'(11) 98888-7777'},'198.51.100.10');assert.equal(limited.status,429);
+ const novos=await get('novos');assert.ok(novos.total>=1);assert.deepEqual(Object.keys(novos).sort(),['total','ultimo_em']);
+ assert.equal((await call('/api/admin/crm/novos','GET',undefined,{})).status,403);
+ console.log('PASS: public tracking shows only the stage with code plus contact, hides personal data, and is rate-limited.');
+}
 assert.equal((await get('casos/'+intakeCase.id)).item.etapa,'em_analise');
 assert.equal((await get('base?pendentes=1&busca='+awaitingIdentity)).cadastros_total,0);
 await post('vinculos',{cadastro_id:awaitingIdentity,pessoa_id:person.id});
@@ -305,6 +328,8 @@ assert.equal((await get('casos?fila=pendentes&busca='+submittedSupport)).items[0
  for(const secret of ['private-contact@example.org','MENSAGEM_PRI','INSTRUCOES_DESTINO_PRIVADAS','NOTAS_CASO_PRIVADAS','REALIZACAO_PRIVADA','dados_formulario'])assert.ok(!text.includes(secret),'Report leaked '+secret);
  assert.ok(!('nome' in report.items[0]),'Names only on request');
  const named=await get('relatorio?nomes=1&inicio=2020-01-01&fim='+today);assert.ok(named.com_nomes&&named.items.some(r=>r.nome));
+ const full=await get('relatorio?completo=1&inicio=2020-01-01&fim='+today);assert.ok(full.completo&&full.com_nomes&&full.items.some(r=>r.contato==='private-contact@example.org'&&r.mensagem));
+ assert.equal(JSON.stringify(db.prepare('SELECT count(*) AS n FROM crm_movimentos').get()),before,'Full report must not write');
  const empty=await get('relatorio?inicio=2021-01-01&fim=2021-01-31');assert.equal(empty.resumo.pedidos_recebidos,0);assert.equal(empty.items.length,0);
  const summaryNow=await get('resumo');assert.ok(Number.isSafeInteger(summaryNow.retornos_vencidos));
  const {reportPeriod,reportCsv}=await import('../dist/crm-report.js');

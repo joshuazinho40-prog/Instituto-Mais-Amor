@@ -111,3 +111,10 @@
 .calendar-delete-action { margin-inline-end: auto; }
 #acompanhamento .button.danger { background: #fce9ea; color: #982234; border: 1px solid #e3a3ad; }
 #acompanhamento .button.danger:hover { background: #f8dbdf; }
+.calendar-public{border:1px solid #d5def0;border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.calendar-public legend{font-weight:700;padding:0 6px}
+.calendar-public-check{display:flex;gap:8px;align-items:center}
+.calendar-public-check input{width:auto}
+.calendar-public .form-guidance{margin:4px 0}
+.calendar-public-count:empty{display:none}
+.calendar-public-count{font-weight:700;color:#1f6b2e;margin:0}

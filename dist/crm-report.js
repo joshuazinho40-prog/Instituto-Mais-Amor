@@ -1,3 +1,6 @@
+import {appendIntakeAnswers,intakeChannels,intakeContactTimes,parseIntakeAnswers,intakeValue} from './intake-details.js';
+import {intakeOptions} from './intake-options.js';
+const answersText=value=>Object.entries(parseIntakeAnswers(value)).map(([k,v])=>(intakeOptions.fieldLabels[k]||k)+': '+intakeValue(k,v)).join('; ');
 // Period report of the request center. Read-only: it never changes a request.
 // The sheet is printed by the browser, so the team can print it or save it as PDF.
 const months=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -22,7 +25,7 @@ export function reportPeriod(mode,values,today=brasiliaToday()){
 export function reportCsv(data,stages,priorities={}){
  const cell=value=>{let text=String(value??'');if(/^[=+\-@\t\r]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';};
  const head=['Protocolo','Recebido em','Tipo','Etapa atual','Tipo de apoio','Prioridade','Responsável','Destino','Concluído em',...(data.com_nomes?['Nome']:[])];
- const lines=data.items.map(r=>[r.protocolo,dateBR(r.recebido_em),r.tipo_rotulo,stages[r.etapa]||r.etapa,r.servico_nome||'',priorities[r.prioridade]||r.prioridade||'',r.responsavel_nome||'',r.destino,dateBR(r.concluido_em),...(data.com_nomes?[r.nome||'']:[])]);
+ const lines=data.items.map(r=>[r.protocolo,dateBR(r.recebido_em),r.tipo_rotulo,stages[r.etapa]||r.etapa,r.servico_nome||'',priorities[r.prioridade]||r.prioridade||'',r.responsavel_nome||'',r.destino,dateBR(r.concluido_em),...(data.com_nomes?[r.nome||'']:[]),...(data.completo?[r.contato,intakeChannels[r.canal_retorno]||r.canal_retorno,intakeContactTimes[r.horario_retorno]||r.horario_retorno,r.regiao,r.organizacao,r.proxima_acao,r.mensagem,answersText(r.dados_formulario)]:[])]);
  return '﻿'+[head,...lines].map(line=>line.map(cell).join(';')).join('\r\n');
 }
 export function initCrmReport(root,{stages,priorities}){
@@ -70,9 +73,27 @@ export function initCrmReport(root,{stages,priorities}){
   const head=['Protocolo','Recebido','Formulário','Etapa','Tipo de apoio','Responsável','Destino','Concluído',...(data.com_nomes?['Nome']:[])];
   const list=table('Lista de pedidos do período',head,data.items.map(r=>[r.protocolo,dateBR(r.recebido_em),r.tipo_rotulo,stages[r.etapa]||r.etapa,r.servico_nome||'—',r.responsavel_nome||'—',r.destino||'—',dateBR(r.concluido_em)||'—',...(data.com_nomes?[r.nome||'—']:[])]),'Nenhum pedido neste período.');
   list.classList.add('rel-list');page.append(list);
+  if(data.completo&&data.items.length){
+   const sec=el('section',undefined,'rel-block rel-cards');sec.append(el('h2','Fichas completas dos pedidos'));
+   for(const r of data.items){
+    const card=el('article',undefined,'rel-card');
+    card.append(el('h3',(r.nome||'Sem nome')+' · protocolo '+r.protocolo));
+    const dl=el('dl',undefined,'rel-facts');
+    const add=(k,v)=>{if(!v)return;dl.append(el('dt',k),el('dd',String(v)));};
+    add('Recebido em',dateBR(r.recebido_em));add('Formulário',r.tipo_rotulo);add('Etapa',stages[r.etapa]||r.etapa);
+    add('Contato',r.contato);add('Retorno por',[intakeChannels[r.canal_retorno]||r.canal_retorno,intakeContactTimes[r.horario_retorno]||r.horario_retorno].filter(Boolean).join(' · '));
+    add('Cidade ou região',r.regiao);add('Organização',r.organizacao);add('Tipo de apoio',r.servico_nome);add('Prioridade',priorities[r.prioridade]||r.prioridade);
+    add('Responsável',r.responsavel_nome);add('Destino',r.destino);add('Próximo passo',r.proxima_acao);add('Concluído em',dateBR(r.concluido_em));
+    card.append(dl);
+    if(r.mensagem){const m=el('div',undefined,'rel-message');m.append(el('strong','Mensagem enviada'),el('p',r.mensagem));card.append(m);}
+    const answers=el('div',undefined,'rel-answers');answers.append(el('strong','Respostas do formulário'));appendIntakeAnswers(answers,r.dados_formulario);card.append(answers);
+    sec.append(card);
+   }
+   page.append(sec);
+  }
   if(data.itens_truncados)page.append(el('p','A lista mostra os primeiros 2.000 pedidos. Os totais acima consideram todos.','rel-note'));
   page.append(el('p',data.criterio,'rel-note'));
-  if(data.com_nomes)page.append(el('p','Documento interno com nomes de pessoas atendidas. Guarde e descarte com cuidado.','rel-note rel-private'));
+  if(data.com_nomes)page.append(el('p',data.completo?'Documento interno com dados pessoais das pessoas atendidas. Use só para organizar o apoio, guarde com cuidado e descarte depois.':'Documento interno com nomes de pessoas atendidas. Guarde e descarte com cuidado.','rel-note rel-private'));
   sheet.append(bar,page);document.body.append(sheet);document.documentElement.classList.add('rel-open');
   sheet.addEventListener('keydown',event=>{if(event.key==='Escape')closeSheet();});
   print.focus();
@@ -83,7 +104,8 @@ export function initCrmReport(root,{stages,priorities}){
   let period;try{period=reportPeriod(form.elements.modo.value,{mes:form.elements.mes.value,ano:form.elements.ano.value,inicio:form.elements.inicio.value,fim:form.elements.fim.value});}catch(error){status.textContent=error.message;return;}
   status.textContent='Gerando o relatório…';
   try{
-   const query=new URLSearchParams({inicio:period.inicio,fim:period.fim,...(form.elements.nomes.checked?{nomes:'1'}:{})});
+   const detail=form.elements.detalhe.value;
+   const query=new URLSearchParams({inicio:period.inicio,fim:period.fim,...(detail==='nomes'?{nomes:'1'}:detail==='completo'?{completo:'1'}:{})});
    const response=await fetch('/api/admin/crm/relatorio?'+query,{cache:'no-store'});const data=await response.json().catch(()=>({}));
    if(!response.ok)throw Error(data.error||'Não foi possível gerar o relatório.');
    lastData=data;lastTitle=period.titulo;dialog.close();render(data,period.titulo);

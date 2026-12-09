@@ -230,3 +230,10 @@ assert.equal((await call('/api/crm/impacto?periodo=invalido')).status,400);
 assert.ok(readFileSync('dist/admin.html','utf8').includes('id="crm"'));
 console.log('PASS: CRM is integrated behind owner/origin checks; canonical-linked signups cannot be hard-deleted; public impact exposes only validated aggregate metrics. Fixtures stayed in memory.');
 }
+{
+ const {fitSize,sizeLabel}=await import('../dist/image-optimize.js');
+ assert.deepEqual(fitSize(4000,3000,1600),{width:1600,height:1200});assert.deepEqual(fitSize(1200,1800,1600),{width:1067,height:1600});assert.deepEqual(fitSize(800,600,1600),{width:800,height:600});
+ assert.equal(sizeLabel(85*1024),'85 KB');assert.equal(sizeLabel(5.1*1024*1024),'5,1 MB');
+ for(const file of ['dist/projetos-site-admin.js','dist/project-updates-admin.js','dist/impact-management.js'])assert.ok(readFileSync(file,'utf8').includes("from './image-optimize.js'"),file+' otimiza as imagens antes do envio');
+ console.log('PASS: panel images are resized and converted before upload.');
+}

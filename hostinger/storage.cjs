@@ -15,7 +15,8 @@ function privateBucket({supabaseUrl, secretKey, bucket, request = fetch}) {
     if (method !== 'POST' && [400, 404].includes(response.status)) {
       const code = response.headers.get('x-error-code');
       const payload = response.status === 400 && method !== 'HEAD' ? await response.json().catch(() => null) : null;
-      if (response.status === 404 || code === 'NoSuchKey' || String(payload?.statusCode) === '404') {
+      // HEAD has no body: Supabase answers a missing object with 400 and nothing else to tell it apart.
+      if (response.status === 404 || method === 'HEAD' || code === 'NoSuchKey' || String(payload?.statusCode) === '404') {
         if (!response.bodyUsed) await response.body?.cancel();
         return null;
       }

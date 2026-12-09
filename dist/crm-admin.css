@@ -721,3 +721,15 @@ html.rel-open{overflow:hidden}
 #crm .crm-report-dialog .crm-report-modes input,#crm .crm-report-dialog .crm-report-names input{width:1.25rem;height:1.25rem;margin:0;flex:none}
 .rel-block td:first-child{white-space:nowrap}
 .rel-list td:nth-child(2),.rel-list td:last-child{white-space:nowrap}
+.rel-cards{break-before:page}
+.rel-card{border:1px solid #c9d6ea;border-radius:10px;padding:.6rem .8rem;margin-bottom:.6rem;break-inside:avoid}
+.rel-card h3{margin:0 0 .4rem;font-size:.95rem;color:#0B2A5B}
+.rel-facts{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .75rem;margin:0;font-size:.82rem}
+.rel-facts dt{font-weight:700;color:#44506a}.rel-facts dd{margin:0}
+.rel-message,.rel-answers{margin-top:.4rem;font-size:.82rem}
+.rel-message p{margin:.15rem 0;white-space:pre-wrap}
+.rel-answers dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .75rem;margin:.15rem 0}
+.rel-answers dt{font-weight:600;color:#44506a}.rel-answers dd{margin:0}
+.rel-answers dl>div{display:contents}
+.crm-referral-empty{background:#fff6d6;border-left:4px solid #c99700;border-radius:10px;padding:12px 14px;display:grid;gap:8px}
+.crm-referral-empty p{margin:0}

@@ -1,3 +1,4 @@
+import {optimizeImage,sizeLabel} from './image-optimize.js';
 const form=document.querySelector('#public-project-form'),editor=document.querySelector('#public-project-editor'),list=document.querySelector('#public-project-list'),message=document.querySelector('#public-project-list-message'),feedback=document.querySelector('#public-project-feedback');
 const labels={planejamento:'Em planejamento',desenvolvimento:'Em desenvolvimento',atividade:'Em atividade',concluido:'Concluído',pausado:'Pausado'};
 let projects=[],busy=false,uploading=false,dirty=false;
@@ -62,10 +63,9 @@ document.querySelector('#public-project-delete').onclick=()=>deleteProject(curre
 document.querySelector('#public-project-posts').onclick=()=>openPosts(current());
 document.querySelector('#public-project-cover-library').onchange=e=>{if(!e.target.value)return;field('capa').value=e.target.value;document.querySelector('#public-project-cover-file').value='';showCover(e.target.value);dirty=true;document.querySelector('#public-project-cover-feedback').textContent='Imagem da biblioteca selecionada. Salve o projeto para aplicar.';};
 document.querySelector('#public-project-cover-file').onchange=async e=>{
- const file=e.target.files[0],status=document.querySelector('#public-project-cover-feedback');if(!file)return;
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){status.textContent='Escolha JPG, PNG ou WebP com até 5 MB.';e.target.value='';return;}
- uploading=true;setBusy(false);status.textContent='Enviando a capa…';
- try{const d=await request('/api/admin/projetos-site/capa',{method:'POST',headers:{'Content-Type':file.type},body:file});field('capa').value=d.capa;document.querySelector('#public-project-cover-library').value='';showCover(d.capa);dirty=true;status.textContent='Capa enviada. Preencha a descrição da imagem e salve o projeto para aplicar.';}catch(error){status.textContent=error.message;e.target.value='';}finally{uploading=false;setBusy(false);}
+ const original=e.target.files[0],status=document.querySelector('#public-project-cover-feedback');if(!original)return;
+ uploading=true;setBusy(false);status.textContent='Preparando a capa…';
+ try{const file=await optimizeImage(original,{maxSide:1600});status.textContent='Enviando a capa ('+sizeLabel(original.size)+' → '+sizeLabel(file.size)+')…';const d=await request('/api/admin/projetos-site/capa',{method:'POST',headers:{'Content-Type':file.type},body:file});field('capa').value=d.capa;document.querySelector('#public-project-cover-library').value='';showCover(d.capa);dirty=true;status.textContent='Capa enviada e otimizada ('+sizeLabel(file.size)+'). Preencha a descrição da imagem e salve o projeto para aplicar.';}catch(error){status.textContent=error.message;e.target.value='';}finally{uploading=false;setBusy(false);}
 };
 field('capa_alt').addEventListener('input',()=>{document.querySelector('#public-project-cover-preview').alt=field('capa_alt').value||'Prévia da capa escolhida';});
 document.querySelector('#public-project-preview-button').onclick=()=>{

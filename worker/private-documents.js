@@ -4,7 +4,8 @@ const privateDocuments=/*PRIVATE_DOCUMENTS*/{};
 const institutionalStatute='institucional/estatuto-social.pdf';
 async function privateStoredStatute(env){
  if(!env.LOGIN_PATH||!env.BUCKET||privateDocuments['estatuto-social'])return null;
- const object=await env.BUCKET.head(institutionalStatute);
+ // A storage hiccup must not take the whole admin refresh down with it.
+ const object=await env.BUCKET.head(institutionalStatute).catch(()=>null);
  if(!object?.size)return null;
  return {id:'estatuto-social',titulo:'Estatuto social e modelo de ata',descricao:'Documento interno do Instituto.',nome:'Estatuto Social - Instituto Mais Amor.pdf',
   mime:'application/pdf',tamanho:object.size};
