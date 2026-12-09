@@ -150,7 +150,7 @@ async function crmRequestList(env,url){
  const groups={
   todos:'1=1',recebidos:"a.id IS NULL AND "+crmReceiptStage+"='novo'",
   pendentes:crmRequestStage+" NOT IN ('novo','arquivado','concluido')",
-  concluidos:crmRequestStage+"='concluido'",arquivados:crmRequestStage+"='arquivado'",
+  concluidos:crmRequestStage+" IN ('concluido','arquivado')",arquivados:crmRequestStage+"='arquivado'",
  };
  crmEnum(group,Object.keys(groups),'a fila');
  const filters=["(a.id IS NOT NULL OR "+crmSubmittedScope+")",groups[group]],args=[];
@@ -689,6 +689,42 @@ async function crmSaveCase(req,env,b,triageAccount=null){
  );
  const result=await env.DB.batch(stmts);if(triage)crmAssert(result[coreIndex]?.meta?.changes===1,'Este pedido já foi classificado ou saiu da fila. Atualize a lista.',409);crmAssert(!old||result[coreIndex]?.meta?.changes!==0,'Este apoio foi alterado durante o salvamento. Atualize a ficha.',409);return json({ok:true,id,cadastro_id:sourceID,pessoa_id:personID,atualizado_em:now});
 }
+// Encerrar sem apoio: fecha o acompanhamento com motivo, sem contar como atendimento realizado.
+const crmCloseReasons={sem_retorno:'Sem retorno da pessoa',desistiu:'A pessoa desistiu do pedido',fora_perfil:'Fora do perfil atendido pelo Instituto',outra_instituicao:'Atendido por outra instituição',duplicado:'Pedido duplicado',outro:'Outro motivo'};
+async function crmEndCase(req,env,b){
+ const row=await crmCaseCore(env,b.id);
+ crmAssert(!row.formulario_geral,'Registre o desfecho pela ficha do formulário.');
+ crmAssert(!['concluido','arquivado'].includes(row.etapa),'Este acompanhamento já está concluído ou encerrado.',409);
+ crmAssert(b.atualizado_em===row.atualizado_em,'O pedido foi atualizado. Reabra a ficha.',409);
+ const motivo=crmEnum(b.motivo,Object.keys(crmCloseReasons),'o motivo do encerramento');
+ const note=crmText(b.registro,600,'a observação do encerramento',motivo==='outro'?3:0);
+ crmAssert(!(await env.DB.prepare("SELECT 1 AS ok FROM crm_encaminhamentos WHERE apoio_id=? AND status IN ('aguardando','aceito') LIMIT 1").bind(row.id).first()),'Há um encaminhamento aguardando retorno. Registre o retorno ou cancele o encaminhamento antes de encerrar.',409);
+ const now=new Date(Math.max(Date.now(),Date.parse(row.atualizado_em)+1)).toISOString(),actor=req.headers.get('oai-authenticated-user-id');
+ const text='Acompanhamento encerrado sem apoio. Motivo: '+crmCloseReasons[motivo]+'.'+(note?' Observação: '+note:'');
+ const [change]=await env.DB.batch([
+  env.DB.prepare("UPDATE op_apoios SET etapa='arquivado',atualizado_em=? WHERE id=? AND atualizado_em=? AND etapa NOT IN ('concluido','arquivado')").bind(now,row.id,row.atualizado_em),
+  crmGuardedInsert(env,'crm_movimentos',['id','apoio_id','tipo','texto','ator','criado_em'],[crypto.randomUUID(),row.id,'crm_encerrar_sem_apoio',text,actor,now],'changes()=1'),
+  crmGuardedInsert(env,'auditoria',['id','ator','acao','registro_id','criado_em'],[crypto.randomUUID(),actor,'crm_encerrar_sem_apoio',row.id,now],'changes()=1'),
+ ]);
+ crmAssert(change.meta.changes===1,'O pedido mudou durante o encerramento. Atualize a ficha.',409);
+ return json({ok:true,id:row.id,atualizado_em:now});
+}
+// Reabrir: volta para Análise e pendências. Os apoios já registrados continuam valendo nos resultados.
+async function crmReopenCase(req,env,b){
+ const row=await crmCaseCore(env,b.id);
+ crmAssert(!row.formulario_geral,'Este formulário usa a ficha da Central de pedidos.');
+ crmAssert(['concluido','arquivado'].includes(row.etapa),'Este acompanhamento já está aberto.',409);
+ crmAssert(b.atualizado_em===row.atualizado_em,'O pedido foi atualizado. Reabra a ficha.',409);
+ const note=crmText(b.registro,600,'o motivo da reabertura',3);
+ const now=new Date(Math.max(Date.now(),Date.parse(row.atualizado_em)+1)).toISOString(),actor=req.headers.get('oai-authenticated-user-id');
+ const [change]=await env.DB.batch([
+  env.DB.prepare("UPDATE op_apoios SET etapa='em_analise',atualizado_em=? WHERE id=? AND atualizado_em=? AND etapa IN ('concluido','arquivado')").bind(now,row.id,row.atualizado_em),
+  crmGuardedInsert(env,'crm_movimentos',['id','apoio_id','tipo','texto','ator','criado_em'],[crypto.randomUUID(),row.id,'crm_reabrir_pedido','Acompanhamento reaberto. Motivo: '+note,actor,now],'changes()=1'),
+  crmGuardedInsert(env,'auditoria',['id','ator','acao','registro_id','criado_em'],[crypto.randomUUID(),actor,'crm_reabrir_pedido',row.id,now],'changes()=1'),
+ ]);
+ crmAssert(change.meta.changes===1,'O pedido mudou durante a reabertura. Atualize a ficha.',409);
+ return json({ok:true,id:row.id,atualizado_em:now});
+}
 async function crmSaveReferral(req,env,body){
  const id=crmID(body.id,'o encaminhamento')||crypto.randomUUID();
  const old=body.id?await crmRow(env,'crm_encaminhamentos',id,'Encaminhamento',true):null;
@@ -826,6 +862,6 @@ async function handleCrmAdmin(req,env,path,url=new URL(req.url)){
   }
   if(req.method!=='POST')return json({error:'Método não permitido.'},405);
   if(route==='ficha-recebida')return await crmReceipt(req,env,(await crmBody(req)).id);
-  const handlers={pessoas:crmSavePerson,vinculos:crmSaveLink,servicos:crmSaveService,'servicos/iniciais':crmStarterServices,unidades:crmSaveUnit,profissionais:crmSaveProfessional,casos:crmSaveCase,'casos/concluir':crmCloseCase,'formularios/andamento':crmProcessGeneral,'voluntarios/avaliar':crmReviewVolunteer,'voluntarios/area':crmSaveVolunteerArea,'voluntarios/cadastrar':crmCreateVolunteer,'voluntarios/documento':crmVolunteerDocument,encaminhamentos:crmSaveReferral,realizacoes:crmSaveRealization,tarefas:crmSaveTask};const handler=handlers[route];if(!handler)return json({error:'Ação do CRM não encontrada.'},404);return await handler(req,env,await crmBody(req));
+  const handlers={pessoas:crmSavePerson,vinculos:crmSaveLink,servicos:crmSaveService,'servicos/iniciais':crmStarterServices,unidades:crmSaveUnit,profissionais:crmSaveProfessional,casos:crmSaveCase,'casos/concluir':crmCloseCase,'casos/encerrar':crmEndCase,'casos/reabrir':crmReopenCase,'formularios/andamento':crmProcessGeneral,'voluntarios/avaliar':crmReviewVolunteer,'voluntarios/area':crmSaveVolunteerArea,'voluntarios/cadastrar':crmCreateVolunteer,'voluntarios/documento':crmVolunteerDocument,encaminhamentos:crmSaveReferral,realizacoes:crmSaveRealization,tarefas:crmSaveTask};const handler=handlers[route];if(!handler)return json({error:'Ação do CRM não encontrada.'},404);return await handler(req,env,await crmBody(req));
  }catch(error){if(error instanceof CrmInputError)return json({error:error.message},error.status);if(/UNIQUE constraint failed/i.test(error.message))return json({error:'Já existe um vínculo ou registro equivalente. Atualize a consulta antes de tentar novamente.'},409);if(/FOREIGN KEY constraint failed/i.test(error.message))return json({error:'Um dos registros relacionados mudou. Atualize a consulta e confira os vínculos.'},409);throw error;}
 }
