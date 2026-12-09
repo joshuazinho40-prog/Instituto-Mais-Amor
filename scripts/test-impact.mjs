@@ -112,3 +112,21 @@ console.log('PASS: cumulative public and admin totals, request classification an
  assert.ok(sum('pessoas')>=totals.pessoas);
  console.log('PASS: yearly transparency matches the cumulative criteria and exposes only aggregate numbers.');
 }
+{
+ // Campanhas com meta: só o admin cria; o site mostra só as ativas e dentro do prazo.
+ assert.deepEqual((await call('/api/campanhas',{headers:{}})).campanhas,[]);
+ await call('/api/admin/campanhas',{headers:{},expected:403});
+ let state=await call('/api/admin/campanhas');assert.equal(state.versao,'');
+ await call('/api/admin/campanhas',{body:{versao:'',titulo:'Cestas de Natal fictícias',descricao:'Teste.',unidade:'cestas',meta:0,alcancado:0,ativa:true},expected:400});
+ const created=await call('/api/admin/campanhas',{body:{versao:'',titulo:'Cestas de Natal fictícias',descricao:'Teste.',unidade:'cestas',meta:200,alcancado:50,ativa:true}});
+ await call('/api/admin/campanhas',{body:{versao:'',titulo:'Outra',unidade:'itens',meta:10,ativa:true},expected:409});
+ await call('/api/admin/campanhas',{body:{versao:created.versao,titulo:'Oculta fictícia',unidade:'itens',meta:10,alcancado:20,ativa:false}});
+ state=await call('/api/admin/campanhas');assert.equal(state.items.length,2);
+ const past=await call('/api/admin/campanhas',{body:{versao:state.versao,titulo:'Encerrada fictícia',unidade:'reais',meta:1000,alcancado:10,prazo:'2020-01-01',ativa:true}});
+ const pub=(await call('/api/campanhas',{headers:{}})).campanhas;
+ assert.equal(pub.length,1);assert.equal(pub[0].titulo,'Cestas de Natal fictícias');assert.equal(pub[0].percentual,25);assert.equal(pub[0].unidade_rotulo,'cestas básicas');
+ assert.equal(db.prepare("SELECT count(*) AS n FROM auditoria WHERE acao IN ('criar_campanha','atualizar_campanha')").get().n,3);
+ await call('/api/admin/campanhas/excluir',{body:{versao:past.versao,id:created.id}});
+ assert.equal((await call('/api/campanhas',{headers:{}})).campanhas.length,0);
+ console.log('PASS: donation campaigns are admin-only, versioned, audited, and public bars show only active campaigns within the deadline.');
+}

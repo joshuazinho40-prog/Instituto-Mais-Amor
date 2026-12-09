@@ -348,3 +348,12 @@ test('pedido de apoio é classificado e concluído com a entrega no PostgreSQL',
   assert.ok(atual.cadastros >= 1);
   assert.ok(atual.pessoas >= 1);
 });
+
+test('campanha com meta é salva no PostgreSQL e aparece no site', async () => {
+  const privateRoute = true;
+  const estado = await api('/api/admin/campanhas', {privateRoute});
+  const salvo = await api('/api/admin/campanhas', {privateRoute, body: {versao: estado.versao, titulo: 'Campanha fictícia', descricao: '', unidade: 'itens', meta: 40, alcancado: 10, ativa: true}});
+  await api('/api/admin/campanhas', {privateRoute, status: 409, body: {versao: estado.versao, titulo: 'Outra fictícia', unidade: 'itens', meta: 5, ativa: true}});
+  const {campanhas} = await api('/api/campanhas');
+  assert.equal(campanhas.find(c => c.id === salvo.id).percentual, 25);
+});

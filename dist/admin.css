@@ -21,3 +21,15 @@
 .crm-learning-flow{font-size:1rem;line-height:1.8}.crm-model-guide details>p,.crm-model-guide li{font-size:1rem;line-height:1.8}
 
 @media(min-width:1101px){.confirmed-overview>.metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Campanhas com meta */
+.campaign-list{display:grid;gap:14px;margin:14px 0}
+.campaign-card{border:1px solid #d5def0;border-radius:12px;padding:16px;background:#fff}
+.campaign-card h3{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.campaign-badge{font-size:11px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef1f6;color:#3a4a66}
+.campaign-badge.is-on{background:#dff3e4;color:#1f6b2e}
+.campaign-bar{height:12px;border-radius:999px;background:#e6edf8;overflow:hidden}
+.campaign-bar span{display:block;height:100%;background:#1f6b2e;border-radius:inherit}
+.campaign-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.campaign-form{border-top:1px solid #d5def0;margin-top:16px;padding-top:16px}
+.campaign-check{display:flex;align-items:center;gap:8px}
+.campaign-check input{width:auto}

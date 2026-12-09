@@ -10,6 +10,11 @@ export function prepareDoarPage() {
   let help = readFileSync('dist/como-ajudar.html', 'utf8');
   help = help.replace(/<li id="doar-pix-card" hidden>[\s\S]*?<\/li>/, '').replace('<li><h2>Doar itens</h2>', card + '<li><h2>Doar itens</h2>');
   help = help.replace(/<script type="module" src="pix-doacao\.js"><\/script>/g, '').replace('</body>', '<script type="module" src="pix-doacao.js"></script></body>');
+  const campaigns = '<section class="campanhas" id="campanhas-meta" hidden data-cine="static" aria-labelledby="campanhas-titulo"><h2 id="campanhas-titulo">Campanhas em andamento</h2><div class="campanhas-lista"></div></section>';
+  help = help.replace(/<section class="campanhas" id="campanhas-meta"[\s\S]*?<\/section>/g, '')
+    .replace('<ul class="portal-support-grid portal-help-grid">', campaigns + '<ul class="portal-support-grid portal-help-grid">');
+  help = help.replace(/<link rel="stylesheet" href="campanhas\.css">/g, '').replace('<link rel="stylesheet" href="portal.css">', '<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="campanhas.css">');
+  help = help.replace(/<script type="module" src="campanhas\.js"><\/script>/g, '').replace('</body>', '<script type="module" src="campanhas.js"></script></body>');
   writeFileSync('dist/como-ajudar.html', help);
 
   const description = 'Doe ao Instituto Mais Amor pelo Pix, com QR Code e código copia e cola. Confira o recebedor no aplicativo do seu banco antes de confirmar.';
@@ -36,7 +41,7 @@ export function publicPage({file, title, description, css, js, template, extraHe
     .replace(/(<meta property="og:url" data-ima content="[^"]*\/)como-ajudar\.html"/, '$1' + file + '"')
     .replace('<link rel="stylesheet" href="portal.css">', '<link rel="stylesheet" href="portal.css"><link rel="stylesheet" href="' + css + '">' + extraHead)
     .replace(/<main\b[\s\S]*<\/main>/, main.trim())
-    .replace(/<script type="module" src="(public-center|pix-doacao)\.js"><\/script>/g, '')
+    .replace(/<script type="module" src="(public-center|pix-doacao|campanhas)\.js"><\/script>/g, '').replace('<link rel="stylesheet" href="campanhas.css">', '')
     .replace('</body>', '<script type="module" src="' + js + '"></script></body>');
   writeFileSync('dist/' + file, page);
 }
