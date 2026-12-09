@@ -52,6 +52,14 @@ export function prepareAcompanharPage() {
     description: 'Acompanhe a etapa do seu pedido ao Instituto Mais Amor com o código recebido no envio do formulário.'});
   publicPage({file: 'transparencia-anual.html', title: 'Transparência: números por ano', css: 'transparencia-anual.css', js: 'transparencia-anual.js', template: 'transparencia-anual-main.html',
     description: 'Números do Instituto Mais Amor por ano: pedidos recebidos, pessoas apoiadas, cestas entregues, voluntários e ações realizadas.'});
+  publicPage({file: 'agenda.html', title: 'Agenda de ações', css: 'agenda.css', js: 'agenda.js', template: 'agenda-main.html',
+    description: 'Próximas ações do Instituto Mais Amor com inscrição de voluntários.'});
+  for (const name of ['voluntariado.html', 'como-ajudar.html']) {
+    let html = readFileSync('dist/' + name, 'utf8');
+    if (html.includes('data-ima-agenda')) continue;
+    html = html.replace(/(<h1>[^<]*<\/h1>\s*<p>[\s\S]*?<\/p>)/, '$1\n      <p class="portal-track" data-ima-agenda><a href="agenda.html">Veja a agenda de ações e inscreva-se</a></p>');
+    writeFileSync('dist/' + name, html);
+  }
   let impact = readFileSync('dist/impacto.html', 'utf8');
   if (!impact.includes('data-ima-transparencia')) {
     impact = impact.replace('<p>Resultados acumulados do trabalho do Instituto.</p>', '<p>Resultados acumulados do trabalho do Instituto.</p>\n  <p class="portal-track" data-ima-transparencia><a href="transparencia-anual.html">Ver os números separados por ano</a></p>');

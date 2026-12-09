@@ -357,3 +357,18 @@ test('campanha com meta é salva no PostgreSQL e aparece no site', async () => {
   const {campanhas} = await api('/api/campanhas');
   assert.equal(campanhas.find(c => c.id === salvo.id).percentual, 25);
 });
+
+test('agenda pública e inscrição de voluntário funcionam no PostgreSQL', async () => {
+  const privateRoute = true;
+  const data = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  const criar_id = require('node:crypto').randomUUID();
+  await api('/api/admin/operacao-calendario', {privateRoute, body: {criar_id, titulo: 'Ação fictícia PG', categoria: 'evento', data_local: data,
+    hora_local: '10:00', local: 'Local fictício', descricao: '', situacao: 'planejado', publico: true, vagas: 3}});
+  const {acoes} = await api('/api/agenda');
+  assert.equal(acoes.find(a => a.id === criar_id).vagas_restantes, 3);
+  const {protocolo} = await api('/api/agenda/inscricao', {status: 201, body: {acao_id: criar_id, nome: 'Pessoa fictícia', contato: 'pessoa@example.test', ciente: true}});
+  const depois = await api('/api/agenda');
+  assert.equal(depois.acoes.find(a => a.id === criar_id).vagas_restantes, 2);
+  const etapa = await api('/api/acompanhar', {body: {codigo: protocolo.slice(0, 8), contato: 'pessoa@example.test'}});
+  assert.equal(etapa.tipo, 'Inscrição de voluntariado');
+});

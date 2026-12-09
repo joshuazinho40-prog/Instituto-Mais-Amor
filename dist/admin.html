@@ -204,6 +204,12 @@
      <option value="cancelado">Cancelado</option>
     </select></label>
     <label class="calendar-wide">Detalhes (opcional)<textarea name="descricao" maxlength="1000" rows="3"></textarea></label>
+    <fieldset class="calendar-wide calendar-public"><legend>Agenda pública do site</legend>
+     <label class="calendar-public-check"><input type="checkbox" name="publico"> Mostrar esta ação no site, com inscrição de voluntários</label>
+     <label>Vagas para voluntários (0 = sem limite)<input name="vagas" type="number" min="0" max="500" step="1" inputmode="numeric" value="0"></label>
+     <p class="form-guidance">O título, a data, o horário, o local e os detalhes ficam visíveis para qualquer pessoa. Não use endereço de família nem dados pessoais. Só aparecem ações planejadas, de hoje em diante. As inscrições chegam na Central de pedidos como voluntariado.</p>
+     <p class="calendar-public-count" id="calendar-public-count"></p>
+    </fieldset>
     <p class="calendar-wide form-feedback" id="calendar-feedback" role="status"></p>
    </div>
    <div class="dialog-footer">

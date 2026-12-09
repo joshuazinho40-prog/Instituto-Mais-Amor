@@ -99,16 +99,18 @@ async function opsCalendar(env,month){
  const now = new Date(Date.now()-3*60*60*1000).toISOString().slice(0,10);
  const start = month+'-01', end = new Date(Date.UTC(+month.slice(0,4),+month.slice(5),1)).toISOString().slice(0,10);
  const rows = async (from,to) => {
-  const [sessions,records]=await Promise.all([
+  const [sessions,records,{map:publicMap}]=await Promise.all([
    opsAgendaRows(env,from,to),
-   env.DB.prepare('SELECT * FROM op_calendario WHERE data_local>=? AND data_local<? ORDER BY data_local,hora_local,id').bind(from,to).all()
+   env.DB.prepare('SELECT * FROM op_calendario WHERE data_local>=? AND data_local<? ORDER BY data_local,hora_local,id').bind(from,to).all(),
+   agendaPublicMap(env)
   ]);
+  const counts=await agendaSignupCounts(env,Object.keys(publicMap));
   return [
    ...sessions.map(row=>{
     const date = new Date(Date.parse(row.data_hora)-3*60*60*1000).toISOString();
     return {...row,categoria:'atendimento',titulo:row.tipo,data_local:date.slice(0,10),hora_local:date.slice(11,16)};
    }),
-   ...records.results
+   ...records.results.map(row=>({...row,publico:Object.hasOwn(publicMap,row.id),vagas:publicMap[row.id]?.vagas||0,inscritos:counts[row.id]||0}))
   ];
  };
  const todayEnd = new Date(Date.parse(now+'T00:00:00Z')+86400000).toISOString().slice(0,10);
@@ -146,6 +148,12 @@ async function opsSaveCalendar(req,env,body,id){
  const audit=opsAudit(env,req,'salvar_item_calendario',id,now,' WHERE changes()=1');
  const [result]=await env.DB.batch([statement,audit]);
  opsAssert(!body.id||result.meta.changes===1,'Este item foi alterado. Feche a ficha e abra novamente para ver a versão atual.',409);
+ if(body.publico!==undefined){
+  const publico=body.publico===true||body.publico==='on';
+  const vagas=body.vagas===undefined||body.vagas===''?0:Number(body.vagas);
+  opsAssert(Number.isInteger(vagas)&&vagas>=0&&vagas<=500,'Informe as vagas com um número de 0 a 500.');
+  await agendaSetPublic(env,id,publico,vagas);
+ }
  return json({ok:true,id});
 }
 
@@ -175,7 +183,60 @@ async function opsDeleteCalendarEntry(req,env,route){
  return json({ok:true,id});
 }
 
+// Agenda pública: a equipe marca itens do calendário para aparecer no site.
+// A marcação fica em configuracao_site ('agenda_publica'), sem coluna nova no banco.
+// Inscrições entram na Central como cadastro de voluntariado, com a ação nas respostas originais.
+const agendaFormVersion='agenda-acao-2026-12';
+async function agendaPublicMap(env){const row=await env.DB.prepare('SELECT dados,atualizado_em FROM configuracao_site WHERE id=?').bind('agenda_publica').first();let map={};try{map=row?JSON.parse(row.dados):{};}catch{map={};}return{map:map&&typeof map==='object'&&!Array.isArray(map)?map:{},versao:row?.atualizado_em||''};}
+async function agendaSetPublic(env,id,publico,vagas){
+ for(let attempt=0;attempt<3;attempt++){
+  const {map,versao}=await agendaPublicMap(env),now=new Date().toISOString();
+  if(publico)map[id]={vagas};else delete map[id];
+  const stmt=versao?env.DB.prepare('UPDATE configuracao_site SET dados=?,atualizado_em=? WHERE id=? AND atualizado_em=?').bind(JSON.stringify(map),now,'agenda_publica',versao):env.DB.prepare('INSERT INTO configuracao_site(id,dados,atualizado_em) VALUES(?,?,?) ON CONFLICT(id) DO NOTHING').bind('agenda_publica',JSON.stringify(map),now);
+  const result=await stmt.run();if(result?.meta?.changes)return;
+ }
+ throw new OpsInputError('A agenda pública mudou em outra tela. Tente salvar de novo.',409);
+}
+async function agendaSignupCounts(env,ids){
+ if(!ids.length)return{};
+ const rows=(await env.DB.prepare("SELECT dados_formulario FROM cadastros WHERE formulario_versao=? AND situacao<>'arquivado'").bind(agendaFormVersion).all()).results;
+ const counts={};for(const row of rows){try{const id=JSON.parse(row.dados_formulario).acao_agenda;if(ids.includes(id))counts[id]=(counts[id]||0)+1;}catch{}}
+ return counts;
+}
+async function agendaPublicItems(env){
+ const today=new Date(Date.now()-3*3600000).toISOString().slice(0,10);
+ const {map}=await agendaPublicMap(env),ids=Object.keys(map);if(!ids.length)return[];
+ const rows=(await env.DB.prepare("SELECT id,titulo,data_local,hora_local,local,descricao FROM op_calendario WHERE situacao='planejado' AND data_local>=? AND id IN ("+ids.map(()=>'?').join(',')+') ORDER BY data_local,hora_local,id LIMIT 30').bind(today,...ids).all()).results;
+ const counts=await agendaSignupCounts(env,rows.map(r=>r.id));
+ return rows.map(r=>{const vagas=map[r.id]?.vagas||0,inscritos=counts[r.id]||0;return{id:r.id,titulo:r.titulo,data:r.data_local,hora:r.hora_local,local:r.local,descricao:r.descricao,vagas,vagas_restantes:vagas?Math.max(0,vagas-inscritos):null};});
+}
+async function agendaSignup(req,env){
+ opsAssert(sameOrigin(req),'Origem não permitida.',403);
+ const raw=await req.text();opsAssert(raw.length<=3000,'Mensagem muito longa.',413);let b;try{b=JSON.parse(raw);}catch{b=null;}
+ opsAssert(b&&typeof b==='object','Envie dados válidos.');
+ if(b.website)return json({error:'Não foi possível enviar.'},400);
+ opsAssert(b.ciente===true,'Confirme a ciência de privacidade para se inscrever.');
+ const nome=opsText(b.nome,100,'o nome',2),contato=opsText(b.contato,150,'o contato',5),recado=opsText(b.mensagem??'',400,'o recado');
+ const email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contato),digits=contato.replace(/\D/g,'');
+ opsAssert(email||(/^\+?[\d\s()\-]{10,25}$/.test(contato)&&digits.length>=10&&digits.length<=15),'Informe um telefone com DDD ou um e-mail válido.');
+ opsAssert(typeof b.acao_id==='string'&&b.acao_id.length<=80,'Escolha uma ação da agenda.');
+ const item=(await agendaPublicItems(env)).find(i=>i.id===b.acao_id);
+ opsAssert(item,'Esta ação não está mais aberta para inscrição.',404);
+ opsAssert(item.vagas_restantes!==0,'As vagas desta ação já foram preenchidas. Veja outras datas na agenda.',409);
+ const bucket=Math.floor(Date.now()/600000),ip=req.headers.get('CF-Connecting-IP')||'unknown';
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('agenda:'+ip+':'+bucket));const key=Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+ const hit=await env.DB.prepare('INSERT INTO limites(chave,quantidade,expira_em) VALUES(?,1,?) ON CONFLICT(chave) DO UPDATE SET quantidade=limites.quantidade+1 RETURNING quantidade').bind(key,Date.now()+1200000).first();
+ opsAssert(hit.quantidade<=5,'Aguarde alguns minutos antes de enviar novamente.',429);
+ const id=crypto.randomUUID(),now=new Date().toISOString(),data=item.data.split('-').reverse().join('/');
+ const mensagem=('Inscrição para a ação "'+item.titulo+'" em '+data+(item.hora?' às '+item.hora:'')+'.'+(recado?' Recado: '+recado:'')).slice(0,600);
+ const answers={acao_titulo:item.titulo,acao_data:data,acao_hora:item.hora||'Não informado',acao_agenda:item.id};
+ await env.DB.prepare("INSERT INTO cadastros(id,tipo,nome,contato,organizacao,mensagem,situacao,notas,privacidade_versao,criado_em,atualizado_em,perfil,regiao,canal_retorno,horario_retorno,formulario_versao,dados_formulario) VALUES(?,'voluntariado',?,?,'',?,'novo','',?,?,?,'voluntario','',?,'',?,?)")
+  .bind(id,nome,contato,mensagem,'2026-12-07',now,now,email?'email':'whatsapp',agendaFormVersion,JSON.stringify(answers)).run();
+ return json({ok:true,protocolo:id},201);
+}
 async function handleOperationsPublic(req,env,path){
+ if(path==='/api/agenda'&&req.method==='GET')return json({acoes:await agendaPublicItems(env)});
+ if(path==='/api/agenda/inscricao'){if(req.method!=='POST')return json({error:'Método não permitido.'},405);try{return await agendaSignup(req,env);}catch(error){if(error instanceof OpsInputError)return json({error:error.message},error.status);throw error;}}
  if(path!=='/api/impacto-confirmado'||req.method!=='GET')return;
  try{const period=opsPeriod(new URL(req.url).searchParams.get('periodo')||opsMonth());return json({periodo:period,...await confirmedMetrics(env,period),criterio:'Somente atividades marcadas como realizadas. Cadastros distintos no período. Estes números não incluem bases manuais ou registros operacionais antigos.'});}catch(error){if(error instanceof OpsInputError)return json({error:error.message},error.status);throw error;}
 }

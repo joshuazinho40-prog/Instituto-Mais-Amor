@@ -71,7 +71,7 @@ export function initOperationsAdmin(){
       button.dataset.calendarItem=item.id;
       const hour=item.hora_local?node('time',item.hora_local):node('span','Sem horário','calendar-item-hour');
       if(item.hora_local)hour.dateTime=item.hora_local;
-      const detail=[categories[item.categoria],showState&&states[item.situacao],item.local,item.profissional_nome].filter(Boolean).join(' · ');
+      const detail=[categories[item.categoria],showState&&states[item.situacao],item.local,item.profissional_nome,item.publico&&('No site · '+(item.inscritos||0)+(item.vagas?' de '+item.vagas:'')+' inscritos')].filter(Boolean).join(' · ');
       button.append(hour,node('strong',item.titulo),node('small',detail));
       button.onclick=()=>item.categoria==='atendimento'?supportEditor.open(item):openEditor(item);
       li.append(button);
@@ -253,6 +253,8 @@ export function initOperationsAdmin(){
     form.reset();
     form.elements.data_local.value=selected;
     if(row)for(const name of ['titulo','categoria','data_local','hora_local','local','descricao','situacao'])form.elements[name].value=row[name];
+    form.elements.publico.checked=!!row?.publico;form.elements.vagas.value=String(row?.vagas||0);
+    $('#calendar-public-count').textContent=row?.publico?(row.inscritos===1?'1 pessoa inscrita até agora.':(row.inscritos||0)+' pessoas inscritas até agora.'):'';
     feedback.textContent='';
     $('#calendar-dialog-title').textContent=row?'Editar item da agenda':'Novo item da agenda';
     deleteItem.hidden=!row;
@@ -267,6 +269,7 @@ export function initOperationsAdmin(){
     event.preventDefault();
     if(saving)return;
     const values=Object.fromEntries(new FormData(form));
+    values.publico=form.elements.publico.checked;values.vagas=Number(form.elements.vagas.value||0);
     if(editing)Object.assign(values,{id:editing.id,versao:editing.versao});
     else values.criar_id=creationID;
     saving=true;

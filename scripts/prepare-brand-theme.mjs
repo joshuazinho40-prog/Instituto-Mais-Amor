@@ -68,6 +68,8 @@ export function prepareBrandTheme() {
     html = html.replace(/<a data-ima-rodape[^>]*>[^<]*<\/a>/g, '');
     html = html.replace('<a href="contato.html#official-contacts">Canais oficiais</a>',
       '<a href="contato.html#official-contacts">Canais oficiais</a><a data-ima-rodape href="transparencia-anual.html">Transparência</a><a data-ima-rodape href="acompanhar.html">Acompanhar pedido</a>');
+    html = html.replace('Participe</h2><a href="como-ajudar.html">Como ajudar</a><a href="voluntariado.html">Voluntariado</a>',
+      'Participe</h2><a href="como-ajudar.html">Como ajudar</a><a href="voluntariado.html">Voluntariado</a><a data-ima-rodape href="agenda.html">Agenda de ações</a>');
     // Sem peças decorativas sobre a foto do topo.
     html = html.replace(/<div class="marca-pecas"[\s\S]*?<\/svg><\/div>/, '');
     // Endereço oficial da página, dados estruturados e resumo para ferramentas de IA.

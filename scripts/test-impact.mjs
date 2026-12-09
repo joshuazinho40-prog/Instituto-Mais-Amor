@@ -130,3 +130,30 @@ console.log('PASS: cumulative public and admin totals, request classification an
  assert.equal((await call('/api/campanhas',{headers:{}})).campanhas.length,0);
  console.log('PASS: donation campaigns are admin-only, versioned, audited, and public bars show only active campaigns within the deadline.');
 }
+{
+ // Agenda pública: só itens marcados, planejados e futuros; inscrição vira cadastro de voluntariado.
+ const future=new Date(Date.now()+10*86400000).toISOString().slice(0,10),pastDay='2020-01-10';
+ const make=async(titulo,data_local,extra={})=>{const criar_id=crypto.randomUUID();await call('/api/admin/operacao-calendario',{body:{criar_id,titulo,categoria:'evento',data_local,hora_local:'09:00',local:'Praça fictícia',descricao:'Ação fictícia.',situacao:'planejado',...extra}});return criar_id;};
+ const open=await make('Mutirão fictício',future,{publico:true,vagas:2});
+ await make('Reunião interna fictícia',future,{publico:false});
+ await make('Ação passada fictícia',pastDay,{publico:true,vagas:0});
+ let acoes=(await call('/api/agenda',{headers:{}})).acoes;
+ assert.deepEqual(acoes.map(a=>a.titulo),['Mutirão fictício']);assert.equal(acoes[0].vagas_restantes,2);
+ const signup=async(body,ip='203.0.113.5')=>{const r=await worker.fetch(new Request(origin+'/api/agenda/inscricao',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','CF-Connecting-IP':ip},body:JSON.stringify(body)}),env);return{status:r.status,body:await r.json()};};
+ const base={acao_id:open,nome:'Voluntária Fictícia',contato:'voluntaria@example.org',mensagem:'Levo luvas.',ciente:true};
+ assert.equal((await signup({...base,ciente:false})).status,400);
+ assert.equal((await signup({...base,acao_id:'nao-existe'})).status,404);
+ const ok=await signup(base);assert.equal(ok.status,201);
+ const row=db.prepare('SELECT * FROM cadastros WHERE id=?').get(ok.body.protocolo);
+ assert.equal(row.tipo,'voluntariado');assert.equal(row.situacao,'novo');assert.match(row.mensagem,/Mutirão fictício/);assert.match(row.mensagem,/Levo luvas/);
+ assert.equal(JSON.parse(row.dados_formulario).acao_agenda,open);
+ assert.equal((await signup({...base,nome:'Outra Pessoa',contato:'(61) 98888-2222'},'203.0.113.6')).status,201);
+ acoes=(await call('/api/agenda',{headers:{}})).acoes;assert.equal(acoes[0].vagas_restantes,0);
+ assert.equal((await signup({...base,nome:'Terceira'},'203.0.113.7')).status,409);
+ assert.ok(!JSON.stringify(acoes).includes('Voluntária'));
+ const month=future.slice(0,7),cal=await call('/api/admin/operacao-agenda?mes='+month);const item=cal.items.find(i=>i.id===open);
+ assert.equal(item.publico,true);assert.equal(item.inscritos,2);
+ await call('/api/admin/operacao-calendario',{body:{id:open,versao:item.versao,titulo:item.titulo,categoria:'evento',data_local:future,hora_local:'09:00',local:item.local,descricao:item.descricao,situacao:'planejado',publico:false}});
+ assert.equal((await call('/api/agenda',{headers:{}})).acoes.length,0);
+ console.log('PASS: public agenda lists only marked future actions, signups enter the volunteer inbox, respect slots and expose no personal data.');
+}
