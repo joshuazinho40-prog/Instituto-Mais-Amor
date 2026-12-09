@@ -216,3 +216,12 @@ main p a:not(.button),main li a:not(.button){text-decoration:underline;text-unde
 .ima-blue-site main :is(.portal-label, .eyebrow, .section-kicker, .intake-kicker) { font-weight: 800; }
 /* Botões e links-botão não usam o halo (têm fundo próprio). */
 .ima-blue-site main :is(.portal-button, .button, button) { text-shadow: none !important; }
+
+/* Página Mídia e imprensa. */
+.ima-blue-site main .media-video-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+.ima-blue-site main .media-video { margin: 0; max-width: 520px; justify-self: center; width: 100%; }
+.ima-blue-site main .media-video video { width: 100%; height: auto; display: block; border-radius: 16px; background: #0B2A5B; }
+.ima-blue-site main .media-note { font-size: .95rem; margin-top: 18px; }
+.ima-blue-site main .media-press { margin-top: 24px; }
+.ima-blue-site main .media-press .card a:not(.text-link) { color: var(--tc-accent) !important; text-decoration: underline; overflow-wrap: anywhere; }
+@media (max-width: 900px) { .ima-blue-site main .media-video-grid { grid-template-columns: 1fr; gap: 24px; } }
