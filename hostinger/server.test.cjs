@@ -332,6 +332,7 @@ test('ficha de acompanhamento: encerrar sem apoio e reabrir com histórico', asy
   assert.equal(ficha.item.etapa, 'em_analise');
   assert.ok(ficha.historico.some(row => /reaberto\. Motivo: A família voltou/.test(row.texto)));
   assert.ok((await api('/api/admin/crm/pedidos?fila=pendentes', {privateRoute})).items.some(row => row.id === id));
+});
 
 test('arquivo ausente no Supabase (HEAD 400) não derruba a lista de documentos', async () => {
   const {privateBucket} = require('./storage.cjs');
