@@ -1654,5 +1654,25 @@
       "matches_source_after_host_adapter": true,
       "expected_sha256": "85e4844bf57d0d81c35571e703cd638d4f19bd51146ccf8c3f70d12db92f5371"
     }
-  ]
+  ],
+  "subsequent_auth_update": {
+    "source_commit": "ec28da7be766c9abf23720fc3fe16bfd2ce398cf",
+    "checked_at": "2026-12-11T17:49:16.680346+00:00",
+    "reason": "A publicação passou a exibir recuperação de senha depois da primeira captura; a primeira captura está preservada.",
+    "login_capture": {
+      "path": "/entrar",
+      "captured_file": "paginas/entrar-atualizado.html",
+      "sha256": "8bb40b8cf1ea25715c26fbe73f8a4895757c9790634722bd5e61cbf9505e47e0",
+      "size": 863
+    },
+    "browser_observation": {
+      "url": "https://istitutomaisamor.com/entrar/recuperar",
+      "heading": "Esqueci minha senha",
+      "fields": [
+        "E-mail"
+      ],
+      "button": "Enviar link"
+    },
+    "limits": "Não houve envio de recuperação real nem confirmação de entrega de e-mail. A captura HTTP da página de recuperação sofreu timeout de rede; a verificação dessa página foi feita no navegador."
+  }
 }

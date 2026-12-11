@@ -34,6 +34,20 @@ function associateSession({supabaseUrl, publishableKey, ownerEmail, ownerId, req
       if (!validUser(data.user) || typeof data.access_token !== 'string') return null;
       return {token: data.access_token, expires: Math.min(Number(data.expires_in) || 0, 3600)};
     },
+    // Pede ao Supabase o e-mail com o link para criar uma nova senha.
+    async recover(email, redirectTo) {
+      const response = await authCall('recover?redirect_to=' + encodeURIComponent(redirectTo), {method: 'POST', data: {email}});
+      if (response.status === 429) return {limited: true};
+      return {ok: response.ok};
+    },
+    // Troca a senha com o acesso temporário que chega no link do e-mail.
+    async newPassword(token, password) {
+      const response = await authCall('user', {method: 'PUT', token, data: {password}});
+      if (response.status === 429) return {limited: true};
+      if (response.status === 422) return {weak: true};
+      if (!response.ok) return null;
+      return validUser(await response.json()) ? {ok: true} : null;
+    },
     async user(req) {
       const token = req.headers.cookie?.match(/(?:^|;\s*)__Host-ima=([A-Za-z0-9_.-]+)(?:;|$)/)?.[1];
       if (!token || token.length > 3800) return null;
@@ -55,9 +69,58 @@ function showLogin(res, returnTo, message = '', status = 200) {
     '<input name="destino" type="hidden" value="' + returnTo + '">' +
     '<p><label for="email">E-mail</label><br><input id="email" name="email" type="email" autocomplete="username" maxlength="254" required></p>' +
     '<p><label for="senha">Senha</label><br><input id="senha" name="senha" type="password" autocomplete="current-password" maxlength="128" required></p>' +
-    '<button type="submit">Entrar</button></form></main></body></html>'
+    '<button type="submit">Entrar</button></form>' +
+    '<p><a href="' + recoverPage + '">Esqueci minha senha</a></p></main></body></html>'
   );
 }
+
+const recoverPage = loginPage + '/recuperar';
+const newPasswordPage = loginPage + '/nova-senha';
+
+function page(res, title, body, status = 200) {
+  return res.status(status).set('X-Robots-Tag', 'noindex, nofollow').type('html').send(
+    '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + title + ' | Instituto Mais Amor</title><link rel="stylesheet" href="/equipe.css"></head>' +
+    '<body><main class="team-shell" style="max-width:30rem;margin:4rem auto;padding:1.5rem">' +
+    '<a href="/">Instituto Mais Amor</a>' + body + '</main></body></html>'
+  );
+}
+
+function showRecover(res, message = '', status = 200) {
+  return page(res, 'Recuperar senha', '<h1>Esqueci minha senha</h1>' +
+    (message ? '<p role="alert">' + message + '</p>' : '<p>Informe o e-mail da equipe. Vamos enviar um link para você criar uma nova senha.</p>') +
+    '<form method="post" action="' + recoverPage + '">' +
+    '<p><label for="email">E-mail</label><br><input id="email" name="email" type="email" autocomplete="username" maxlength="254" required></p>' +
+    '<button type="submit">Enviar link</button></form>' +
+    '<p><a href="' + loginPage + '">Voltar para o login</a></p>', status);
+}
+
+function showNewPassword(res, message = '', status = 200, token = '') {
+  return page(res, 'Nova senha', '<h1>Criar nova senha</h1>' +
+    '<p id="aviso-link" role="alert"' + (message ? '' : ' hidden') + '>' + message + '</p>' +
+    '<form id="form-nova-senha" method="post" action="' + newPasswordPage + '">' +
+    '<input id="token" name="token" type="hidden" value="' + token + '">' +
+    '<p><label for="senha">Nova senha (mínimo de 8 caracteres)</label><br><input id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></p>' +
+    '<p><label for="confirmacao">Repita a nova senha</label><br><input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></p>' +
+    '<button type="submit">Salvar nova senha</button></form>' +
+    '<p><a href="' + recoverPage + '">Pedir outro link</a></p>' +
+    '<script src="' + newPasswordPage + '.js"></script>', status);
+}
+
+// O Supabase devolve o acesso temporário depois do # do endereço, que não chega ao servidor.
+// Este script copia esse acesso para o formulário e limpa o endereço.
+const newPasswordScript = `(function(){
+var dados=new URLSearchParams(location.hash.slice(1));
+var aviso=document.getElementById('aviso-link'),token=document.getElementById('token');
+if(location.hash)history.replaceState(null,'',location.pathname);
+if(dados.get('access_token')&&dados.get('type')==='recovery'){token.value=dados.get('access_token');return;}
+if(token.value)return;
+if(!aviso.hidden)return;
+aviso.textContent=dados.get('error')?'Este link expirou ou já foi usado. Peça um novo link.':'Abra esta página pelo link que chegou no seu e-mail.';
+aviso.hidden=false;
+document.getElementById('form-nova-senha').hidden=true;
+})();`;
 
 function authRoutes(app, session, origin, parseBody) {
   const cookie = {httpOnly: true, secure: true, sameSite: 'lax', path: '/'};
@@ -74,6 +137,38 @@ function authRoutes(app, session, origin, parseBody) {
     if (result?.limited) return showLogin(res, returnTo, 'Aguarde alguns minutos antes de tentar novamente.', 429);
     if (!result?.expires) return showLogin(res, returnTo, 'Confira o e-mail e a senha.', 401);
     return res.cookie(cookieName, result.token, {...cookie, maxAge: result.expires * 1000}).redirect(303, returnTo);
+  });
+  app.get(recoverPage, (_req, res) => showRecover(res));
+  app.post(recoverPage, parseBody, async (req, res) => {
+    if (req.get('Origin') !== origin) return res.sendStatus(403);
+    const email = req.body?.email;
+    if (typeof email !== 'string' || !email.includes('@') || email.length > 254) {
+      return showRecover(res, 'Confira o e-mail digitado.', 400);
+    }
+    const result = await session.recover(email.trim().toLowerCase(), origin + newPasswordPage);
+    if (result?.limited) return showRecover(res, 'Aguarde alguns minutos antes de pedir outro link.', 429);
+    // A mesma resposta para e-mail cadastrado ou não, para não revelar quem faz parte da equipe.
+    return showRecover(res, 'Se este e-mail fizer parte da equipe, o link chega em alguns minutos. Confira também a caixa de spam.');
+  });
+  app.get(newPasswordPage, (_req, res) => showNewPassword(res));
+  app.get(newPasswordPage + '.js', (_req, res) => res.type('application/javascript').set('Cache-Control', 'no-cache').send(newPasswordScript));
+  app.post(newPasswordPage, parseBody, async (req, res) => {
+    if (req.get('Origin') !== origin) return res.sendStatus(403);
+    const {token, senha, confirmacao} = req.body || {};
+    if (typeof token !== 'string' || !/^[A-Za-z0-9_.-]{20,3800}$/.test(token)) {
+      return showNewPassword(res, 'Este link expirou ou já foi usado. Peça um novo link.', 400);
+    }
+    if (typeof senha !== 'string' || senha.length < 8 || senha.length > 128) {
+      return showNewPassword(res, 'A senha precisa ter de 8 a 128 caracteres.', 400, token);
+    }
+    if (senha !== confirmacao) {
+      return showNewPassword(res, 'As duas senhas ficaram diferentes. Digite de novo.', 400, token);
+    }
+    const result = await session.newPassword(token, senha);
+    if (result?.limited) return showNewPassword(res, 'Aguarde alguns minutos antes de tentar novamente.', 429, token);
+    if (result?.weak) return showNewPassword(res, 'Essa senha é fácil de adivinhar. Escolha outra.', 400, token);
+    if (!result?.ok) return showNewPassword(res, 'Este link expirou ou já foi usado. Peça um novo link.', 401);
+    return showLogin(res, '/admin', 'Senha alterada. Entre com a nova senha.');
   });
   app.post('/sair', (req, res) => {
     if (req.get('Origin') !== origin) return res.sendStatus(403);
