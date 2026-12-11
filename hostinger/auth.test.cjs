@@ -42,6 +42,14 @@ test('a página de login mostra o link para recuperar a senha', async () => {
   assert.match((await call('GET', '/entrar')).text, /href="\/entrar\/recuperar">Esqueci minha senha/);
 });
 
+test('login desvia o retorno da recuperação para a tela de nova senha', async () => {
+  const {call} = setup();
+  assert.match((await call('GET', '/entrar')).text, /<script src="\/entrar\.js"><\/script>/);
+  const script = (await call('GET', '/entrar.js')).text;
+  assert.match(script, /type'\)==='recovery'/);
+  assert.match(script, /location\.replace\('\/entrar\/nova-senha'\+location\.hash\)/);
+});
+
 test('pedir link envia o e-mail com o endereço de volta do próprio site e não revela a equipe', async () => {
   const {call, calls} = setup();
   const page = await call('POST', '/entrar/recuperar', {body: {email: ' Owner@Example.test '}});

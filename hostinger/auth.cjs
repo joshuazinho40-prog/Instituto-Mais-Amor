@@ -70,7 +70,8 @@ function showLogin(res, returnTo, message = '', status = 200) {
     '<p><label for="email">E-mail</label><br><input id="email" name="email" type="email" autocomplete="username" maxlength="254" required></p>' +
     '<p><label for="senha">Senha</label><br><input id="senha" name="senha" type="password" autocomplete="current-password" maxlength="128" required></p>' +
     '<button type="submit">Entrar</button></form>' +
-    '<p><a href="' + recoverPage + '">Esqueci minha senha</a></p></main></body></html>'
+    '<p><a href="' + recoverPage + '">Esqueci minha senha</a></p></main>' +
+    '<script src="' + loginPage + '.js"></script></body></html>'
   );
 }
 
@@ -122,9 +123,20 @@ aviso.hidden=false;
 document.getElementById('form-nova-senha').hidden=true;
 })();`;
 
+// Link de recuperação enviado pelo painel do Supabase volta para a tela de login
+// (endereço do site configurado lá), com o acesso temporário depois do #.
+// Sem este desvio, a pessoa cai no login normal e nunca cria a nova senha.
+const loginScript = `(function(){
+var dados=new URLSearchParams(location.hash.slice(1));
+if((dados.get('access_token')&&dados.get('type')==='recovery')||dados.get('error')){
+location.replace('${newPasswordPage}'+location.hash);
+}
+})();`;
+
 function authRoutes(app, session, origin, parseBody) {
   const cookie = {httpOnly: true, secure: true, sameSite: 'lax', path: '/'};
   app.get(loginPage, (req, res) => showLogin(res, destination(req.query.return_to)));
+  app.get(loginPage + '.js', (_req, res) => res.type('application/javascript').set('Cache-Control', 'no-cache').send(loginScript));
   app.post(loginPage, parseBody, async (req, res) => {
     const returnTo = destination(req.body?.destino);
     if (req.get('Origin') !== origin) return res.sendStatus(403);
