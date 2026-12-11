@@ -164,19 +164,26 @@ function authRoutes(app, session, origin, parseBody) {
   });
   app.get(newPasswordPage, (_req, res) => showNewPassword(res));
   app.get(newPasswordPage + '.js', (_req, res) => res.type('application/javascript').set('Cache-Control', 'no-cache').send(newPasswordScript));
+  // Registra só o motivo da recusa, sem e-mail, senha ou acesso, para entender falhas pelo log da Hostinger.
+  const refuse = reason => console.log('Nova senha não salva: ' + reason);
   app.post(newPasswordPage, parseBody, async (req, res) => {
-    if (req.get('Origin') !== origin) return res.sendStatus(403);
+    if (req.get('Origin') !== origin) { refuse('origem diferente do site'); return res.sendStatus(403); }
     const {token, senha, confirmacao} = req.body || {};
     if (typeof token !== 'string' || !/^[A-Za-z0-9_.-]{20,3800}$/.test(token)) {
+      refuse(token ? 'acesso do link em formato inesperado' : 'página aberta sem o acesso do link');
       return showNewPassword(res, 'Este link expirou ou já foi usado. Peça um novo link.', 400);
     }
     if (typeof senha !== 'string' || senha.length < 8 || senha.length > 128) {
+      refuse('tamanho da senha');
       return showNewPassword(res, 'A senha precisa ter de 8 a 128 caracteres.', 400, token);
     }
     if (senha !== confirmacao) {
+      refuse('senhas diferentes');
       return showNewPassword(res, 'As duas senhas ficaram diferentes. Digite de novo.', 400, token);
     }
     const result = await session.newPassword(token, senha);
+    if (!result?.ok) refuse(result?.limited ? 'limite do Supabase' : result?.weak ? 'senha fraca' : 'Supabase recusou o acesso do link');
+    else console.log('Nova senha salva.');
     if (result?.limited) return showNewPassword(res, 'Aguarde alguns minutos antes de tentar novamente.', 429, token);
     if (result?.weak) return showNewPassword(res, 'Essa senha é fácil de adivinhar. Escolha outra.', 400, token);
     if (!result?.ok) return showNewPassword(res, 'Este link expirou ou já foi usado. Peça um novo link.', 401);
