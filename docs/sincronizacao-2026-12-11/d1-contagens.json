@@ -1,0 +1,287 @@
+{
+  "project_id": "appgprj_6aedf46d381081919fa001194da091f0",
+  "origin": "https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site",
+  "binding": "DB",
+  "source_commit": "4eabaf6667576e2801abc3d473a43163c240aef1",
+  "sites_version": 55,
+  "started_at": "2026-12-11T17:17:47.399Z",
+  "finished_at": "2026-12-11T17:19:39.584Z",
+  "method": "Leitura paginada ao vivo pelo Sites. Sem linhas omitidas. Tabelas lidas em momentos distintos; não é dump transacional.",
+  "total_tables": 38,
+  "total_rows": 209,
+  "tables": {
+    "acoes": {
+      "count": 2,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:17:48.345Z"
+    },
+    "acoes_fotos": {
+      "count": 2,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:17:48.355Z"
+    },
+    "anexos": {
+      "count": 0,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:17:48.362Z"
+    },
+    "auditoria": {
+      "count": 87,
+      "complete": true,
+      "pages": 4,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:17:50.824Z"
+    },
+    "cadastros": {
+      "count": 11,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:17:48.400Z"
+    },
+    "configuracao_site": {
+      "count": 0,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:17:48.400Z"
+    },
+    "crm_apoio_detalhes": {
+      "count": 5,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:17:48.340Z"
+    },
+    "crm_cadastro_pessoas": {
+      "count": 2,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:17:48.333Z"
+    },
+    "crm_disponibilidades": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.645Z"
+    },
+    "crm_encaminhamentos": {
+      "count": 0,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.653Z"
+    },
+    "crm_familia_membros": {
+      "count": 0,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.645Z"
+    },
+    "crm_movimentos": {
+      "count": 25,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.677Z"
+    },
+    "crm_pessoa_contatos": {
+      "count": 2,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.716Z"
+    },
+    "crm_pessoas": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.635Z"
+    },
+    "crm_profissional_servicos": {
+      "count": 2,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.619Z"
+    },
+    "crm_realizacoes": {
+      "count": 6,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.684Z"
+    },
+    "crm_servicos": {
+      "count": 18,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.741Z"
+    },
+    "crm_tarefas": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:02.670Z"
+    },
+    "crm_unidade_servicos": {
+      "count": 3,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.622Z"
+    },
+    "crm_unidades": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.636Z"
+    },
+    "equipe_acessos": {
+      "count": 0,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.575Z"
+    },
+    "impacto_parcerias": {
+      "count": 2,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.616Z"
+    },
+    "impacto_publicacoes": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.590Z"
+    },
+    "limites": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.581Z"
+    },
+    "op_agenda": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.610Z"
+    },
+    "op_agenda_voluntarios": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.813Z"
+    },
+    "op_apoios": {
+      "count": 10,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.630Z"
+    },
+    "op_calendario": {
+      "count": 0,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:14.576Z"
+    },
+    "op_familias": {
+      "count": 0,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.236Z"
+    },
+    "op_profissionais": {
+      "count": 3,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.284Z"
+    },
+    "op_voluntarios": {
+      "count": 3,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.226Z"
+    },
+    "projetos_capas": {
+      "count": 10,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.238Z"
+    },
+    "projetos_gestao": {
+      "count": 0,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.335Z"
+    },
+    "projetos_publicos": {
+      "count": 3,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.340Z"
+    },
+    "registros_operacionais": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.584Z"
+    },
+    "site_configuracoes": {
+      "count": 3,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.215Z"
+    },
+    "site_media": {
+      "count": 1,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.238Z"
+    },
+    "voluntario_documentos": {
+      "count": 0,
+      "complete": true,
+      "pages": 1,
+      "values_complete": true,
+      "checked_at": "2026-12-11T17:19:39.194Z"
+    }
+  },
+  "r2": {
+    "binding": "BUCKET",
+    "total_objects": null,
+    "complete_export": false,
+    "referenced_objects": 11,
+    "reason": "Sem capacidade de listar o bucket completo pela conexão disponível. Dez entradas em projetos_capas e uma em site_media."
+  }
+}

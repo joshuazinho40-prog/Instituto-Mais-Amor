@@ -1,0 +1,1658 @@
+{
+  "origin": "https://istitutomaisamor.com",
+  "source_commit": "752819596bffe4f6be5dbba279551230ab167c40",
+  "started_at": "2026-12-11T17:29:28.478246+00:00",
+  "finished_at": "2026-12-11T17:32:32.380725+00:00",
+  "scope": "Public responses and source asset comparison; authenticated backend code is not retrievable over public HTTP.",
+  "items": [
+    {
+      "path": "/",
+      "url": "https://istitutomaisamor.com/",
+      "status": 200,
+      "size": 16072,
+      "sha256": "76e8a6e0d9044a9c643f74e98466360e2c01ff347696ab8dd38ab4c137a2f9e7",
+      "captured_at": "2026-12-11T17:29:39.773146+00:00",
+      "captured_file": "paginas/index-publicado.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/acessibilidade.html",
+      "url": "https://istitutomaisamor.com/acessibilidade.html",
+      "status": 200,
+      "size": 7035,
+      "sha256": "794da043d93ebb1c90cc14892ca242f3ee09efc27622ebfc7535689ddec387c1",
+      "captured_at": "2026-12-11T17:29:38.919958+00:00",
+      "captured_file": "paginas/acessibilidade.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/acoes-admin.js",
+      "url": "https://istitutomaisamor.com/acoes-admin.js",
+      "status": 200,
+      "size": 2034,
+      "sha256": "69c70dc8bd1971a9a28387cd8d7002d06c380b0e62226804701499388ad5eb13",
+      "captured_at": "2026-12-11T17:29:38.649365+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "69c70dc8bd1971a9a28387cd8d7002d06c380b0e62226804701499388ad5eb13"
+    },
+    {
+      "path": "/acoes.html",
+      "url": "https://istitutomaisamor.com/acoes.html",
+      "status": 200,
+      "size": 5933,
+      "sha256": "0d97563b3c77959f7cf7a8028a05570d27708a079dfca914e1cb2e48ff25c7ac",
+      "captured_at": "2026-12-11T17:29:39.553474+00:00",
+      "captured_file": "paginas/acoes.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/acolhimento.html",
+      "url": "https://istitutomaisamor.com/acolhimento.html",
+      "status": 200,
+      "size": 23854,
+      "sha256": "ef0de70994fd1743e470ea2afb4dd52f6b325c0b509df33213fe88dfe6ae5f4d",
+      "captured_at": "2026-12-11T17:29:38.872699+00:00",
+      "captured_file": "paginas/acolhimento.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/acompanhar.css",
+      "url": "https://istitutomaisamor.com/acompanhar.css",
+      "status": 200,
+      "size": 3230,
+      "sha256": "5f86b1b9cbad285c2cbd1dad102276b72f5b132c34583d11a13f07d390c2ae05",
+      "captured_at": "2026-12-11T17:29:43.673389+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "5f86b1b9cbad285c2cbd1dad102276b72f5b132c34583d11a13f07d390c2ae05"
+    },
+    {
+      "path": "/acompanhar.html",
+      "url": "https://istitutomaisamor.com/acompanhar.html",
+      "status": 200,
+      "size": 8075,
+      "sha256": "ad1028be5aaead299b548361c3663bc2d7e0b8f8b690a602e2420da8c8439f0b",
+      "captured_at": "2026-12-11T17:29:43.665249+00:00",
+      "captured_file": "paginas/acompanhar.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/acompanhar.js",
+      "url": "https://istitutomaisamor.com/acompanhar.js",
+      "status": 200,
+      "size": 2696,
+      "sha256": "e5417399b30469dac021fa7a0e0a29f6fd80ccb876575620e3875fe2a9de6bca",
+      "captured_at": "2026-12-11T17:29:43.949262+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "e5417399b30469dac021fa7a0e0a29f6fd80ccb876575620e3875fe2a9de6bca"
+    },
+    {
+      "path": "/admin-center.js",
+      "url": "https://istitutomaisamor.com/admin-center.js",
+      "status": 200,
+      "size": 28961,
+      "sha256": "62eb8be8c151ab0e359d4a085d1133e6451043a937a9f4597fc2c18c96b3e7cb",
+      "captured_at": "2026-12-11T17:29:43.940608+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "62eb8be8c151ab0e359d4a085d1133e6451043a937a9f4597fc2c18c96b3e7cb"
+    },
+    {
+      "path": "/admin-overview.js",
+      "url": "https://istitutomaisamor.com/admin-overview.js",
+      "status": 200,
+      "size": 5806,
+      "sha256": "de4701a5d7517c76275c598b67118087afeef5536b36c148f2e83cd22e3c706b",
+      "captured_at": "2026-12-11T17:29:43.953218+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "de4701a5d7517c76275c598b67118087afeef5536b36c148f2e83cd22e3c706b"
+    },
+    {
+      "path": "/admin-records.js",
+      "url": "https://istitutomaisamor.com/admin-records.js",
+      "status": 200,
+      "size": 8975,
+      "sha256": "283053b15b0b0a426c883d15ff8e43a9b6e65171295b6750e103f2ec1b0bcf2d",
+      "captured_at": "2026-12-11T17:29:48.633409+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "283053b15b0b0a426c883d15ff8e43a9b6e65171295b6750e103f2ec1b0bcf2d"
+    },
+    {
+      "path": "/admin.css",
+      "url": "https://istitutomaisamor.com/admin.css",
+      "status": 200,
+      "size": 25138,
+      "sha256": "c0c28c6cbef77da3d18f1d8e6c4073102bfb8b74887699f790c00416200d3ca7",
+      "captured_at": "2026-12-11T17:29:48.823451+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "c0c28c6cbef77da3d18f1d8e6c4073102bfb8b74887699f790c00416200d3ca7"
+    },
+    {
+      "path": "/admin.js",
+      "url": "https://istitutomaisamor.com/admin.js",
+      "status": 200,
+      "size": 3952,
+      "sha256": "999f258dbbdeb1ce1896b0493bd65d4c1573c31f2cd2c47170049f70cc7aaccf",
+      "captured_at": "2026-12-11T17:29:48.773696+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "999f258dbbdeb1ce1896b0493bd65d4c1573c31f2cd2c47170049f70cc7aaccf"
+    },
+    {
+      "path": "/agenda.css",
+      "url": "https://istitutomaisamor.com/agenda.css",
+      "status": 200,
+      "size": 3186,
+      "sha256": "b9bec7c9b881ab237c0a2b98145841d851963e72976af38f7439746658a067c7",
+      "captured_at": "2026-12-11T17:29:48.607884+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "b9bec7c9b881ab237c0a2b98145841d851963e72976af38f7439746658a067c7"
+    },
+    {
+      "path": "/agenda.html",
+      "url": "https://istitutomaisamor.com/agenda.html",
+      "status": 200,
+      "size": 7829,
+      "sha256": "55bb1ae0fc12cbd4ac7d7104d9bb989a8e79ef7593b270044896416e210a4d38",
+      "captured_at": "2026-12-11T17:29:48.613252+00:00",
+      "captured_file": "paginas/agenda.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/agenda.js",
+      "url": "https://istitutomaisamor.com/agenda.js",
+      "status": 200,
+      "size": 3878,
+      "sha256": "2baf3ea4f38a676b607befe9aa8ccf3d2bda1ac96c6be7595679e72d22e92bce",
+      "captured_at": "2026-12-11T17:29:55.709364+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "2baf3ea4f38a676b607befe9aa8ccf3d2bda1ac96c6be7595679e72d22e92bce"
+    },
+    {
+      "path": "/api/configuracao-publica",
+      "url": "https://istitutomaisamor.com/api/configuracao-publica",
+      "status": 200,
+      "size": 192,
+      "sha256": "e0c1d5f3bc7216c5e7082819dc55695f7779a2ba8b0c0afb62fe01c2c1de85b5",
+      "captured_at": "2026-12-11T17:29:56.773836+00:00",
+      "captured_file": "api/configuracao-publica.json"
+    },
+    {
+      "path": "/api/midia/chamada",
+      "url": "https://istitutomaisamor.com/api/midia/chamada",
+      "status": 200,
+      "size": 56,
+      "sha256": "eea77da766c418b8264c3dc9b52ea9703803e661c30dc35a03c39793054100d9",
+      "captured_at": "2026-12-11T17:29:56.581248+00:00",
+      "captured_file": "api/chamada.json"
+    },
+    {
+      "path": "/app.js",
+      "url": "https://istitutomaisamor.com/app.js",
+      "status": 200,
+      "size": 4678,
+      "sha256": "bf223cc43ea54d6f07f4db4d1af033235ed8b2030b54f62604582f089df645ef",
+      "captured_at": "2026-12-11T17:29:55.701373+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "bf223cc43ea54d6f07f4db4d1af033235ed8b2030b54f62604582f089df645ef"
+    },
+    {
+      "path": "/assets/acolhimento.svg",
+      "url": "https://istitutomaisamor.com/assets/acolhimento.svg",
+      "status": 200,
+      "size": 1475,
+      "sha256": "59b05a537418260e7f2ac1046bbe8701b6aeabfd059d3e9ec6be0436efb42a6e",
+      "captured_at": "2026-12-11T17:29:55.702847+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "59b05a537418260e7f2ac1046bbe8701b6aeabfd059d3e9ec6be0436efb42a6e"
+    },
+    {
+      "path": "/assets/amor-3d.svg",
+      "url": "https://istitutomaisamor.com/assets/amor-3d.svg",
+      "status": 200,
+      "size": 1573,
+      "sha256": "e95459d076028bb38f18371f98aeca0c57e202065190079e45f10ae3de48aeff",
+      "captured_at": "2026-12-11T17:30:00.613300+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "e95459d076028bb38f18371f98aeca0c57e202065190079e45f10ae3de48aeff"
+    },
+    {
+      "path": "/assets/aprender-juntos.jpg",
+      "url": "https://istitutomaisamor.com/assets/aprender-juntos.jpg",
+      "status": 200,
+      "size": 90215,
+      "sha256": "ce245974deb5efab6ad7df1ef278011f31b2865245b10397bfc6986aa69553cc",
+      "captured_at": "2026-12-11T17:30:00.794218+00:00",
+      "matches_source_after_host_adapter": false,
+      "expected_sha256": "3bfa19acc43f1ae6c15ab7868761a33c97f9ec825446bcfb3a158c7fef044d06",
+      "captured_file": "midias/assets/aprender-juntos.jpg",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "/assets/chamada-inclusao.mp4",
+      "url": "https://istitutomaisamor.com/assets/chamada-inclusao.mp4",
+      "status": 200,
+      "size": 883556,
+      "sha256": "1f99db57c48f0e4b2d0aac4f98726fddbeb638b40594fc45a91e1774274a7d97",
+      "captured_at": "2026-12-11T17:30:01.865418+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "1f99db57c48f0e4b2d0aac4f98726fddbeb638b40594fc45a91e1774274a7d97"
+    },
+    {
+      "path": "/assets/chamada-inclusao.vtt",
+      "url": "https://istitutomaisamor.com/assets/chamada-inclusao.vtt",
+      "status": 200,
+      "size": 146,
+      "sha256": "4644fb4348f77c61d6bf06a4c1d5384cc2094a2825ad7b37168fb31abc0b1a08",
+      "captured_at": "2026-12-11T17:30:00.559526+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "4644fb4348f77c61d6bf06a4c1d5384cc2094a2825ad7b37168fb31abc0b1a08"
+    },
+    {
+      "path": "/assets/chamada-instituto-vertical.mp4",
+      "status": 404,
+      "captured_at": "2026-12-11T17:30:00.562525+00:00"
+    },
+    {
+      "path": "/assets/chamada-poster.jpg",
+      "url": "https://istitutomaisamor.com/assets/chamada-poster.jpg",
+      "status": 200,
+      "size": 51698,
+      "sha256": "30a137bf8c8f73854ab800e5255b4df73245e745162c60ffbb08f5ea323b9d51",
+      "captured_at": "2026-12-11T17:30:05.735968+00:00",
+      "matches_source_after_host_adapter": false,
+      "expected_sha256": "4dc22ea840a2224294d5d0c77ce1e8d47697d3ede1910da182243743bc16a2e3",
+      "captured_file": "midias/assets/chamada-poster.jpg",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "/assets/compartilhar-instituto.jpg",
+      "url": "https://istitutomaisamor.com/assets/compartilhar-instituto.jpg",
+      "status": 200,
+      "size": 198680,
+      "sha256": "0ba341cd6410428932040b34d71aeecb9bef9d376f6cda4c90bfd9ac295e609f",
+      "captured_at": "2026-12-11T17:30:05.569544+00:00",
+      "matches_source_after_host_adapter": false,
+      "expected_sha256": "c173733a7afd9b3ff38d4b010fef21cd8b339882927c158636e4477c993addb8",
+      "captured_file": "midias/assets/compartilhar-instituto.jpg",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "/assets/educacao-diversa.jpg",
+      "url": "https://istitutomaisamor.com/assets/educacao-diversa.jpg",
+      "status": 200,
+      "size": 112632,
+      "sha256": "32dd50a0e7ddc53acace3149318db828189a162e5f2a68af670f5d183ffda9a2",
+      "captured_at": "2026-12-11T17:30:05.911645+00:00",
+      "matches_source_after_host_adapter": false,
+      "expected_sha256": "d7784683735acb098aa2c5c8031ea677e9330a7d6fed4c3d0996e2d8505825b0",
+      "captured_file": "midias/assets/educacao-diversa.jpg",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "/assets/familia-inclusiva.jpg",
+      "url": "https://istitutomaisamor.com/assets/familia-inclusiva.jpg",
+      "status": 200,
+      "size": 113249,
+      "sha256": "e3409d8f3a9a0fb390bc66e4a33721b08db72e6c15eea25b1cc70f50d5f827d5",
+      "captured_at": "2026-12-11T17:30:05.757602+00:00",
+      "matches_source_after_host_adapter": false,
+      "expected_sha256": "dccc653dc325b5331579e4ce4ce248e9c9968d2764c1f57cc96b5de9fab9eab8",
+      "captured_file": "midias/assets/familia-inclusiva.jpg",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "/assets/favicon.svg",
+      "url": "https://istitutomaisamor.com/assets/favicon.svg",
+      "status": 200,
+      "size": 283,
+      "sha256": "42a6a11d2fd6f158a62e95809faf3dbbceeb6fddfe8959110f9518976539263c",
+      "captured_at": "2026-12-11T17:30:05.648450+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "42a6a11d2fd6f158a62e95809faf3dbbceeb6fddfe8959110f9518976539263c"
+    },
+    {
+      "path": "/assets/fonts/inter-var.woff2",
+      "url": "https://istitutomaisamor.com/assets/fonts/inter-var.woff2",
+      "status": 200,
+      "size": 48256,
+      "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+      "captured_at": "2026-12-11T17:30:10.517417+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+    },
+    {
+      "path": "/assets/fonts/outfit-500.ttf",
+      "url": "https://istitutomaisamor.com/assets/fonts/outfit-500.ttf",
+      "status": 200,
+      "size": 47800,
+      "sha256": "9a9f465776e653cd6175661d844555e08684d432518f1d2c621bcb3006598f9c",
+      "captured_at": "2026-12-11T17:30:10.653466+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "9a9f465776e653cd6175661d844555e08684d432518f1d2c621bcb3006598f9c"
+    },
+    {
+      "path": "/assets/fonts/outfit-600.ttf",
+      "url": "https://istitutomaisamor.com/assets/fonts/outfit-600.ttf",
+      "status": 200,
+      "size": 48456,
+      "sha256": "8900df5726b5a6f23e723594f11d5ea27e695bd85c884f18d88ed080544fe205",
+      "captured_at": "2026-12-11T17:30:10.433688+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "8900df5726b5a6f23e723594f11d5ea27e695bd85c884f18d88ed080544fe205"
+    },
+    {
+      "path": "/assets/fonts/outfit-700.ttf",
+      "url": "https://istitutomaisamor.com/assets/fonts/outfit-700.ttf",
+      "status": 200,
+      "size": 48340,
+      "sha256": "49dcdf653a004a2575b3de649f5e4c549d774fecddf317812330edd0ad70685a",
+      "captured_at": "2026-12-11T17:30:10.521495+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "49dcdf653a004a2575b3de649f5e4c549d774fecddf317812330edd0ad70685a"
+    },
+    {
+      "path": "/assets/fonts/outfit-800.ttf",
+      "url": "https://istitutomaisamor.com/assets/fonts/outfit-800.ttf",
+      "status": 200,
+      "size": 48272,
+      "sha256": "27147c0353ecafbb8e69fe02da56680f7d12bdc2764c8346012ec031374036d6",
+      "captured_at": "2026-12-11T17:30:10.522129+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "27147c0353ecafbb8e69fe02da56680f7d12bdc2764c8346012ec031374036d6"
+    },
+    {
+      "path": "/assets/fonts/outfit-900.ttf",
+      "url": "https://istitutomaisamor.com/assets/fonts/outfit-900.ttf",
+      "status": 200,
+      "size": 48324,
+      "sha256": "33717e4797d38639bb590087b9f0a57ffdc9292b637954326f6703b90c3003ae",
+      "captured_at": "2026-12-11T17:30:15.487070+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "33717e4797d38639bb590087b9f0a57ffdc9292b637954326f6703b90c3003ae"
+    },
+    {
+      "path": "/assets/fonts/outfit-OFL.txt",
+      "url": "https://istitutomaisamor.com/assets/fonts/outfit-OFL.txt",
+      "status": 200,
+      "size": 4389,
+      "sha256": "c676351bf8576b9aba743cd5eaa8c0e7ee0d51f805d720447b4df4ddb6a2e416",
+      "captured_at": "2026-12-11T17:30:15.241208+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "c676351bf8576b9aba743cd5eaa8c0e7ee0d51f805d720447b4df4ddb6a2e416"
+    },
+    {
+      "path": "/assets/fonts/plus-jakarta-sans-400.ttf",
+      "url": "https://istitutomaisamor.com/assets/fonts/plus-jakarta-sans-400.ttf",
+      "status": 200,
+      "size": 63336,
+      "sha256": "076831b98043f50f829b6c91db3be4a844641f1c95bccff5c886ed87c661a852",
+      "captured_at": "2026-12-11T17:30:15.249197+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "076831b98043f50f829b6c91db3be4a844641f1c95bccff5c886ed87c661a852"
+    },
+    {
+      "path": "/assets/fonts/plus-jakarta-sans-500.ttf",
+      "url": "https://istitutomaisamor.com/assets/fonts/plus-jakarta-sans-500.ttf",
+      "status": 200,
+      "size": 63404,
+      "sha256": "b4fc14ec283d54236fd302cdb92546f98ae0ff061ca5ee23453a02bdf4628791",
+      "captured_at": "2026-12-11T17:30:15.485606+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "b4fc14ec283d54236fd302cdb92546f98ae0ff061ca5ee23453a02bdf4628791"
+    },
+    {
+      "path": "/assets/fonts/plus-jakarta-sans-600.ttf",
+      "url": "https://istitutomaisamor.com/assets/fonts/plus-jakarta-sans-600.ttf",
+      "status": 200,
+      "size": 63412,
+      "sha256": "50357df108c5d297ec4ece76aeddf49561f3794f67af077cfc2c711b7a75b439",
+      "captured_at": "2026-12-11T17:30:15.477349+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "50357df108c5d297ec4ece76aeddf49561f3794f67af077cfc2c711b7a75b439"
+    },
+    {
+      "path": "/assets/fonts/plus-jakarta-sans-700.ttf",
+      "url": "https://istitutomaisamor.com/assets/fonts/plus-jakarta-sans-700.ttf",
+      "status": 200,
+      "size": 63336,
+      "sha256": "32971ad7976930539a11c79ce91ce84092df7f25c5be716b594601842f10a7ae",
+      "captured_at": "2026-12-11T17:30:20.553655+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "32971ad7976930539a11c79ce91ce84092df7f25c5be716b594601842f10a7ae"
+    },
+    {
+      "path": "/assets/fonts/plusjakartasans-OFL.txt",
+      "url": "https://istitutomaisamor.com/assets/fonts/plusjakartasans-OFL.txt",
+      "status": 200,
+      "size": 4402,
+      "sha256": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99",
+      "captured_at": "2026-12-11T17:30:20.585751+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "995c7199cab65954f545996326755daee7b63cc6b42b06c13da1f9502ab08a99"
+    },
+    {
+      "path": "/assets/fonts/sora-var.woff2",
+      "url": "https://istitutomaisamor.com/assets/fonts/sora-var.woff2",
+      "status": 200,
+      "size": 33652,
+      "sha256": "fa26406eeda9a3c6ec3d9ea8813c3045d6dc755e30c716d5c094e8ef43be5a7f",
+      "captured_at": "2026-12-11T17:30:20.281242+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "fa26406eeda9a3c6ec3d9ea8813c3045d6dc755e30c716d5c094e8ef43be5a7f"
+    },
+    {
+      "path": "/assets/galeria/abraco-mais-amor-840.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/abraco-mais-amor-840.webp",
+      "status": 200,
+      "size": 53926,
+      "sha256": "7d33970ab7254843c1e8ee43c439b81aa894d6e4e5cfd985c21ec07aa5875849",
+      "captured_at": "2026-12-11T17:30:20.274137+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "7d33970ab7254843c1e8ee43c439b81aa894d6e4e5cfd985c21ec07aa5875849"
+    },
+    {
+      "path": "/assets/galeria/abraco-mais-amor.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/abraco-mais-amor.webp",
+      "status": 200,
+      "size": 147932,
+      "sha256": "930fae08c7b0ad9c945f3963df5f7e46ce3f4108a373ab144c944bdde80d7656",
+      "captured_at": "2026-12-11T17:30:20.609542+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "930fae08c7b0ad9c945f3963df5f7e46ce3f4108a373ab144c944bdde80d7656"
+    },
+    {
+      "path": "/assets/galeria/acolhimento-familias.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/acolhimento-familias.webp",
+      "status": 200,
+      "size": 122234,
+      "sha256": "40766a25123dfd4f31252005f9de55c21437dc5d54fea2df00e0e5eae6a5a073",
+      "captured_at": "2026-12-11T17:30:26.621186+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "40766a25123dfd4f31252005f9de55c21437dc5d54fea2df00e0e5eae6a5a073"
+    },
+    {
+      "path": "/assets/galeria/alegria-inclusao-campo-640.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/alegria-inclusao-campo-640.webp",
+      "status": 200,
+      "size": 53744,
+      "sha256": "ee6c4960b7486fb9b6c35a389f86013c58881aebcc493e9d27533e7ce3112e75",
+      "captured_at": "2026-12-11T17:30:26.533200+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "ee6c4960b7486fb9b6c35a389f86013c58881aebcc493e9d27533e7ce3112e75"
+    },
+    {
+      "path": "/assets/galeria/alegria-inclusao-campo-800.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/alegria-inclusao-campo-800.webp",
+      "status": 200,
+      "size": 76580,
+      "sha256": "ad380a877b1c18fe8e8c05b8cdbcc339698f10572430165cc7c57a25221116c2",
+      "captured_at": "2026-12-11T17:30:26.597265+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "ad380a877b1c18fe8e8c05b8cdbcc339698f10572430165cc7c57a25221116c2"
+    },
+    {
+      "path": "/assets/galeria/alegria-inclusao-campo-960.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/alegria-inclusao-campo-960.webp",
+      "status": 200,
+      "size": 120728,
+      "sha256": "c08c9de9c35e051fed0f3718aa8102e37c149949eccc3cd65f67d90b696a7ec9",
+      "captured_at": "2026-12-11T17:30:26.600331+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "c08c9de9c35e051fed0f3718aa8102e37c149949eccc3cd65f67d90b696a7ec9"
+    },
+    {
+      "path": "/assets/galeria/alegria-inclusao-campo.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/alegria-inclusao-campo.webp",
+      "status": 200,
+      "size": 390358,
+      "sha256": "6144a27fc50131604e89a69d8f140705c9e96b01a7aa7dc77be0f4bf1487ffb6",
+      "captured_at": "2026-12-11T17:30:26.649625+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "6144a27fc50131604e89a69d8f140705c9e96b01a7aa7dc77be0f4bf1487ffb6"
+    },
+    {
+      "path": "/assets/galeria/amizade-inclusiva.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/amizade-inclusiva.webp",
+      "status": 200,
+      "size": 233744,
+      "sha256": "532aaeff1ca7f5b62a59e3d1c61a461184254b38f2da749ad9874efcac942dac",
+      "captured_at": "2026-12-11T17:30:31.615585+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "532aaeff1ca7f5b62a59e3d1c61a461184254b38f2da749ad9874efcac942dac"
+    },
+    {
+      "path": "/assets/galeria/apoio-inclusivo.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/apoio-inclusivo.webp",
+      "status": 200,
+      "size": 173966,
+      "sha256": "bacaaa3c239349001834be3202a384a0e30ae8d51027fd0b37cfb330bf9fcbe0",
+      "captured_at": "2026-12-11T17:30:31.353403+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "bacaaa3c239349001834be3202a384a0e30ae8d51027fd0b37cfb330bf9fcbe0"
+    },
+    {
+      "path": "/assets/galeria/brincar-aprender.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/brincar-aprender.webp",
+      "status": 200,
+      "size": 165038,
+      "sha256": "592e9fffd893630eeac03cf1ac10928a2ae0ac6c01f57d18120377d39ad17e93",
+      "captured_at": "2026-12-11T17:30:31.449436+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "592e9fffd893630eeac03cf1ac10928a2ae0ac6c01f57d18120377d39ad17e93"
+    },
+    {
+      "path": "/assets/galeria/convivencia-parque.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/convivencia-parque.webp",
+      "status": 200,
+      "size": 235036,
+      "sha256": "f2292ecc9083ae75824914ba55307c2e4b45339d67c530c37813b357c869934b",
+      "captured_at": "2026-12-11T17:30:31.514537+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "f2292ecc9083ae75824914ba55307c2e4b45339d67c530c37813b357c869934b"
+    },
+    {
+      "path": "/assets/galeria/oficina-criativa.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/oficina-criativa.webp",
+      "status": 200,
+      "size": 163046,
+      "sha256": "dc67715b7dea8feae21f916dfbd6b537f1d74ce2c82223d310e24c3892162e16",
+      "captured_at": "2026-12-11T17:30:31.390491+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "dc67715b7dea8feae21f916dfbd6b537f1d74ce2c82223d310e24c3892162e16"
+    },
+    {
+      "path": "/assets/galeria/solidariedade-abraco.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/solidariedade-abraco.webp",
+      "status": 200,
+      "size": 176038,
+      "sha256": "c61871bd470e4372ec5218c5623e05b4c4ea85bf90ee8759fb895c9f8bef4ba3",
+      "captured_at": "2026-12-11T17:30:36.854756+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "c61871bd470e4372ec5218c5623e05b4c4ea85bf90ee8759fb895c9f8bef4ba3"
+    },
+    {
+      "path": "/assets/galeria/solidariedade-mochilas.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/solidariedade-mochilas.webp",
+      "status": 200,
+      "size": 129620,
+      "sha256": "31c14a0731af13b1a6713a00053c730d5a5b0d91925fd3ad878d812bfe11ba6d",
+      "captured_at": "2026-12-11T17:30:38.187949+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "31c14a0731af13b1a6713a00053c730d5a5b0d91925fd3ad878d812bfe11ba6d"
+    },
+    {
+      "path": "/assets/galeria/vinculos-familiares.webp",
+      "url": "https://istitutomaisamor.com/assets/galeria/vinculos-familiares.webp",
+      "status": 200,
+      "size": 216550,
+      "sha256": "cae4770ad6190831a9bf78a3d0ba5d9a67b047715dedbd97cc0cd02f4c0ce8e1",
+      "captured_at": "2026-12-11T17:30:36.524962+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "cae4770ad6190831a9bf78a3d0ba5d9a67b047715dedbd97cc0cd02f4c0ce8e1"
+    },
+    {
+      "path": "/assets/inclusao-para-todos.png",
+      "url": "https://istitutomaisamor.com/assets/inclusao-para-todos.png",
+      "status": 200,
+      "size": 2399393,
+      "sha256": "a822d88de3ad7ef3e7e8ef2864f897587aaca73fdbced79a2e1452140b2a283f",
+      "captured_at": "2026-12-11T17:30:37.370877+00:00",
+      "matches_source_after_host_adapter": false,
+      "expected_sha256": "d6d17d9c9bae91d23ee5b38641951d1541f09ccd27e8d3d858450e3c6bcb8d13",
+      "captured_file": "midias/assets/inclusao-para-todos.png",
+      "content_type": "image/png"
+    },
+    {
+      "path": "/assets/logo-instituto-mais-amor-480.webp",
+      "url": "https://istitutomaisamor.com/assets/logo-instituto-mais-amor-480.webp",
+      "status": 200,
+      "size": 14060,
+      "sha256": "28391e87ac4f727df47e5a919999a2699b69c58d42bfb75fbe206dffc4ae4764",
+      "captured_at": "2026-12-11T17:30:36.457676+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "28391e87ac4f727df47e5a919999a2699b69c58d42bfb75fbe206dffc4ae4764"
+    },
+    {
+      "path": "/assets/logo-instituto-mais-amor.jpeg",
+      "url": "https://istitutomaisamor.com/assets/logo-instituto-mais-amor.jpeg",
+      "status": 200,
+      "size": 149256,
+      "sha256": "ce78ddb1329892614b2a20b27e41f7ec9403f5f9efcaea75829cba7017be2647",
+      "captured_at": "2026-12-11T17:30:41.801686+00:00",
+      "matches_source_after_host_adapter": false,
+      "expected_sha256": "6fa14c36eba7ed5c926787664b534239299870bb5e6be8fdff2675ec072d576c",
+      "captured_file": "midias/assets/logo-instituto-mais-amor.jpeg",
+      "content_type": "image/jpeg"
+    },
+    {
+      "path": "/assets/logo-oficial.png",
+      "url": "https://istitutomaisamor.com/assets/logo-oficial.png",
+      "status": 200,
+      "size": 655482,
+      "sha256": "99ab1bd0844b452922e7d8cbe3ff8ed08379e77ae81442ec5b7e148b19160ae6",
+      "captured_at": "2026-12-11T17:30:42.177839+00:00",
+      "matches_source_after_host_adapter": false,
+      "expected_sha256": "bae335e7e428a4300dfd19f169cd1a11ea84b1049b53d0c7071fb66c8ea918b9",
+      "captured_file": "midias/assets/logo-oficial.png",
+      "content_type": "image/png"
+    },
+    {
+      "path": "/assets/projetos/mais-amor-educa-640.webp",
+      "url": "https://istitutomaisamor.com/assets/projetos/mais-amor-educa-640.webp",
+      "status": 200,
+      "size": 48196,
+      "sha256": "c4ba080e471be88eebb89a230f19342d47e1012e77af484d5549c2cab604d218",
+      "captured_at": "2026-12-11T17:30:41.761603+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "c4ba080e471be88eebb89a230f19342d47e1012e77af484d5549c2cab604d218"
+    },
+    {
+      "path": "/assets/projetos/mais-amor-educa.webp",
+      "url": "https://istitutomaisamor.com/assets/projetos/mais-amor-educa.webp",
+      "status": 200,
+      "size": 113294,
+      "sha256": "5420ef42ec0bb0528d4de6c11cf8e743a3cd7c42b8f87558c98da27571812c30",
+      "captured_at": "2026-12-11T17:30:41.793484+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "5420ef42ec0bb0528d4de6c11cf8e743a3cd7c42b8f87558c98da27571812c30"
+    },
+    {
+      "path": "/assets/projetos/mais-amor-em-acao-640.webp",
+      "url": "https://istitutomaisamor.com/assets/projetos/mais-amor-em-acao-640.webp",
+      "status": 200,
+      "size": 66954,
+      "sha256": "929e53041af5b392aa6ee513a35f5b0561b41e89346e9eaeae55b41c60e4618f",
+      "captured_at": "2026-12-11T17:30:41.715341+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "929e53041af5b392aa6ee513a35f5b0561b41e89346e9eaeae55b41c60e4618f"
+    },
+    {
+      "path": "/assets/projetos/mais-amor-em-acao.webp",
+      "url": "https://istitutomaisamor.com/assets/projetos/mais-amor-em-acao.webp",
+      "status": 200,
+      "size": 151982,
+      "sha256": "068d5a473911652ea745ac425f617c66428613d7ce4e284060aa6e393c1656e3",
+      "captured_at": "2026-12-11T17:30:49.693383+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "068d5a473911652ea745ac425f617c66428613d7ce4e284060aa6e393c1656e3"
+    },
+    {
+      "path": "/assets/projetos/mais-amor-news-640.webp",
+      "url": "https://istitutomaisamor.com/assets/projetos/mais-amor-news-640.webp",
+      "status": 200,
+      "size": 53398,
+      "sha256": "8b6c9f162955d30b37453b2b8db8bffc05d4fd929f2fe581971a74db4fba0077",
+      "captured_at": "2026-12-11T17:30:49.674500+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "8b6c9f162955d30b37453b2b8db8bffc05d4fd929f2fe581971a74db4fba0077"
+    },
+    {
+      "path": "/assets/projetos/mais-amor-news.webp",
+      "url": "https://istitutomaisamor.com/assets/projetos/mais-amor-news.webp",
+      "status": 200,
+      "size": 124972,
+      "sha256": "b031629c98f7d02dc224ad2501226e1fd24c1712b9152c94c276ee030cd4e692",
+      "captured_at": "2026-12-11T17:30:49.553461+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "b031629c98f7d02dc224ad2501226e1fd24c1712b9152c94c276ee030cd4e692"
+    },
+    {
+      "path": "/assets/puzzle-pattern.svg",
+      "url": "https://istitutomaisamor.com/assets/puzzle-pattern.svg",
+      "status": 200,
+      "size": 1154,
+      "sha256": "c26af6842363d644a686f02ab452a0b6e1226228572dcb26fd32f705bda2274c",
+      "captured_at": "2026-12-11T17:30:49.397517+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "c26af6842363d644a686f02ab452a0b6e1226228572dcb26fd32f705bda2274c"
+    },
+    {
+      "path": "/assets/puzzle-vivid.svg",
+      "url": "https://istitutomaisamor.com/assets/puzzle-vivid.svg",
+      "status": 200,
+      "size": 3269,
+      "sha256": "089df48023917fa09023cc32d31d4af5134c7ed27c01c37a62302089b1aaf0ad",
+      "captured_at": "2026-12-11T17:30:49.646738+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "089df48023917fa09023cc32d31d4af5134c7ed27c01c37a62302089b1aaf0ad"
+    },
+    {
+      "path": "/atendimento.html",
+      "url": "https://istitutomaisamor.com/atendimento.html",
+      "status": 200,
+      "size": 13084,
+      "sha256": "1c5c6f165324d696b6c8cda0fdf33457f7c6754a722d5e2fe384344d30999539",
+      "captured_at": "2026-12-11T17:30:54.309397+00:00",
+      "captured_file": "paginas/atendimento.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/atuacao.css",
+      "url": "https://istitutomaisamor.com/atuacao.css",
+      "status": 200,
+      "size": 1079,
+      "sha256": "c83c07bde2793c3a945e02486fbcfe20d51d9b1c6a362a0c7cb56a7c1e2c16c5",
+      "captured_at": "2026-12-11T17:30:53.994062+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "c83c07bde2793c3a945e02486fbcfe20d51d9b1c6a362a0c7cb56a7c1e2c16c5"
+    },
+    {
+      "path": "/atuacao.html",
+      "url": "https://istitutomaisamor.com/atuacao.html",
+      "status": 200,
+      "size": 10785,
+      "sha256": "6f5ce88df50f736093458b5141860d44cb9c7f090812c90b599c7a6d2dfd00fb",
+      "captured_at": "2026-12-11T17:30:54.005419+00:00",
+      "captured_file": "paginas/atuacao.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/aviso-pedidos.js",
+      "url": "https://istitutomaisamor.com/aviso-pedidos.js",
+      "status": 200,
+      "size": 3923,
+      "sha256": "6eecb18a260e63538a14bbd3f1b64633b2866640649cb22526a4e8569eb144e0",
+      "captured_at": "2026-12-11T17:30:54.232466+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "6eecb18a260e63538a14bbd3f1b64633b2866640649cb22526a4e8569eb144e0"
+    },
+    {
+      "path": "/brand-blue.css",
+      "url": "https://istitutomaisamor.com/brand-blue.css",
+      "status": 200,
+      "size": 15344,
+      "sha256": "7f187f55ae8bdb7319780dea690807e7a9af607047213827a1c3910624c0c469",
+      "captured_at": "2026-12-11T17:30:54.273321+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "7f187f55ae8bdb7319780dea690807e7a9af607047213827a1c3910624c0c469"
+    },
+    {
+      "path": "/campanhas.css",
+      "url": "https://istitutomaisamor.com/campanhas.css",
+      "status": 200,
+      "size": 1243,
+      "sha256": "f43f15f6c82cbe6cd28c6adda175c113cee5a1a637f98fab38b9a9044ae8dbdb",
+      "captured_at": "2026-12-11T17:30:58.768020+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "f43f15f6c82cbe6cd28c6adda175c113cee5a1a637f98fab38b9a9044ae8dbdb"
+    },
+    {
+      "path": "/campanhas.js",
+      "url": "https://istitutomaisamor.com/campanhas.js",
+      "status": 200,
+      "size": 2218,
+      "sha256": "b5058649e8ceb5c5d866d92ddcc06386e9430501ab78fd0fddf2cd6062ca8c75",
+      "captured_at": "2026-12-11T17:30:58.997764+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "b5058649e8ceb5c5d866d92ddcc06386e9430501ab78fd0fddf2cd6062ca8c75"
+    },
+    {
+      "path": "/cinema.css",
+      "url": "https://istitutomaisamor.com/cinema.css",
+      "status": 200,
+      "size": 17208,
+      "sha256": "3cc0ac7cfb96ff71cf8019c6152915ec01f8daaaa6ff833da1f6a85fc5668e4c",
+      "captured_at": "2026-12-11T17:30:58.805243+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "3cc0ac7cfb96ff71cf8019c6152915ec01f8daaaa6ff833da1f6a85fc5668e4c"
+    },
+    {
+      "path": "/cinema.js",
+      "url": "https://istitutomaisamor.com/cinema.js",
+      "status": 200,
+      "size": 10828,
+      "sha256": "771851969b0ad2d44f3282f3c8a5a525bcec37b0e196714371fc1d38c2eca284",
+      "captured_at": "2026-12-11T17:30:58.741480+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "771851969b0ad2d44f3282f3c8a5a525bcec37b0e196714371fc1d38c2eca284"
+    },
+    {
+      "path": "/como-ajudar.html",
+      "url": "https://istitutomaisamor.com/como-ajudar.html",
+      "status": 200,
+      "size": 8064,
+      "sha256": "f5dc18ae801d4d7a55b036f1ac42e6f08040b0b5070dafe0d1d799d207e67ca5",
+      "captured_at": "2026-12-11T17:30:58.742385+00:00",
+      "captured_file": "paginas/como-ajudar.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/config.js",
+      "url": "https://istitutomaisamor.com/config.js",
+      "status": 200,
+      "size": 608,
+      "sha256": "3bca81d612f956fa78dd595a1034b22400e699f6e3cda8dafe49283f750e11fc",
+      "captured_at": "2026-12-11T17:31:04.504634+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "3bca81d612f956fa78dd595a1034b22400e699f6e3cda8dafe49283f750e11fc"
+    },
+    {
+      "path": "/confirmed-impact.js",
+      "url": "https://istitutomaisamor.com/confirmed-impact.js",
+      "status": 200,
+      "size": 3513,
+      "sha256": "d511b2129623580c8587fc0dc66066113c19f35dc2866a7d1a2460bbd7382b90",
+      "captured_at": "2026-12-11T17:31:04.553604+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "d511b2129623580c8587fc0dc66066113c19f35dc2866a7d1a2460bbd7382b90"
+    },
+    {
+      "path": "/confirmed-overview.js",
+      "url": "https://istitutomaisamor.com/confirmed-overview.js",
+      "status": 200,
+      "size": 2364,
+      "sha256": "cb0576e405bdc6df46ef5b5305dc834e6001c59611813979623a82f9843666d8",
+      "captured_at": "2026-12-11T17:31:04.731693+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "cb0576e405bdc6df46ef5b5305dc834e6001c59611813979623a82f9843666d8"
+    },
+    {
+      "path": "/contato.html",
+      "url": "https://istitutomaisamor.com/contato.html",
+      "status": 200,
+      "size": 23406,
+      "sha256": "6849f6f1fdb9d7027669a74557658debf5c1842618e61e4837a4e27f659f833f",
+      "captured_at": "2026-12-11T17:31:04.785788+00:00",
+      "captured_file": "paginas/contato.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/crm-admin.css",
+      "url": "https://istitutomaisamor.com/crm-admin.css",
+      "status": 200,
+      "size": 27262,
+      "sha256": "f1613a134edbf78339e0051e44b0e53401c0cec46d13c665c2abf07d9c2fb55a",
+      "captured_at": "2026-12-11T17:31:04.781532+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "f1613a134edbf78339e0051e44b0e53401c0cec46d13c665c2abf07d9c2fb55a"
+    },
+    {
+      "path": "/crm-admin.js",
+      "url": "https://istitutomaisamor.com/crm-admin.js",
+      "status": 200,
+      "size": 73022,
+      "sha256": "3c490818352b4f19d66659f24334d5b07e4bc384495e36899045d454d1d1ef91",
+      "captured_at": "2026-12-11T17:31:10.153221+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "3c490818352b4f19d66659f24334d5b07e4bc384495e36899045d454d1d1ef91"
+    },
+    {
+      "path": "/crm-report.js",
+      "url": "https://istitutomaisamor.com/crm-report.js",
+      "status": 200,
+      "size": 11887,
+      "sha256": "3a108edd6e0862a58512f000e48970dc3dc86ed09a4bf3f878b83de2c10295e9",
+      "captured_at": "2026-12-11T17:31:09.961787+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "3a108edd6e0862a58512f000e48970dc3dc86ed09a4bf3f878b83de2c10295e9"
+    },
+    {
+      "path": "/doar.css",
+      "url": "https://istitutomaisamor.com/doar.css",
+      "status": 200,
+      "size": 1800,
+      "sha256": "fe58bf877639c496e0e846df2226e7140427c0622041aa1c74160b05a98e2aa8",
+      "captured_at": "2026-12-11T17:31:09.682234+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "fe58bf877639c496e0e846df2226e7140427c0622041aa1c74160b05a98e2aa8"
+    },
+    {
+      "path": "/doar.html",
+      "url": "https://istitutomaisamor.com/doar.html",
+      "status": 200,
+      "size": 8460,
+      "sha256": "e48f7b0ebbbf907bd3046a0d6a900738a69052afaea71a0bfe5497eeff468254",
+      "captured_at": "2026-12-11T17:31:09.962460+00:00",
+      "captured_file": "paginas/doar.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/entrar",
+      "url": "https://istitutomaisamor.com/entrar",
+      "status": 200,
+      "size": 805,
+      "sha256": "4fad33c8b239c3be5b3f9482a2a94e0735c7971d02dcaed9299d3334b38b2c57",
+      "captured_at": "2026-12-11T17:31:09.637231+00:00",
+      "captured_file": "paginas/entrar",
+      "dynamic_html": true
+    },
+    {
+      "path": "/equipe.css",
+      "url": "https://istitutomaisamor.com/equipe.css",
+      "status": 200,
+      "size": 2462,
+      "sha256": "4b690e9db31dc04acb69bbe651b7416d505749b6ef32ae9ffbfc8bc27cdd2259",
+      "captured_at": "2026-12-11T17:31:14.325764+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "4b690e9db31dc04acb69bbe651b7416d505749b6ef32ae9ffbfc8bc27cdd2259"
+    },
+    {
+      "path": "/equipe.js",
+      "url": "https://istitutomaisamor.com/equipe.js",
+      "status": 200,
+      "size": 15257,
+      "sha256": "2dbbe0ee711900f55febb605a4a31da42b13072c3c2d3b39411e8fba6e3c31ca",
+      "captured_at": "2026-12-11T17:31:14.510447+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "2dbbe0ee711900f55febb605a4a31da42b13072c3c2d3b39411e8fba6e3c31ca"
+    },
+    {
+      "path": "/finalidades.html",
+      "url": "https://istitutomaisamor.com/finalidades.html",
+      "status": 200,
+      "size": 8119,
+      "sha256": "17666b50a3b1efcf5e017c648a97bc3d08c9189ca9065c5738f3c0d7e0693815",
+      "captured_at": "2026-12-11T17:31:14.546541+00:00",
+      "captured_file": "paginas/finalidades.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/healthz",
+      "url": "https://istitutomaisamor.com/healthz",
+      "status": 200,
+      "size": 15,
+      "sha256": "a29ee2b15c494311c52521766e44af56a3ad2248e7a8ab465e5206463c13d288",
+      "captured_at": "2026-12-11T17:31:15.269351+00:00"
+    },
+    {
+      "path": "/hero-video.js",
+      "url": "https://istitutomaisamor.com/hero-video.js",
+      "status": 200,
+      "size": 4124,
+      "sha256": "234240348872ece880149f3b9dc6cc18460bf587b3a220ebba3bf00b9b6f29b8",
+      "captured_at": "2026-12-11T17:31:14.369488+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "234240348872ece880149f3b9dc6cc18460bf587b3a220ebba3bf00b9b6f29b8"
+    },
+    {
+      "path": "/home-hero.css",
+      "url": "https://istitutomaisamor.com/home-hero.css",
+      "status": 200,
+      "size": 4030,
+      "sha256": "9ab68522fb9c5ad01dcbcaf0e63767a07711b59adf30475955f77550a157e5b0",
+      "captured_at": "2026-12-11T17:31:19.153426+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "9ab68522fb9c5ad01dcbcaf0e63767a07711b59adf30475955f77550a157e5b0"
+    },
+    {
+      "path": "/image-optimize.js",
+      "url": "https://istitutomaisamor.com/image-optimize.js",
+      "status": 200,
+      "size": 2264,
+      "sha256": "0f8e7f865f05c0aba779fed62301aa32b2e887a01ec970171043bead6a0118ac",
+      "captured_at": "2026-12-11T17:31:19.103344+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "0f8e7f865f05c0aba779fed62301aa32b2e887a01ec970171043bead6a0118ac"
+    },
+    {
+      "path": "/impact-management.js",
+      "url": "https://istitutomaisamor.com/impact-management.js",
+      "status": 200,
+      "size": 7043,
+      "sha256": "183aab2bfb8488bd448a3f76aacac27d7bf5e9e1cac70e2e711c38e34dcf5702",
+      "captured_at": "2026-12-11T17:31:18.892755+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "183aab2bfb8488bd448a3f76aacac27d7bf5e9e1cac70e2e711c38e34dcf5702"
+    },
+    {
+      "path": "/impacto-admin.js",
+      "url": "https://istitutomaisamor.com/impacto-admin.js",
+      "status": 200,
+      "size": 3664,
+      "sha256": "bff50aeceb742b1f7fdfdab34290703d78b9f51f9a55692a38e9d7d0782e3f99",
+      "captured_at": "2026-12-11T17:31:19.153919+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "bff50aeceb742b1f7fdfdab34290703d78b9f51f9a55692a38e9d7d0782e3f99"
+    },
+    {
+      "path": "/impacto.css",
+      "url": "https://istitutomaisamor.com/impacto.css",
+      "status": 200,
+      "size": 2704,
+      "sha256": "b978b9026434c5d4a8fa4a43b8a70baec768be556b2b6c9f11f222a91a78cefa",
+      "captured_at": "2026-12-11T17:31:18.894699+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "b978b9026434c5d4a8fa4a43b8a70baec768be556b2b6c9f11f222a91a78cefa"
+    },
+    {
+      "path": "/impacto.html",
+      "url": "https://istitutomaisamor.com/impacto.html",
+      "status": 200,
+      "size": 8032,
+      "sha256": "a9a6d0601092f691b4d284ad767f0f6e87b775ee4fa392e7c0940e2bb8c0025a",
+      "captured_at": "2026-12-11T17:31:23.665601+00:00",
+      "captured_file": "paginas/impacto.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/impacto.js",
+      "url": "https://istitutomaisamor.com/impacto.js",
+      "status": 200,
+      "size": 1267,
+      "sha256": "a41c431579137f5cfda4fec65d809ee3b3def62cff54063b22bf6977796704e7",
+      "captured_at": "2026-12-11T17:31:23.961499+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "a41c431579137f5cfda4fec65d809ee3b3def62cff54063b22bf6977796704e7"
+    },
+    {
+      "path": "/inclusao.html",
+      "url": "https://istitutomaisamor.com/inclusao.html",
+      "status": 200,
+      "size": 9345,
+      "sha256": "facddaa0e3c2cb643f33ca3de9fd7e556fc7ae4566c2d167011e6393e830c5e8",
+      "captured_at": "2026-12-11T17:31:23.701512+00:00",
+      "captured_file": "paginas/inclusao.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/index.html",
+      "url": "https://istitutomaisamor.com/index.html",
+      "status": 200,
+      "size": 16072,
+      "sha256": "76e8a6e0d9044a9c643f74e98466360e2c01ff347696ab8dd38ab4c137a2f9e7",
+      "captured_at": "2026-12-11T17:31:24.181404+00:00",
+      "captured_file": "paginas/index.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/institucional.css",
+      "url": "https://istitutomaisamor.com/institucional.css",
+      "status": 200,
+      "size": 2207,
+      "sha256": "a577ce46f4b712fee4885e531444d8fd050280eafbdcea7a85dc2540f726cc38",
+      "captured_at": "2026-12-11T17:31:23.886591+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "a577ce46f4b712fee4885e531444d8fd050280eafbdcea7a85dc2540f726cc38"
+    },
+    {
+      "path": "/instituto.html",
+      "url": "https://istitutomaisamor.com/instituto.html",
+      "status": 200,
+      "size": 12650,
+      "sha256": "dced6c1eece90682a31a3d44f555349a2e11fc1dcaac296d724edd4d58c56534",
+      "captured_at": "2026-12-11T17:31:28.569179+00:00",
+      "captured_file": "paginas/instituto.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/intake-admin.css",
+      "url": "https://istitutomaisamor.com/intake-admin.css",
+      "status": 200,
+      "size": 3426,
+      "sha256": "70c0b3ff5f83ea1be34955ae78a82e866a86b567e2789871e9df953bc965ced0",
+      "captured_at": "2026-12-11T17:31:28.751687+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "70c0b3ff5f83ea1be34955ae78a82e866a86b567e2789871e9df953bc965ced0"
+    },
+    {
+      "path": "/intake-admin.js",
+      "url": "https://istitutomaisamor.com/intake-admin.js",
+      "status": 200,
+      "size": 4959,
+      "sha256": "bd80e38c68baa65d4c093e6be098031dccb5808b2d2c2db7f739df45d8259ac3",
+      "captured_at": "2026-12-11T17:31:28.797342+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "bd80e38c68baa65d4c093e6be098031dccb5808b2d2c2db7f739df45d8259ac3"
+    },
+    {
+      "path": "/intake-details.js",
+      "url": "https://istitutomaisamor.com/intake-details.js",
+      "status": 200,
+      "size": 2473,
+      "sha256": "4d8f9d8e77cad34e73e9b17e0aeccdcac383e5ba8e0b3db89bc48dbd34ecead8",
+      "captured_at": "2026-12-11T17:31:28.740039+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "4d8f9d8e77cad34e73e9b17e0aeccdcac383e5ba8e0b3db89bc48dbd34ecead8"
+    },
+    {
+      "path": "/intake-options.js",
+      "url": "https://istitutomaisamor.com/intake-options.js",
+      "status": 200,
+      "size": 6283,
+      "sha256": "6ca41959c9f0ef4b20812b622dd80a9c8c93485c1c921c1b0360a7dfee7b481b",
+      "captured_at": "2026-12-11T17:31:28.561179+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "6ca41959c9f0ef4b20812b622dd80a9c8c93485c1c921c1b0360a7dfee7b481b"
+    },
+    {
+      "path": "/intake.css",
+      "url": "https://istitutomaisamor.com/intake.css",
+      "status": 200,
+      "size": 4375,
+      "sha256": "a9e9d852f8233648bab965e26cbd87eea0f6e84e28ff94ddaacb81f9eb9e7121",
+      "captured_at": "2026-12-11T17:31:33.576624+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "a9e9d852f8233648bab965e26cbd87eea0f6e84e28ff94ddaacb81f9eb9e7121"
+    },
+    {
+      "path": "/intake.js",
+      "url": "https://istitutomaisamor.com/intake.js",
+      "status": 200,
+      "size": 5756,
+      "sha256": "ae86eb51c669594381f06fe224ee903f0bb6b2b6fe5bc7e495b20273a1418f59",
+      "captured_at": "2026-12-11T17:31:33.533329+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "ae86eb51c669594381f06fe224ee903f0bb6b2b6fe5bc7e495b20273a1418f59"
+    },
+    {
+      "path": "/integrations-admin.js",
+      "url": "https://istitutomaisamor.com/integrations-admin.js",
+      "status": 200,
+      "size": 7321,
+      "sha256": "fe87363280a4832cb9982afa137ce1c2b09ddc1db60c65aace9341ed957d54e7",
+      "captured_at": "2026-12-11T17:31:33.305275+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "fe87363280a4832cb9982afa137ce1c2b09ddc1db60c65aace9341ed957d54e7"
+    },
+    {
+      "path": "/llms.txt",
+      "url": "https://istitutomaisamor.com/llms.txt",
+      "status": 200,
+      "size": 2248,
+      "sha256": "5320e2f00c1dd87526acfc7636425a22a54a9f0268efce244679ed870cfcbfb3",
+      "captured_at": "2026-12-11T17:31:33.574305+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "5320e2f00c1dd87526acfc7636425a22a54a9f0268efce244679ed870cfcbfb3"
+    },
+    {
+      "path": "/marca.css",
+      "url": "https://istitutomaisamor.com/marca.css",
+      "status": 200,
+      "size": 10183,
+      "sha256": "fcef331f96ba57efe7de739c7fcb40fac6e9056a9d2b6460635c88733d13d06b",
+      "captured_at": "2026-12-11T17:31:33.353662+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "fcef331f96ba57efe7de739c7fcb40fac6e9056a9d2b6460635c88733d13d06b"
+    },
+    {
+      "path": "/media-admin.css",
+      "url": "https://istitutomaisamor.com/media-admin.css",
+      "status": 200,
+      "size": 3757,
+      "sha256": "4ef474ea564ef12aade7a4b33376398b28d53400fb5831de5df926ca30e8bc58",
+      "captured_at": "2026-12-11T17:31:38.287671+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "4ef474ea564ef12aade7a4b33376398b28d53400fb5831de5df926ca30e8bc58"
+    },
+    {
+      "path": "/media-admin.js",
+      "url": "https://istitutomaisamor.com/media-admin.js",
+      "status": 200,
+      "size": 5229,
+      "sha256": "900624b9fedf746c2d06db0d12ad14790fb35a5b76ff56e1d5b876d19bd62802",
+      "captured_at": "2026-12-11T17:31:38.281999+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "900624b9fedf746c2d06db0d12ad14790fb35a5b76ff56e1d5b876d19bd62802"
+    },
+    {
+      "path": "/midia.html",
+      "url": "https://istitutomaisamor.com/midia.html",
+      "status": 200,
+      "size": 10836,
+      "sha256": "3c3ca33bf77694e8e8069805eaf480d3a78758c9c47d70f4f1894efda707b9e9",
+      "captured_at": "2026-12-11T17:31:38.287508+00:00",
+      "captured_file": "paginas/midia.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/modern.css",
+      "url": "https://istitutomaisamor.com/modern.css",
+      "status": 200,
+      "size": 26463,
+      "sha256": "4d8262e365ac5b6b11d194d8ff45d2c30b0200dd116bc2b08122e9b32b408650",
+      "captured_at": "2026-12-11T17:31:38.282939+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "4d8262e365ac5b6b11d194d8ff45d2c30b0200dd116bc2b08122e9b32b408650"
+    },
+    {
+      "path": "/operacoes-admin.js",
+      "url": "https://istitutomaisamor.com/operacoes-admin.js",
+      "status": 200,
+      "size": 5996,
+      "sha256": "2bee98890dc400ddd41e10293e4653a7c875d22084fc513dafc5b3de3767491d",
+      "captured_at": "2026-12-11T17:31:38.281606+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "2bee98890dc400ddd41e10293e4653a7c875d22084fc513dafc5b3de3767491d"
+    },
+    {
+      "path": "/operations-admin.css",
+      "url": "https://istitutomaisamor.com/operations-admin.css",
+      "status": 200,
+      "size": 6059,
+      "sha256": "1b4e6b4e0483c64194e2ef68f8937955424e6007ca0d447f039246dcb79580d5",
+      "captured_at": "2026-12-11T17:31:43.194599+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "1b4e6b4e0483c64194e2ef68f8937955424e6007ca0d447f039246dcb79580d5"
+    },
+    {
+      "path": "/operations-admin.js",
+      "url": "https://istitutomaisamor.com/operations-admin.js",
+      "status": 200,
+      "size": 21162,
+      "sha256": "601c48681b186c258cfd4be24eab0c5ed8ffc46922d96f7c7d7b1e9e69f99182",
+      "captured_at": "2026-12-11T17:31:43.439659+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "601c48681b186c258cfd4be24eab0c5ed8ffc46922d96f7c7d7b1e9e69f99182"
+    },
+    {
+      "path": "/parcerias.html",
+      "url": "https://istitutomaisamor.com/parcerias.html",
+      "status": 200,
+      "size": 25490,
+      "sha256": "ae415c681f37a0caa1a23174c148ff29d7fc0f23e8a5e77b3f7592869f572881",
+      "captured_at": "2026-12-11T17:31:43.194194+00:00",
+      "captured_file": "paginas/parcerias.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/pix-doacao.js",
+      "url": "https://istitutomaisamor.com/pix-doacao.js",
+      "status": 200,
+      "size": 2992,
+      "sha256": "947e592c581fafd2087d7792e7d8adc7ba670aa0af958c2890f13b134b5c69d6",
+      "captured_at": "2026-12-11T17:31:43.165435+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "947e592c581fafd2087d7792e7d8adc7ba670aa0af958c2890f13b134b5c69d6"
+    },
+    {
+      "path": "/portal.css",
+      "url": "https://istitutomaisamor.com/portal.css",
+      "status": 200,
+      "size": 11899,
+      "sha256": "9a13fa73ba3f7820e02dbf8d5290a8ae3c074b9018cfe5ce30fbe5422781a111",
+      "captured_at": "2026-12-11T17:31:43.193615+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "9a13fa73ba3f7820e02dbf8d5290a8ae3c074b9018cfe5ce30fbe5422781a111"
+    },
+    {
+      "path": "/privacidade.html",
+      "url": "https://istitutomaisamor.com/privacidade.html",
+      "status": 200,
+      "size": 11348,
+      "sha256": "e2fd0ad6106e3aea73fc2dbf67499f653ef6d4507ac3ed6ab1226bc7c36bbad3",
+      "captured_at": "2026-12-11T17:31:47.917620+00:00",
+      "captured_file": "paginas/privacidade.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/project-updates-admin.js",
+      "url": "https://istitutomaisamor.com/project-updates-admin.js",
+      "status": 200,
+      "size": 15069,
+      "sha256": "ee9a0453ee82dc36682e1744f076477478bd80c809bca1f710dc0f654df0b6d8",
+      "captured_at": "2026-12-11T17:31:48.145616+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "ee9a0453ee82dc36682e1744f076477478bd80c809bca1f710dc0f654df0b6d8"
+    },
+    {
+      "path": "/projeto-1.html",
+      "status": 404,
+      "captured_at": "2026-12-11T17:31:48.791493+00:00"
+    },
+    {
+      "path": "/projeto-2.html",
+      "url": "https://istitutomaisamor.com/projeto-2.html",
+      "status": 200,
+      "size": 9853,
+      "sha256": "8f693395b6ab598068d77bc8631b52452aa2099d8df31ba7c1508dc39d6142e2",
+      "captured_at": "2026-12-11T17:31:49.217518+00:00",
+      "captured_file": "paginas/projeto-2.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/projeto-3.html",
+      "url": "https://istitutomaisamor.com/projeto-3.html",
+      "status": 200,
+      "size": 9015,
+      "sha256": "4cf33769dfde73023b036d2b86b7601978b4b207a41f0382af2c04b425666a6f",
+      "captured_at": "2026-12-11T17:31:49.361601+00:00",
+      "captured_file": "paginas/projeto-3.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/projeto-4.html",
+      "status": 404,
+      "captured_at": "2026-12-11T17:31:52.902582+00:00"
+    },
+    {
+      "path": "/projeto-5.html",
+      "status": 404,
+      "captured_at": "2026-12-11T17:31:53.902946+00:00"
+    },
+    {
+      "path": "/projeto-6.html",
+      "url": "https://istitutomaisamor.com/projeto-6.html",
+      "status": 200,
+      "size": 9370,
+      "sha256": "d1d657f8a393dcec21489813cea7e322f04da7243a818c0bee6788aa7bff2b7d",
+      "captured_at": "2026-12-11T17:31:53.217323+00:00",
+      "captured_file": "paginas/projeto-6.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/projeto-7.html",
+      "status": 404,
+      "captured_at": "2026-12-11T17:31:53.166810+00:00"
+    },
+    {
+      "path": "/projeto-8.html",
+      "status": 404,
+      "captured_at": "2026-12-11T17:31:52.936616+00:00"
+    },
+    {
+      "path": "/projetos-admin.css",
+      "url": "https://istitutomaisamor.com/projetos-admin.css",
+      "status": 200,
+      "size": 4910,
+      "sha256": "f7a1ecbce64ea303b6f00f9ad823c4c9e637002b90c3d688859d12a022351c24",
+      "captured_at": "2026-12-11T17:31:57.575885+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "f7a1ecbce64ea303b6f00f9ad823c4c9e637002b90c3d688859d12a022351c24"
+    },
+    {
+      "path": "/projetos-site-admin.js",
+      "url": "https://istitutomaisamor.com/projetos-site-admin.js",
+      "status": 200,
+      "size": 12213,
+      "sha256": "b425d3c7a29ab7d4496d26384ae6ab244391573a96a666af939edd37e385040e",
+      "captured_at": "2026-12-11T17:31:58.149470+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "b425d3c7a29ab7d4496d26384ae6ab244391573a96a666af939edd37e385040e"
+    },
+    {
+      "path": "/projetos.css",
+      "url": "https://istitutomaisamor.com/projetos.css",
+      "status": 200,
+      "size": 4239,
+      "sha256": "8deb219617d0169fe7879408e177ecc085573ae8f89023f4c77af70801bebc2c",
+      "captured_at": "2026-12-11T17:31:57.575425+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "8deb219617d0169fe7879408e177ecc085573ae8f89023f4c77af70801bebc2c"
+    },
+    {
+      "path": "/projetos.html",
+      "url": "https://istitutomaisamor.com/projetos.html",
+      "status": 200,
+      "size": 9481,
+      "sha256": "d42c1301eb3964e9cd90886024bab7a3e345b7b5c4a8b35f1bd3044cb7d4ec94",
+      "captured_at": "2026-12-11T17:31:57.893481+00:00",
+      "captured_file": "paginas/projetos.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/public-center.js",
+      "url": "https://istitutomaisamor.com/public-center.js",
+      "status": 200,
+      "size": 1794,
+      "sha256": "34935321150311cffdf71e5390d50f34c1801b05355f19759e383f725830f309",
+      "captured_at": "2026-12-11T17:31:57.792478+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "34935321150311cffdf71e5390d50f34c1801b05355f19759e383f725830f309"
+    },
+    {
+      "path": "/robots.txt",
+      "url": "https://istitutomaisamor.com/robots.txt",
+      "status": 200,
+      "size": 259,
+      "sha256": "211341356e3f2796851c6f554f7b70d81bd23a3fc653cdc47354971cbe9cea69",
+      "captured_at": "2026-12-11T17:32:02.558579+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "211341356e3f2796851c6f554f7b70d81bd23a3fc653cdc47354971cbe9cea69"
+    },
+    {
+      "path": "/site-00c28501ea.css",
+      "url": "https://istitutomaisamor.com/site-00c28501ea.css",
+      "status": 200,
+      "size": 170274,
+      "sha256": "00c28501ea2089ad859ad5c6e8c32692e3276930ab681d7d2242f4450721baff",
+      "captured_at": "2026-12-11T17:32:02.597716+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "00c28501ea2089ad859ad5c6e8c32692e3276930ab681d7d2242f4450721baff"
+    },
+    {
+      "path": "/site-18bcf9ad63.css",
+      "url": "https://istitutomaisamor.com/site-18bcf9ad63.css",
+      "status": 200,
+      "size": 141945,
+      "sha256": "18bcf9ad6370666bf1da09226ab7382578de2679e88457ee811d31981a16c2e1",
+      "captured_at": "2026-12-11T17:32:02.433313+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "18bcf9ad6370666bf1da09226ab7382578de2679e88457ee811d31981a16c2e1"
+    },
+    {
+      "path": "/site-2728b6f5d3.css",
+      "url": "https://istitutomaisamor.com/site-2728b6f5d3.css",
+      "status": 200,
+      "size": 152721,
+      "sha256": "2728b6f5d30decaa1a3d0b8d706dbc01c7f4fcb9e7d778641c993249935550dc",
+      "captured_at": "2026-12-11T17:32:02.313366+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "2728b6f5d30decaa1a3d0b8d706dbc01c7f4fcb9e7d778641c993249935550dc"
+    },
+    {
+      "path": "/site-2b9a5ed3e4.css",
+      "url": "https://istitutomaisamor.com/site-2b9a5ed3e4.css",
+      "status": 200,
+      "size": 153862,
+      "sha256": "2b9a5ed3e4200ff2a89b6f447a03dc5cc60ccc17054465f049901a32ddb778b2",
+      "captured_at": "2026-12-11T17:32:02.417493+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "2b9a5ed3e4200ff2a89b6f447a03dc5cc60ccc17054465f049901a32ddb778b2"
+    },
+    {
+      "path": "/site-388684974f.css",
+      "url": "https://istitutomaisamor.com/site-388684974f.css",
+      "status": 200,
+      "size": 149469,
+      "sha256": "388684974fd4593586f3702f8bb1f47b6c95f11772c9d11c20e10fefa38979fd",
+      "captured_at": "2026-12-11T17:32:07.614022+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "388684974fd4593586f3702f8bb1f47b6c95f11772c9d11c20e10fefa38979fd"
+    },
+    {
+      "path": "/site-42eb24dd0f.css",
+      "url": "https://istitutomaisamor.com/site-42eb24dd0f.css",
+      "status": 200,
+      "size": 137552,
+      "sha256": "42eb24dd0f9cbbe998f8e1f076506bab83688f57d974a1deed58a19ee33aa2fe",
+      "captured_at": "2026-12-11T17:32:07.629222+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "42eb24dd0f9cbbe998f8e1f076506bab83688f57d974a1deed58a19ee33aa2fe"
+    },
+    {
+      "path": "/site-69fe180e7c.css",
+      "url": "https://istitutomaisamor.com/site-69fe180e7c.css",
+      "status": 200,
+      "size": 139784,
+      "sha256": "69fe180e7c85bac15279beed7f3ece25ae5e6fefea4f1466fbcde58c9c1379e9",
+      "captured_at": "2026-12-11T17:32:07.601343+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "69fe180e7c85bac15279beed7f3ece25ae5e6fefea4f1466fbcde58c9c1379e9"
+    },
+    {
+      "path": "/site-77c0f127dc.css",
+      "url": "https://istitutomaisamor.com/site-77c0f127dc.css",
+      "status": 200,
+      "size": 150567,
+      "sha256": "77c0f127dc29693e96a7093566d729ae77ed951725db46afcea150d6328e7d73",
+      "captured_at": "2026-12-11T17:32:07.622648+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "77c0f127dc29693e96a7093566d729ae77ed951725db46afcea150d6328e7d73"
+    },
+    {
+      "path": "/site-7f817c6db2.css",
+      "url": "https://istitutomaisamor.com/site-7f817c6db2.css",
+      "status": 200,
+      "size": 152549,
+      "sha256": "7f817c6db27e06320ed9bbaccbc2158944e723ccd96e865a1ae90854bcfa1b75",
+      "captured_at": "2026-12-11T17:32:07.633353+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "7f817c6db27e06320ed9bbaccbc2158944e723ccd96e865a1ae90854bcfa1b75"
+    },
+    {
+      "path": "/site-966a8bc0d1.css",
+      "url": "https://istitutomaisamor.com/site-966a8bc0d1.css",
+      "status": 200,
+      "size": 150733,
+      "sha256": "966a8bc0d17d7b49f0b9492fb5397b5d9192a7c9957b4cbd63730aa0b2b75240",
+      "captured_at": "2026-12-11T17:32:12.445584+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "966a8bc0d17d7b49f0b9492fb5397b5d9192a7c9957b4cbd63730aa0b2b75240"
+    },
+    {
+      "path": "/site-af317c5ff4.css",
+      "url": "https://istitutomaisamor.com/site-af317c5ff4.css",
+      "status": 200,
+      "size": 152673,
+      "sha256": "af317c5ff4b386e152afc4a65b845a706a7fd19bd03f18a3af5c472043fa3b7b",
+      "captured_at": "2026-12-11T17:32:13.064167+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "af317c5ff4b386e152afc4a65b845a706a7fd19bd03f18a3af5c472043fa3b7b"
+    },
+    {
+      "path": "/site-afb2070035.css",
+      "url": "https://istitutomaisamor.com/site-afb2070035.css",
+      "status": 200,
+      "size": 152192,
+      "sha256": "afb20700356c7748a264b5edbe2aa213d5ea2e4d2fa12a278fca49161c2e05fe",
+      "captured_at": "2026-12-11T17:32:12.653470+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "afb20700356c7748a264b5edbe2aa213d5ea2e4d2fa12a278fca49161c2e05fe"
+    },
+    {
+      "path": "/site-cfdcd3afa4.css",
+      "url": "https://istitutomaisamor.com/site-cfdcd3afa4.css",
+      "status": 200,
+      "size": 152386,
+      "sha256": "cfdcd3afa4dd132319c974a275f014c4349bac904c414d1392de40626bca70dd",
+      "captured_at": "2026-12-11T17:32:12.489256+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "cfdcd3afa4dd132319c974a275f014c4349bac904c414d1392de40626bca70dd"
+    },
+    {
+      "path": "/site-d3fcca35df.css",
+      "url": "https://istitutomaisamor.com/site-d3fcca35df.css",
+      "status": 200,
+      "size": 141811,
+      "sha256": "d3fcca35df27b2dce00ea8094d391c6592173e4e472397525fe20ba1f5d2787f",
+      "captured_at": "2026-12-11T17:32:12.445794+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "d3fcca35df27b2dce00ea8094d391c6592173e4e472397525fe20ba1f5d2787f"
+    },
+    {
+      "path": "/sitemap.xml",
+      "url": "https://istitutomaisamor.com/sitemap.xml",
+      "status": 200,
+      "size": 1657,
+      "sha256": "b65339b223218f092dc025696defae59cf2b89d0de938e5797a1ba04ad244d45",
+      "captured_at": "2026-12-11T17:32:18.379543+00:00",
+      "dynamic_response": true
+    },
+    {
+      "path": "/style.css",
+      "url": "https://istitutomaisamor.com/style.css",
+      "status": 200,
+      "size": 51351,
+      "sha256": "3bfc2e512af5f4a613f424951f62abac25969e6831c840605b104d713a2e9474",
+      "captured_at": "2026-12-11T17:32:17.501081+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "3bfc2e512af5f4a613f424951f62abac25969e6831c840605b104d713a2e9474"
+    },
+    {
+      "path": "/tema-claro.css",
+      "url": "https://istitutomaisamor.com/tema-claro.css",
+      "status": 200,
+      "size": 16890,
+      "sha256": "1f061aba969eec54666f4473dda776300449d28584a00be1c971609ffa78686c",
+      "captured_at": "2026-12-11T17:32:17.341346+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "1f061aba969eec54666f4473dda776300449d28584a00be1c971609ffa78686c"
+    },
+    {
+      "path": "/transparencia-anual.css",
+      "url": "https://istitutomaisamor.com/transparencia-anual.css",
+      "status": 200,
+      "size": 2886,
+      "sha256": "232eada16112dc1dbe672e459d5045d9e3026ad7dc972fe8caee8ebd0bcaaa97",
+      "captured_at": "2026-12-11T17:32:17.497856+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "232eada16112dc1dbe672e459d5045d9e3026ad7dc972fe8caee8ebd0bcaaa97"
+    },
+    {
+      "path": "/transparencia-anual.html",
+      "url": "https://istitutomaisamor.com/transparencia-anual.html",
+      "status": 200,
+      "size": 7965,
+      "sha256": "326d3c2c1804b072dbac656d28894e64a189c090d6329efd48c0a98e80abc0b7",
+      "captured_at": "2026-12-11T17:32:17.333221+00:00",
+      "captured_file": "paginas/transparencia-anual.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/transparencia-anual.js",
+      "url": "https://istitutomaisamor.com/transparencia-anual.js",
+      "status": 200,
+      "size": 2183,
+      "sha256": "65eac4c96f78026c29eab2315084f885f30297f279f37481b45da9928ea57ece",
+      "captured_at": "2026-12-11T17:32:21.941618+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "65eac4c96f78026c29eab2315084f885f30297f279f37481b45da9928ea57ece"
+    },
+    {
+      "path": "/transparencia.html",
+      "url": "https://istitutomaisamor.com/entrar?return_to=%2Fadmin",
+      "status": 200,
+      "size": 805,
+      "sha256": "4fad33c8b239c3be5b3f9482a2a94e0735c7971d02dcaed9299d3334b38b2c57",
+      "captured_at": "2026-12-11T17:32:32.379276+00:00"
+    },
+    {
+      "path": "/vendor/qrcode-generator.js",
+      "url": "https://istitutomaisamor.com/vendor/qrcode-generator.js",
+      "status": 200,
+      "size": 56694,
+      "sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+      "captured_at": "2026-12-11T17:32:22.033859+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780"
+    },
+    {
+      "path": "/video-card.css",
+      "url": "https://istitutomaisamor.com/video-card.css",
+      "status": 200,
+      "size": 6461,
+      "sha256": "ef21a47cdb6a1ee90658b75e89fa7195fce8515b8ef660a0f99e079ee259713f",
+      "captured_at": "2026-12-11T17:32:21.992007+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "ef21a47cdb6a1ee90658b75e89fa7195fce8515b8ef660a0f99e079ee259713f"
+    },
+    {
+      "path": "/voluntariado.html",
+      "url": "https://istitutomaisamor.com/voluntariado.html",
+      "status": 200,
+      "size": 24457,
+      "sha256": "fb9d604635000c86d01faaeae0d1a998fcb51558894b9f46a045d77a2dcfc162",
+      "captured_at": "2026-12-11T17:32:21.985548+00:00",
+      "captured_file": "paginas/voluntariado.html",
+      "dynamic_html": true
+    },
+    {
+      "path": "/volunteers-admin.js",
+      "url": "https://istitutomaisamor.com/volunteers-admin.js",
+      "status": 200,
+      "size": 6981,
+      "sha256": "f98174640d62c12cd2486ace93410a0ddfb8ac23ba9ac628df25e1c7b48a549e",
+      "captured_at": "2026-12-11T17:32:27.148531+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "f98174640d62c12cd2486ace93410a0ddfb8ac23ba9ac628df25e1c7b48a549e"
+    },
+    {
+      "path": "/workspace-admin.css",
+      "url": "https://istitutomaisamor.com/workspace-admin.css",
+      "status": 200,
+      "size": 12580,
+      "sha256": "85e4844bf57d0d81c35571e703cd638d4f19bd51146ccf8c3f70d12db92f5371",
+      "captured_at": "2026-12-11T17:32:26.913341+00:00",
+      "matches_source_after_host_adapter": true,
+      "expected_sha256": "85e4844bf57d0d81c35571e703cd638d4f19bd51146ccf8c3f70d12db92f5371"
+    }
+  ]
+}
