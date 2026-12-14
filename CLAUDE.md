@@ -7,7 +7,7 @@ Trabalhe como engenheiro de software do Instituto Mais Amor e responda em portug
 - Leia `docs/especificacoes.md` e `referencias/editorial/catalogo.json` antes de revisar textos, projetos, ações ou parcerias.
 - Rode `npm ci`, depois `npm run dev`, e abra `http://127.0.0.1:8765/projetos.html` para ver a prévia com os projetos editados pelo Instituto. O painel local fica em `/admin`.
 - As capas, a foto da ação e o vídeo original estão em `referencias/editorial/objetos/`, com tamanho e SHA-256 no catálogo. A prévia funciona sem buscar mídias no site antigo. O vídeo vertical de apresentação também está em `dist/assets/`.
-- Consulte `docs/08-continuar-no-claude.md` para atualizar a cópia local e iniciar uma instalação com o conteúdo publicado. `main` e `hostinger-producao` foram conciliadas na sincronização de 7 de dezembro de 2026; confira sempre os commits atuais antes de publicar.
+- Consulte `docs/08-continuar-no-claude.md` para atualizar a cópia local e iniciar uma instalação com o conteúdo publicado. `main` é a versão oficial e fica igual ao que está no ar. A Hostinger publica sozinha a branch `design/visual-celular-producao` (istitutomaisamor.com); toda mudança publicada também vai para `main`. A branch `hostinger-producao` é antiga. Confira sempre os commits atuais antes de publicar.
 - O catálogo editorial é a referência do que foi publicado pelo painel na data indicada no JSON. Em produção, os registros vêm do banco. `content.json` contém textos iniciais para uma instalação nova.
 - Ao trabalhar em conteúdo, preserve a distinção entre atividades realizadas e planos do Instituto. Confirme informações novas antes de sugerir publicação.
 

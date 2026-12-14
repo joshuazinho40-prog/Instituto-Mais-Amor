@@ -4,6 +4,16 @@ Código-fonte do portal institucional e da central administrativa do Instituto M
 
 [Site publicado](https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.site/)
 
+
+## Versão oficial
+
+A branch `main` é a versão oficial do site e fica igual ao que está publicado. A Hostinger publica sozinha a branch `design/visual-celular-producao` em istitutomaisamor.com. Quem trabalhar no código (Matheus, Claude, Muse ou ChatGPT/Codex) parte de `main` e, ao publicar, leva a mesma mudança para as duas branches.
+
+Mudanças recentes:
+
+- 14/12/2026: login da equipe (`/entrar`) pede o código de 6 números do app autenticador nas contas com verificação em duas etapas; só a senha não abre mais o painel (`hostinger/auth.cjs`).
+- 14/12/2026: tela de nova senha pede o código do app autenticador e exige 12 caracteres ou mais.
+
 ## Onde está o código
 
 | Pasta | Conteúdo |
