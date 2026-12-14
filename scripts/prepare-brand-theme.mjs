@@ -109,6 +109,14 @@ export function prepareBrandTheme() {
     // Contato que pessoas e ferramentas conseguem usar direto do rodapé.
     html = html.replace(/<p class="footer-contact">[\s\S]*?<\/p>/, '');
     html = html.replace(/(<div class="footer-grid"><div>[\s\S]*?<p>[^<]*<\/p>)/, '$1<p class="footer-contact"><a href="mailto:' + email + '">' + email + '</a><a href="' + instagram + '" rel="me noopener" target="_blank">Instagram @inst_maisamor</a></p>');
+    // Rodapé: "Área da equipe" na linha final do rodapé, sem a faixa solta embaixo dele.
+    html = html.replace(/<div class="wrap" style="padding-bottom:24px"><a href="\/admin"[^>]*>[^<]*<\/a><\/div>(?=<\/footer>)/g, '');
+    html = html.replace(/<a class="footer-team"[^>]*>[^<]*<\/a>/g, '');
+    html = html.replace(/(<div class="footer-bottom"><span>[^<]*)(<\/span>)/, '$1<a class="footer-team" href="/admin" rel="nofollow">Área da equipe</a>$2');
+    // Foto do topo descrita para quem usa leitor de tela.
+    if (name === 'index.html') {
+      html = html.replace(/(<img src="assets\/galeria\/alegria-inclusao-campo\.webp"[^>]*?) alt="[^"]*"/, '$1 alt="Crianças sorrindo juntas em um campo de futebol, com camisetas do Instituto Mais Amor"');
+    }
     writeFileSync(path, html);
   }
 }
