@@ -137,6 +137,15 @@ Use **Revogar acesso** para suspender a permissão. Desativar o profissional ou 
 
 ## Fluxo de pedidos de apoio
 
+Dezembro de 2026 (segue o plano em `docs/02-fluxo-acolhimento-v1.md`):
+
+- **Etapas:** Novo → Aguardando contato → Em acolhimento → Encaminhado ou Orientado → Concluído. Também existem Aguardando retorno, Lista de espera, Agendado e Cancelado. Use **Mudar etapa** na ficha; o motivo é obrigatório e fica no histórico. Encaminhado, Concluído e Cancelado continuam com botões próprios.
+- **Responder quem pediu:** a ficha mostra a forma de retorno preferida e mensagens prontas (recebemos, pedir informações, encaminhado, concluído, livre). Os botões abrem o WhatsApp ou o e-mail com o texto; quem envia é a equipe. **Registrar que respondi** grava o contato no histórico (e, num formulário ainda sem acompanhamento, marca como em contato).
+- **Triagem:** **Classificar e atribuir** escolhe o tipo de apoio e o responsável num passo só. As filas **Sem responsável** e **Atrasados** (prazo vencido ou encaminhamento que passou da data de retorno) ficam ao lado de Análise e pendências.
+- **Encaminhar:** parceiros só recebem encaminhamento depois que a equipe marca **Contato conferido em** no cadastro do destino. Locais do Instituto não precisam. Num encaminhamento ativo, **Texto para o destino** monta uma mensagem só com o primeiro nome, o tipo de apoio e o código; o contato da pessoa só vai com autorização dela.
+- **Aviso de pedido novo por e-mail:** fica ligado quando a hospedagem tem `IMA_SMTP_USER`, `IMA_SMTP_PASS` e `IMA_ALERT_TO` (veja `hostinger/notify.cjs`). O aviso no próprio painel já funciona.
+- **Banco em produção:** antes de publicar esta versão, rode `ALTER TABLE instituto.crm_unidades ADD COLUMN verificado_em text;` (migração `drizzle/0025_destinos_conferidos.sql`).
+
 - **Recebidos** reúne os formulários de apoio que ainda não têm acompanhamento. Abra o formulário enviado e use **Classificar pedido** para registrar o tipo de apoio, a prioridade, o responsável e o próximo passo.
 - **Em análise e pendentes** reúne os acompanhamentos abertos, inclusive os que aguardam retorno, estão agendados ou estão na lista de espera. O cartão mostra o responsável interno e o destino do encaminhamento. A ficha reúne todas as respostas do formulário e o histórico de destinos e retornos.
 - **Concluídos** reúne os pedidos encerrados com apoio registrado. Depois que acontecer um acolhimento, entrega ou atividade, use **Confirmar realização**. Se o pedido já puder ser encerrado, use **Concluir pedido**. Pedidos arquivados ficam na fila **Arquivados**.

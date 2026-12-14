@@ -8,7 +8,8 @@ export function initCrmAdmin() {
  const root=document.getElementById('crm');
  if(!root)return {ensureLoaded(){},refresh:async()=>{},invalidate(){},openCase(){},openTab(){}};
  const $=selector=>root.querySelector(selector), editor=$('#crm-editor-dialog'), form=$('#crm-editor-form'), fields=$('#crm-editor-fields'), detail=$('#crm-detail-dialog');
- const stages={novo:'Novo',recebido:'Em análise',em_acolhimento:'Em acolhimento',em_analise:'Em análise',encaminhado:'Encaminhado',agendado:'Agendado',concluido:'Concluído',lista_espera:'Lista de espera',arquivado:'Encerrado'};
+ const manualStages={em_analise:'Aguardando contato',em_acolhimento:'Em acolhimento',orientado:'Orientado',aguardando_retorno:'Aguardando retorno',lista_espera:'Lista de espera'};
+ const stages={novo:'Novo',recebido:'Aguardando contato',em_acolhimento:'Em acolhimento',em_analise:'Aguardando contato',orientado:'Orientado',aguardando_retorno:'Aguardando retorno',encaminhado:'Encaminhado',agendado:'Agendado',concluido:'Concluído',lista_espera:'Lista de espera',arquivado:'Cancelado'};
  const priorities={baixa:'Baixa',normal:'Normal',alta:'Alta',urgente:'Urgente'};
  const referralStates={aguardando:'Aguardando retorno',aceito:'Aceito pelo destino',recusado:'Recusado pelo destino',concluido:'Concluído',cancelado:'Cancelado'};
  const volunteerStates={interessado:'Aguardando avaliação',em_avaliacao:'Em avaliação',aprovado:'Aprovado',vinculado:'Aprovado',ativo:'Ativo',inativo:'Inativo',nao_aprovado:'Não aprovado'};
@@ -25,6 +26,8 @@ export function initCrmAdmin() {
   pendentes:['Análise e pendências','Aqui ficam os pedidos que aguardam avaliação, uma resposta ou a realização do apoio.'],
   encaminhamentos:['Encaminhamentos','Consulte cada repasse, o destino, o canal utilizado e a situação do retorno.'],
   concluidos:['Concluídos','Pedidos e formulários com desfecho registrado.'],
+  sem_responsavel:['Sem responsável','Pedidos em acompanhamento que ainda não têm ninguém da equipe cuidando.'],
+  atrasados:['Atrasados','Pedidos com prazo vencido ou com encaminhamento que passou da data de retorno.'],
  };
  let queue='recebidos';
  let requestSearch={busca:'',status:''};
@@ -73,6 +76,51 @@ export function initCrmAdmin() {
   card.append(header,info,actions);
   return card;
  }
+ function firstName(value){return String(value||'').trim().split(/\s+/)[0]||'';}
+ function contactParts(row){const raw=String(row?.contato||'').trim(),email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)?raw:'';let phone=email?'':raw.replace(/\D/g,'');if(phone.length>=10&&phone.length<=11)phone='55'+phone;return{email,phone:phone.length>=12?phone:''};}
+ function messageBox(title,text,{phone='',email='',subject='Instituto Mais Amor',record=null,extra=null}={}){
+  const box=el('section',undefined,'crm-box crm-message-box');box.append(el('h3',title));
+  if(extra)box.append(extra);
+  const area=el('textarea');area.rows=5;area.value=text;area.className='crm-full';area.setAttribute('aria-label','Mensagem');box.append(area);
+  const actions=el('div',undefined,'crm-actions');
+  if(phone)actions.append(button('Abrir no WhatsApp',()=>window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(area.value),'_blank','noopener'),'primary'));
+  if(email)actions.append(button('Abrir e-mail',()=>{location.href='mailto:'+encodeURIComponent(email).replace('%40','@')+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(area.value);}));
+  actions.append(button('Copiar texto',async event=>{try{await navigator.clipboard.writeText(area.value);event.currentTarget.textContent='Copiado';}catch{area.select();}}));
+  if(record)actions.append(record(area));
+  box.append(actions);
+  if(!phone&&!email)box.append(el('p','Não achamos telefone ou e-mail válido no contato. Copie o texto e envie pelo canal que a pessoa indicou.','crm-help'));
+  return {box,area};
+ }
+ const replyTemplates={
+  recebido:['Recebemos seu pedido',(n,c)=>`Olá, ${n}! Aqui é do Instituto Mais Amor. Recebemos seu pedido (código ${c}) e vamos conversar com você para entender como podemos ajudar. Você pode acompanhar a etapa em ${location.origin}/acompanhar.html`],
+  informacoes:['Pedir mais informações',(n,c)=>`Olá, ${n}! Aqui é do Instituto Mais Amor, sobre o seu pedido ${c}. Para continuar, precisamos de mais algumas informações: `],
+  encaminhado:['Avisar que foi encaminhado',(n,c)=>`Olá, ${n}! Seu pedido ${c} foi encaminhado para quem pode ajudar. Assim que tivermos retorno, falamos com você.`],
+  concluido:['Avisar que foi concluído',(n,c)=>`Olá, ${n}! O atendimento do seu pedido ${c} foi concluído. Se precisar de algo mais, é só responder esta mensagem. Obrigado pela confiança!`],
+  livre:['Mensagem livre',(n)=>`Olá, ${n}! Aqui é do Instituto Mais Amor. `],
+ };
+ function replyBox(cadastro,suggested='recebido'){
+  if(!cadastro)return el('span');
+  const code=String(cadastro.id).slice(0,8).toUpperCase(),name=firstName(cadastro.nome),{phone,email}=contactParts(cadastro);
+  const select=el('select');select.setAttribute('aria-label','Modelo da mensagem');
+  for(const [value,[label]] of Object.entries(replyTemplates)){const option=el('option',label);option.value=value;select.append(option);}
+  select.value=replyTemplates[suggested]?suggested:'recebido';
+  const prefers=cadastro.canal_retorno;
+  const extra=el('p',prefers?'A pessoa prefere retorno por '+(intakeChannels[prefers]||prefers)+(cadastro.horario_retorno?', '+(intakeContactTimes[cadastro.horario_retorno]||'').toLowerCase():'')+'.':'Escolha um modelo, ajuste o texto e envie.','crm-help');
+  const label=el('label','Modelo');label.append(select);
+  const wrap=el('div');wrap.append(extra,label);
+  const {box,area}=messageBox('Responder quem pediu',replyTemplates[select.value][1](name,code),{phone:prefers==='email'?'':phone,email,subject:'Seu pedido no Instituto Mais Amor',extra:wrap,
+   record:area=>button('Registrar que respondi',async event=>{const control=event.currentTarget;control.disabled=true;try{const channel=prefers&&['whatsapp','email','telefone'].includes(prefers)?prefers:(phone?'whatsapp':'email');await api('/respostas',{cadastro_id:cadastro.id,canal:channel,modelo:select.value,registro:''});control.textContent='Resposta registrada no histórico';notify('Resposta registrada.','success');}catch(error){control.disabled=false;notify(error.message,'error');}})});
+  if(prefers==='email'&&phone)box.querySelector('.crm-actions').prepend(button('Abrir no WhatsApp',()=>window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(area.value),'_blank','noopener')));
+  select.addEventListener('change',()=>{area.value=replyTemplates[select.value][1](name,code);});
+  return box;
+ }
+ function referralText(row,caseRow,cadastro){
+  const unit=store.unidades.get(row.unidade_id)||{};
+  const code=String(cadastro?.id||'').slice(0,8).toUpperCase();
+  const text=`Olá! Aqui é do Instituto Mais Amor. Estamos encaminhando um pedido de ${caseRow?.servico_nome||row.servico_nome||'apoio'} (código ${code}), de ${firstName(cadastro?.nome||caseRow?.cadastro_nome)||'uma pessoa acompanhada pelo Instituto'}. Vocês conseguem atender? Se sim, passamos o contato dela, com a autorização dela. Por favor, nos deem um retorno${row.retorno_previsto?' até '+date(row.retorno_previsto):''}.`;
+  const {phone}=contactParts({contato:unit.telefone||''});
+  return messageBox('Texto para o destino',text,{phone,email:unit.email||'',subject:'Encaminhamento do Instituto Mais Amor'}).box;
+ }
  function referralCard(row,caseRow){
   const card=el('article',undefined,'crm-card crm-request-card');
   const header=el('div',undefined,'crm-card-head'),title=el('div');
@@ -96,6 +144,7 @@ export function initCrmAdmin() {
   if(!caseRow)actions.append(button('Abrir pedido',()=>showDetail(row.apoio_id),'primary'));
   const editableCase=caseRow||{id:row.apoio_id,servico_id:row.servico_id,etapa:row.etapa};
   if(editableCase.servico_id)actions.append(button('Atualizar encaminhamento',()=>openEdit('referral',row,editableCase)));
+  if(caseRow&&['aguardando','aceito'].includes(row.status))actions.append(button('Texto para o destino',event=>{const control=event.currentTarget;const open=card.querySelector('.crm-message-box');if(open){open.remove();return;}card.append(referralText(row,caseRow,detailData?.cadastro));control.setAttribute('aria-expanded','true');}));
   card.append(actions);
   return card;
  }
@@ -305,7 +354,7 @@ export function initCrmAdmin() {
    feedback.textContent='';
    $('#crm-detail-title').textContent=item.nome;
    showMessage(item);
-   content.append(originalForm(item));
+   content.append(originalForm(item),replyBox(item,item.etapa==='novo'?'recebido':'informacoes'));
    const card=originControl.closest?.('.crm-card');
    if(card&&markRead)card.querySelector('.crm-badge').textContent='Lido · aguardando triagem';
    if(item.tipo==='voluntariado'){
@@ -318,7 +367,7 @@ export function initCrmAdmin() {
     const actions=el('div',undefined,'crm-actions crm-receipt-actions');
     const triage={cadastro_id:id,triagem:true,nome:item.nome};
     if(item.tipo==='acolhimento'){
-     actions.append(button(item.etapa==='novo'?'Enviar para análise':'Classificar apoio',()=>openEdit('case',triage),'primary'),
+     actions.append(button('Classificar e atribuir',()=>openEdit('case',triage),'primary'),
       button('Registrar apoio e concluir',()=>openEdit('case',{...triage,concluir:true})));
     }else{
      actions.append(button(item.etapa==='novo'?'Enviar para análise':'Registrar andamento',
@@ -400,12 +449,12 @@ export function initCrmAdmin() {
   meta(info,'Situação',stages[row.etapa]||row.etapa);
   meta(info,'Responsável no Instituto',row.profissional_nome||'A definir');
   meta(info,'Destino',row.destino_formulario||'A definir');
-  content.append(info,originalForm(data.cadastro));
+  content.append(info,originalForm(data.cadastro),replyBox(data.cadastro,['concluido','arquivado'].includes(row.etapa)?'concluido':'informacoes'));
   if(data.cadastro.notas)content.append(el('h3','Anotações anteriores'),el('p',data.cadastro.notas));
   content.append(caseHistory(data,row));
  }
  async function showDetail(id){detailID=id;const gen=++generations.detail;$('#crm-detail-status').textContent='Consultando ficha completa…';$('#crm-detail-content').replaceChildren();showMessage(null);if(!detail.open)detail.showModal();try{const data=await api('/casos/'+encodeURIComponent(id));if(gen!==generations.detail||detailID!==id)return;detailData=data;showMessage(data.cadastro);const row=data.item;ingest('cadastros',data.cadastro?[data.cadastro]:[]);if(data.pessoa)ingest('pessoas',[data.pessoa]);$('#crm-detail-title').textContent=caseName(row);$('#crm-detail-status').textContent='';const content=$('#crm-detail-content');if(row.formulario_geral){renderGeneralCase(content,data);return;}const status=el('div',undefined,'crm-actions');status.append(badge(stages[row.etapa]||row.etapa),badge(priorities[row.prioridade]||'Prioridade a definir'));const info=el('dl',undefined,'crm-detail-grid');meta(info,'Tipo de apoio',row.servico_nome||'Ainda não classificado');meta(info,'Pessoa conciliada',row.pessoa_nome||'Identidade ainda não conciliada');meta(info,'Contato do pedido',data.cadastro?.contato);meta(info,'Protocolo',data.cadastro?.id);meta(info,'Responsável no Instituto',row.profissional_nome||'A definir');meta(info,'Prioridade',priorities[row.prioridade]);meta(info,'Próximo passo',row.proxima_acao);if(row.notas)meta(info,'Observações internas',row.notas);content.append(status,info);
- if(data.cadastro)content.append(originalForm(data.cadastro));
+ if(data.cadastro)content.append(originalForm(data.cadastro),replyBox(data.cadastro,row.etapa==='concluido'?'concluido':row.etapa==='encaminhado'?'encaminhado':'informacoes'));
  if(data.cadastro?.notas)content.append(el('h3','Anotações internas do formulário'),el('p',data.cadastro.notas));
  for(const staff of data.sugestoes.profissionais)ingest('profissionais',[{...staff,servicos_ids:[...new Set([...(store.profissionais.get(staff.id)?.servicos_ids||[]),row.servico_id])]}]);
  for(const unit of data.sugestoes.unidades)ingest('unidades',[{...unit,servicos_ids:[...new Set([...(store.unidades.get(unit.id)?.servicos_ids||[]),row.servico_id])]}]);
@@ -418,7 +467,7 @@ export function initCrmAdmin() {
    :button('Registrar encaminhamento',()=>openEdit('referral',{},row),'primary'));
   if(data.pode_concluir)actions.append(button('Concluir pedido',event=>concludeCase(row,event.currentTarget),'primary'));
   else if(row.servico_id)actions.append(button('Registrar apoio e concluir',()=>openEdit('complete',row),'primary'));
-  actions.append(button('Registrar andamento',()=>openEdit('case',row)),
+  actions.append(button('Mudar etapa',()=>openEdit('stage',row)),button('Registrar andamento',()=>openEdit('case',row)),
    button('Encerrar sem apoio',()=>openEdit('end',row)));
  }else actions.append(button('Reabrir acompanhamento',()=>openEdit('reopen',row)));
  content.prepend(actions);
@@ -478,7 +527,7 @@ export function initCrmAdmin() {
  returnFocus=document.activeElement;activeEdit={type,row:{...row},caseRow:caseRow||null};form.reset();fields.replaceChildren();$('#crm-editor-feedback').textContent='';$('#crm-editor-feedback').dataset.state='';$('#crm-editor-save').disabled=false;$('#crm-editor-save').textContent='Salvar';const titles={case:'pedido de apoio',volunteer:'candidatura',general:'formulário',person:'pessoa',link:'vínculo de identidade',professional:'profissional',unit:'local de apoio',service:'tipo de apoio',referral:'encaminhamento',complete:'realização',fulfillment:'realização',task:'tarefa',end:'acompanhamento',reopen:'acompanhamento'};$('#crm-editor-title').textContent=(row.id?'Atualizar ':'Cadastrar ')+titles[type];const help={case:'Digite o nome de quem pediu apoio ou escolha um cadastro de origem, se já existir.',person:'Uma identidade por pessoa, com contatos separados. Não cadastre laudos, diagnósticos ou documentos pessoais.',link:'Concilie um cadastro recebido com uma identidade somente após conferir quem é a pessoa. Nenhuma correspondência por nome ou telefone é automática.',professional:'Áreas de atuação e horários informados ajudam a encontrar quem pode apoiar. Este cadastro não concede login nem envia convite.',unit:'Informe um destino real da rede, os contatos confirmados e os tipos de apoio oferecidos. O sistema registra o encaminhamento; não envia mensagens externas.',service:'Escolha a categoria e a unidade usada para registrar entregas, atendimentos ou atividades.',referral:'Escolha um destino que ofereça o apoio necessário. Encaminhar não é confirmar atendimento. Registre o retorno recebido da rede.',fulfillment:'Confirme somente o apoio que já aconteceu. Para corrigir uma ocorrência, altere o mesmo registro. Cancelamento exige justificativa e recalcula os indicadores.',task:'Registre uma ação concreta, uma data combinada e, quando possível, quem ficou responsável.'};$('#crm-editor-help').textContent=help[type];
  if(type==='person'){fields.append(contactFields(row));if(!row.id)fields.append(check('criar_cadastro','Criar também cadastro interno para registrar pedidos de apoio',true));}
  if(type==='service'){fields.append(field('nome','Nome do tipo de apoio','text',row.nome||'',{required:true,minLength:2,maxLength:120}),field('tipo','O que será registrado','select',row.tipo||'outro',{items:[['cesta','Entrega de cesta básica'],['atendimento','Atendimento ou atividade'],['outro','Outro apoio']]}),field('unidade_medida','Unidade de medida','select',row.unidade_medida||(row.tipo==='cesta'?'cesta':row.tipo==='atendimento'?'atendimento':'item'),{items:[['cesta','Cesta'],['peca','Peça de roupa'],['item','Item ou utensílio'],['atendimento','Atendimento'],['atividade','Atividade']]}),check('ativo','Tipo de apoio ativo para novos pedidos',row.id?row.ativo:true));const updateUnits=()=>{const tipo=form.elements.tipo.value,currentUnit=form.elements.unidade_medida.value,allowed=tipo==='cesta'?[['cesta','Cesta']]:tipo==='atendimento'?[['atendimento','Atendimento']]:[['peca','Peça de roupa'],['item','Item ou utensílio'],['atividade','Atividade']];form.elements.unidade_medida.replaceChildren(...allowed.map(([value,label])=>new Option(label,value)));form.elements.unidade_medida.value=allowed.some(([value])=>value===currentUnit)?currentUnit:allowed[0][0];};form.elements.tipo.addEventListener('change',updateUnits);updateUnits();}
- if(type==='unit'){fields.append(field('nome','Nome do local ou organização','text',row.nome||'',{required:true,minLength:2,maxLength:120}),field('tipo','Tipo de destino','select',row.tipo||'parceiro',{items:[['interno','Local do Instituto'],['parceiro','Parceiro da rede']]}),field('email','E-mail de contato','email',row.email||'',{maxLength:150}),field('telefone','Telefone de contato','tel',row.telefone||'',{maxLength:25}),field('endereco','Endereço confirmado','text',row.endereco||'',{maxLength:300,full:true}),field('instrucoes','Como acessar ou solicitar o apoio','textarea',row.instrucoes||'',{maxLength:600,full:true}),check('ativo','Local ativo para receber novos encaminhamentos',row.id?row.ativo:true),serviceChoices(row.servicos_ids||[]));}
+ if(type==='unit'){fields.append(field('nome','Nome do local ou organização','text',row.nome||'',{required:true,minLength:2,maxLength:120}),field('tipo','Tipo de destino','select',row.tipo||'parceiro',{items:[['interno','Local do Instituto'],['parceiro','Parceiro da rede']]}),field('email','E-mail de contato','email',row.email||'',{maxLength:150}),field('telefone','Telefone de contato','tel',row.telefone||'',{maxLength:25}),field('endereco','Endereço confirmado','text',row.endereco||'',{maxLength:300,full:true}),field('instrucoes','Como acessar ou solicitar o apoio','textarea',row.instrucoes||'',{maxLength:600,full:true}),field('verificado_em','Contato conferido em (parceiros só recebem encaminhamento depois de conferidos)','date',row.verificado_em||'',{full:true}),check('ativo','Local ativo para receber novos encaminhamentos',row.id?row.ativo:true),serviceChoices(row.servicos_ids||[]));}
  if(type==='professional'){fields.append(field('nome','Nome do profissional','text',row.nome||'',{required:true,minLength:2,maxLength:120}),field('funcao','Função ou área de atuação','text',row.funcao||'',{required:true,minLength:2,maxLength:120}),field('email','E-mail de contato','email',row.email||'',{maxLength:150}),check('ativo','Profissional ativo para novos vínculos',row.id?row.ativo:true),field('disponibilidade','Observação de disponibilidade (opcional)','textarea',row.disponibilidade||'',{maxLength:600,full:true}),serviceChoices(row.servicos_ids||[]),availabilityFields(row));}
  if(type==='link'){fields.append(lookup('cadastro_id','Cadastro recebido','cadastros',row.cadastro_id||'',{required:true}),lookup('pessoa_id','Identidade revisada','pessoas',row.pessoa_id||'',{required:true}),check('confirmar_revisao','Conferi os dados. Se houver vínculo anterior, autorizo sua correção para a pessoa selecionada.',false));}
  if(type==='case'){
@@ -487,9 +536,9 @@ export function initCrmAdmin() {
  });
  const supportSelect=serviceField.querySelector('select');
  if(row.triagem){
-  $('#crm-editor-title').textContent=row.concluir?'Registrar apoio e concluir':'Enviar para análise';
-  $('#crm-editor-help').textContent='Escolha o tipo de apoio e, se já souber, quem vai acompanhar.';
-  $('#crm-editor-save').textContent=row.concluir?'Confirmar e concluir':'Confirmar envio para análise';
+  $('#crm-editor-title').textContent=row.concluir?'Registrar apoio e concluir':'Classificar e atribuir';
+  $('#crm-editor-help').textContent='Escolha o tipo de apoio e quem vai cuidar do pedido. Sem responsável, o pedido aparece na fila Sem responsável.';
+  $('#crm-editor-save').textContent=row.concluir?'Confirmar e concluir':'Salvar classificação';
   fields.append(el('p',row.nome,'crm-full'));
  }
  const responsibleField=lookup('profissional_id','Responsável pelo pedido (opcional)','profissionais',row.profissional_id||'',{
@@ -589,6 +638,15 @@ export function initCrmAdmin() {
   const reason=form.elements.motivo,note=form.elements.registro;
   reason.addEventListener('change',()=>{note.required=reason.value==='outro';note.minLength=reason.value==='outro'?3:0;});
  }
+ if(type==='stage'){
+  $('#crm-editor-title').textContent='Mudar etapa do pedido';
+  $('#crm-editor-save').textContent='Salvar etapa';
+  $('#crm-editor-help').textContent='Encaminhado, Concluído e Cancelado têm botões próprios na ficha. O motivo fica no histórico.';
+  const options=[['','Selecione a etapa'],...Object.entries(manualStages).filter(([value])=>value!==row.etapa&&!(row.etapa==='recebido'&&value==='em_analise'))];
+  fields.append(el('p','Etapa atual: '+(stages[row.etapa]||row.etapa),'crm-full'),
+   field('etapa','Nova etapa','select','',{required:true,full:true,items:options}),
+   field('registro','Motivo da mudança','textarea','',{required:true,minLength:3,maxLength:600,full:true}));
+ }
  if(type==='reopen'){
   $('#crm-editor-title').textContent='Reabrir acompanhamento';
   $('#crm-editor-save').textContent='Reabrir';
@@ -653,7 +711,7 @@ export function initCrmAdmin() {
  function collectEdit(){const {type,row,caseRow}=activeEdit,v=Object.fromEntries(new FormData(form)),id=row.id;const payload=id?{id}:{};
  if(type==='person'){Object.assign(payload,{nome:v.nome,ativo:form.elements.ativo.checked,contatos:[...fields.querySelectorAll('.crm-contact-row')].map(line=>({tipo:line.querySelector('[name=contact_type]').value,valor:line.querySelector('[name=contact_value]').value}))});if(!id)payload.criar_cadastro=!!form.elements.criar_cadastro?.checked;return ['/pessoas',payload];}
  if(type==='service'){Object.assign(payload,{nome:v.nome,tipo:v.tipo,unidade_medida:v.unidade_medida,ativo:form.elements.ativo.checked});return ['/servicos',payload];}
- if(type==='unit'){Object.assign(payload,{nome:v.nome,tipo:v.tipo,email:v.email||'',telefone:v.telefone||'',endereco:v.endereco||'',instrucoes:v.instrucoes||'',ativo:form.elements.ativo.checked,servicos_ids:chosenServiceIDs()});return ['/unidades',payload];}
+ if(type==='unit'){Object.assign(payload,{nome:v.nome,tipo:v.tipo,email:v.email||'',telefone:v.telefone||'',endereco:v.endereco||'',instrucoes:v.instrucoes||'',verificado_em:v.verificado_em||'',ativo:form.elements.ativo.checked,servicos_ids:chosenServiceIDs()});return ['/unidades',payload];}
  if(type==='professional'){const slots=[...fields.querySelectorAll('.crm-availability-row')].map(line=>({dia_semana:Number(line.querySelector('[name=slot_day]').value),inicio_minuto:timeMinute(line.querySelector('[name=slot_start]').value),fim_minuto:line.querySelector('[name=slot_midnight]').checked?1440:timeMinute(line.querySelector('[name=slot_end]').value),capacidade:Number(line.querySelector('[name=slot_capacity]').value),ativo:line.querySelector('[name=slot_active]').checked}));if(slots.some(slot=>!Number.isInteger(slot.inicio_minuto)||!Number.isInteger(slot.fim_minuto)||slot.fim_minuto<=slot.inicio_minuto))throw Error('Confira os horários: o fim de cada faixa precisa ser depois do início.');Object.assign(payload,{nome:v.nome,funcao:v.funcao,email:v.email||'',disponibilidade:v.disponibilidade||'',ativo:form.elements.ativo.checked,servicos_ids:chosenServiceIDs(),disponibilidades:slots});return ['/profissionais',payload];}
  if(type==='link')return ['/vinculos',{cadastro_id:v.cadastro_id,pessoa_id:v.pessoa_id,confirmar_revisao:form.elements.confirmar_revisao.checked}];
  if(type==='case'){
@@ -683,6 +741,7 @@ export function initCrmAdmin() {
    acao:row.acao,registro:v.registro,...(row.acao==='concluir'?{}:{profissional_id:v.profissional_id,destino:v.destino})}];
  }
  if(type==='end')return ['/casos/encerrar',{id,atualizado_em:row.atualizado_em,motivo:v.motivo,registro:v.registro||''}];
+ if(type==='stage')return ['/casos/etapa',{id,atualizado_em:row.atualizado_em,etapa:v.etapa,registro:v.registro}];
  if(type==='reopen')return ['/casos/reabrir',{id,atualizado_em:row.atualizado_em,registro:v.registro}];
  if(type==='complete')return ['/casos/concluir',{id,atualizado_em:row.atualizado_em,realizacao:completionPayload(v)}];
  if(type==='referral'){
@@ -695,7 +754,7 @@ export function initCrmAdmin() {
  if(type==='task'){Object.assign(payload,{apoio_id:row.apoio_id||caseRow.id,responsavel_id:v.responsavel_id||'',titulo:v.titulo,prazo:v.prazo,situacao:v.situacao});return ['/tarefas',payload];}
  if(type==='fulfillment'){Object.assign(payload,{apoio_id:row.apoio_id||caseRow.id,servico_id:v.servico_id,profissional_id:v.profissional_id||'',unidade_id:v.unidade_id||'',agenda_id:id?row.agenda_id||'':v.agenda_id||'',data_ocorrencia:v.data_ocorrencia,quantidade:Number(v.quantidade),status:v.status,notas:v.notas||''});return ['/realizacoes',payload];}
  throw Error('Tipo de edição não reconhecido.');}
- form.addEventListener('submit',async event=>{event.preventDefault();if(saving||!activeEdit||!form.reportValidity())return;let route,payload;try{[route,payload]=collectEdit();}catch(error){$('#crm-editor-feedback').textContent=error.message;return;}saving=true;$('#crm-editor-save').disabled=true;$('#crm-editor-feedback').textContent='Salvando no banco de dados…';const editingType=activeEdit.type,caseToReload=editingType==='case'?(activeEdit.row.id||null):activeEdit.caseRow?.id||activeEdit.row.apoio_id||null;try{const result=await api(route,payload);const chainReferral=['unit','professional'].includes(editingType)?pendingReferral:null;pendingReferral=null;if(chainReferral){saving=false;closeEditor();try{ingestBase(await api('/base'));}catch{}openEdit('referral',{},chainReferral);$('#crm-editor-feedback').textContent=editingType==='unit'?'Destino cadastrado. Agora escolha-o na lista.':'Profissional cadastrado. Agora escolha o destino e o profissional.';return;}
+ form.addEventListener('submit',async event=>{event.preventDefault();if(saving||!activeEdit||!form.reportValidity())return;let route,payload;try{[route,payload]=collectEdit();}catch(error){$('#crm-editor-feedback').textContent=error.message;return;}saving=true;$('#crm-editor-save').disabled=true;$('#crm-editor-feedback').textContent='Salvando no banco de dados…';const editingType=activeEdit.type,caseToReload=editingType==='case'||editingType==='stage'?(activeEdit.row.id||null):activeEdit.caseRow?.id||activeEdit.row.apoio_id||null;try{const result=await api(route,payload);const chainReferral=['unit','professional'].includes(editingType)?pendingReferral:null;pendingReferral=null;if(chainReferral){saving=false;closeEditor();try{ingestBase(await api('/base'));}catch{}openEdit('referral',{},chainReferral);$('#crm-editor-feedback').textContent=editingType==='unit'?'Destino cadastrado. Agora escolha-o na lista.':'Profissional cadastrado. Agora escolha o destino e o profissional.';return;}
  if(editingType==='volunteer')switchQueue(payload.decisao==='em_avaliacao'?'pendentes':'concluidos');
  else if(editingType==='general')switchQueue(payload.acao==='concluir'?'concluidos':'pendentes');
  else if(payload.iniciar_triagem)switchQueue(payload.realizacao?'concluidos':'pendentes');
@@ -704,7 +763,7 @@ export function initCrmAdmin() {
  else if(editingType==='case'&&current==='cases'&&['concluido','arquivado'].includes(payload.etapa)){
   switchQueue(payload.etapa==='concluido'?'concluidos':'todos');
  }
- saving=false;closeEditor();const refreshed=await refresh();const openID=['case','complete','general','volunteer','end','reopen'].includes(editingType)?result.id:caseToReload;if(detail.open&&detailID)await showDetail(openID||detailID);notify(refreshed?(editingType==='volunteer'?(payload.decisao==='aprovado'?'Voluntário aprovado. Consulte Voluntários → Integrantes.':payload.conversa?'Conversa inicial registrada.':'Avaliação registrada.') : editingType==='general'?(payload.acao==='concluir'?'Formulário concluído.':'Andamento registrado.') : editingType==='end'?'Acompanhamento encerrado. Ele está em Concluídos, com o motivo no histórico.':editingType==='reopen'?'Acompanhamento reaberto. Ele voltou para Análise e pendências.':payload.realizacao?'Apoio registrado. Pedido movido para Concluídos.':payload.iniciar_triagem?'Pedido enviado para Análise e pendências.':'Acompanhamento atualizado.'):'Registro salvo no banco, mas a consulta não pôde ser atualizada. Use Atualizar dados.',refreshed?'success':'error');window.dispatchEvent(new CustomEvent('admin-data-updated',{detail:{origin:'crm',periodo:payload.data_ocorrencia?.slice(0,7)}}));if(editingType==='case'&&!detail.open&&result.id)showDetail(result.id);}catch(error){$('#crm-editor-feedback').textContent=error.message;$('#crm-editor-feedback').dataset.state='error';}finally{saving=false;$('#crm-editor-save').disabled=false;}});
+ saving=false;closeEditor();const refreshed=await refresh();const openID=['case','complete','general','volunteer','end','reopen'].includes(editingType)?result.id:caseToReload;if(detail.open&&detailID)await showDetail(openID||detailID);notify(refreshed?(editingType==='volunteer'?(payload.decisao==='aprovado'?'Voluntário aprovado. Consulte Voluntários → Integrantes.':payload.conversa?'Conversa inicial registrada.':'Avaliação registrada.') : editingType==='general'?(payload.acao==='concluir'?'Formulário concluído.':'Andamento registrado.') : editingType==='end'?'Acompanhamento encerrado. Ele está em Concluídos, com o motivo no histórico.':editingType==='reopen'?'Acompanhamento reaberto. Ele voltou para Análise e pendências.':editingType==='stage'?'Etapa alterada. O motivo ficou no histórico.':payload.realizacao?'Apoio registrado. Pedido movido para Concluídos.':payload.iniciar_triagem?'Pedido enviado para Análise e pendências.':'Acompanhamento atualizado.'):'Registro salvo no banco, mas a consulta não pôde ser atualizada. Use Atualizar dados.',refreshed?'success':'error');window.dispatchEvent(new CustomEvent('admin-data-updated',{detail:{origin:'crm',periodo:payload.data_ocorrencia?.slice(0,7)}}));if(editingType==='case'&&!detail.open&&result.id)showDetail(result.id);}catch(error){$('#crm-editor-feedback').textContent=error.message;$('#crm-editor-feedback').dataset.state='error';}finally{saving=false;$('#crm-editor-save').disabled=false;}});
  async function prepareServices(){const target=editor.open?$('#crm-editor-feedback'):$('#crm-feedback');target.textContent='Preparando os tipos reais de apoio…';try{await api('/servicos/iniciais',{confirmado:true});const data=await api('/base');ingestBase(data);renderSummary();target.textContent='Tipos iniciais e local interno preparados. Confira os contatos reais em Equipe e rede.';if(current==='network')loadNetwork();window.dispatchEvent(new CustomEvent('admin-data-updated',{detail:{origin:'crm'}}));}catch(error){target.textContent=error.message;}}
  for(const node of root.querySelectorAll('[data-crm-queue]')){
   node.onclick=()=>{switchQueue(node.dataset.crmQueue);loadQueue();};

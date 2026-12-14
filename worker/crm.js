@@ -1,7 +1,11 @@
 // CRM extension: shared operational cases, explicitly reconciled identities and confirmed events.
 // This module does not create tables, grant logins, dispatch messages or guess identities.
 const crmUUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const crmStages=['recebido','em_acolhimento','em_analise','encaminhado','agendado','concluido','lista_espera','arquivado'];
+const crmStages=['recebido','em_acolhimento','em_analise','orientado','aguardando_retorno','encaminhado','agendado','concluido','lista_espera','arquivado'];
+// Etapas que a equipe escolhe à mão (com motivo). Encaminhado, Agendado, Concluído e Cancelado têm ações próprias.
+const crmManualStages={em_analise:'Aguardando contato',em_acolhimento:'Em acolhimento',orientado:'Orientado',aguardando_retorno:'Aguardando retorno',lista_espera:'Lista de espera'};
+const crmReplyTemplates={recebido:'Recebemos seu pedido',informacoes:'Pedido de mais informações',encaminhado:'Aviso de encaminhamento',concluido:'Aviso de conclusão',livre:'Mensagem livre'};
+const crmReplyChannels={whatsapp:'WhatsApp',email:'E-mail',telefone:'Ligação'};
 const crmPriorities=['baixa','normal','alta','urgente'];
 const crmReferralStates={
  aguardando:'Aguardando retorno',aceito:'Aceito pelo destino',recusado:'Recusado pelo destino',
@@ -38,14 +42,16 @@ const crmEvents=`WITH eventos AS (
 async function crmImpactMetrics(env,period){period=crmPeriod(period);const totals=await env.DB.prepare(crmEvents+` SELECT count(DISTINCT m.pessoa_id) AS pessoas_apoiadas,count(*) AS atividades_realizadas,COALESCE(sum(CASE WHEN e.tipo='cesta' THEN e.quantidade ELSE 0 END),0) AS cestas_entregues,COALESCE(sum(CASE WHEN e.unidade_medida='peca' THEN e.quantidade ELSE 0 END),0) AS pecas_entregues,COALESCE(sum(CASE WHEN e.unidade_medida='item' THEN e.quantidade ELSE 0 END),0) AS itens_entregues,count(DISTINCT CASE WHEN m.pessoa_id IS NULL THEN e.cadastro_id END) AS cadastros_sem_identidade FROM eventos e LEFT JOIN crm_cadastro_pessoas m ON m.cadastro_id=e.cadastro_id WHERE substr(e.data_ocorrencia,1,7)=?`).bind(period).first();return{periodo:period,...totals,criterio:'Somente entregas e atividades realizadas. Pessoas com identidade conciliada são contadas uma vez no mês. Cadastros ainda não conciliados ficam separados. Quantidade de cestas não é quantidade de pessoas. Encaminhamentos, inscrições e totais históricos manuais não são somados.'};}
 const crmTrackLabels={
  novo:['recebido','Recebido','Seu pedido chegou e está na fila da equipe.'],
- recebido:['analise','Em análise','A equipe está lendo as informações e vendo como pode ajudar.'],
- em_acolhimento:['analise','Em análise','A equipe está lendo as informações e vendo como pode ajudar.'],
- em_analise:['analise','Em análise','A equipe está lendo as informações e vendo como pode ajudar.'],
+ recebido:['analise','Aguardando contato','A equipe leu o pedido e vai falar com você pelo canal que você escolheu.'],
+ em_acolhimento:['analise','Em acolhimento','A equipe está conversando com você para entender como pode ajudar.'],
+ em_analise:['analise','Aguardando contato','A equipe leu o pedido e vai falar com você pelo canal que você escolheu.'],
+ aguardando_retorno:['analise','Aguardando retorno','A equipe está esperando uma resposta para continuar.'],
+ orientado:['encaminhado','Orientado','A equipe já passou as orientações. Se precisar, fale com a equipe.'],
  encaminhado:['encaminhado','Encaminhado','O pedido foi encaminhado para quem pode atender. A equipe acompanha o retorno.'],
  agendado:['encaminhado','Encaminhado','O atendimento foi combinado. A equipe acompanha o retorno.'],
  lista_espera:['espera','Lista de espera','No momento não há vaga ou recurso disponível. O pedido continua registrado.'],
  concluido:['concluido','Concluído','O atendimento deste pedido foi concluído.'],
- arquivado:['encerrado','Encerrado','Este pedido foi encerrado. Se ainda precisar de apoio, envie um novo pedido.'],
+ arquivado:['encerrado','Cancelado','Este pedido foi encerrado. Se ainda precisar de apoio, envie um novo pedido.'],
 };
 const crmTrackTypes={acolhimento:'Pedido de apoio',voluntariado:'Inscrição de voluntariado',ajudante:'Oferta de ajuda',parcerias:'Proposta de parceria',contato:'Mensagem'};
 function crmTrackContact(value){value=String(value||'').trim().toLowerCase();if(value.includes('@'))return{email:value};const digits=value.replace(/\D/g,'');return digits.length>=8?{digits:digits.slice(-9)}:null;}
@@ -151,6 +157,8 @@ async function crmRequestList(env,url){
   todos:'1=1',recebidos:"a.id IS NULL AND "+crmReceiptStage+"='novo'",
   pendentes:crmRequestStage+" NOT IN ('novo','arquivado','concluido')",
   concluidos:crmRequestStage+" IN ('concluido','arquivado')",arquivados:crmRequestStage+"='arquivado'",
+  sem_responsavel:"a.id IS NOT NULL AND a.profissional_id IS NULL AND a.etapa NOT IN ('concluido','arquivado')",
+  atrasados:"a.id IS NOT NULL AND a.etapa NOT IN ('concluido','arquivado') AND (d.prazo<date('now','-3 hours') OR EXISTS(SELECT 1 FROM crm_encaminhamentos r WHERE r.apoio_id=a.id AND r.status='aguardando' AND r.retorno_previsto<date('now','-3 hours')))",
  };
  crmEnum(group,Object.keys(groups),'a fila');
  const filters=["(a.id IS NOT NULL OR "+crmSubmittedScope+")",groups[group]],args=[];
@@ -180,6 +188,7 @@ async function crmRequestList(env,url){
  // Pending work retains the team's priority order. The full register is ordered by arrival.
  const order=group==='pendentes'
   ?"CASE d.prioridade WHEN 'urgente' THEN 0 WHEN 'alta' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,COALESCE(a.atualizado_em,c.atualizado_em) DESC"
+  :group==='atrasados'?"COALESCE(d.prazo,'9999'),a.atualizado_em"
   :group==='recebidos'?'(c.triagem_aberta_em IS NOT NULL),c.criado_em DESC'
   :group==='todos'?'c.criado_em DESC':'COALESCE(a.atualizado_em,c.atualizado_em) DESC';
  const from=crmRequestSource+' WHERE '+filters.join(' AND ');
@@ -293,7 +302,7 @@ async function crmBase(env,url){await crmEnsureSupportCatalog(env);const results
 async function crmSummary(env,period){if(period)period=crmPeriod(period);const totals=await env.DB.prepare("SELECT count(*) AS abertos,COALESCE(sum(CASE WHEN profissional_id IS NULL THEN 1 ELSE 0 END),0) AS sem_responsavel FROM op_apoios WHERE etapa NOT IN ('concluido','arquivado')").first();const atrasados=(await env.DB.prepare("SELECT count(*) AS total FROM crm_apoio_detalhes d JOIN op_apoios a ON a.id=d.apoio_id WHERE d.prazo<date('now','-3 hours') AND a.etapa NOT IN ('concluido','arquivado')").first()).total;const retornos_vencidos=(await env.DB.prepare("SELECT count(*) AS total FROM crm_encaminhamentos r JOIN op_apoios a ON a.id=r.apoio_id WHERE r.status IN ('aguardando','aceito') AND r.retorno_previsto IS NOT NULL AND r.retorno_previsto<date('now','-3 hours') AND a.etapa NOT IN ('concluido','arquivado')").first()).total;const tasks=await env.DB.prepare("SELECT count(*) AS tarefas_abertas,COALESCE(sum(CASE WHEN prazo<date('now','-3 hours') THEN 1 ELSE 0 END),0) AS tarefas_atrasadas FROM crm_tarefas WHERE situacao='aberta'").first();const triage=(await env.DB.prepare("SELECT count(*) AS total FROM cadastros c WHERE c.tipo IN ('pessoa','acolhimento','contato') AND c.situacao<>'arquivado' AND NOT EXISTS(SELECT 1 FROM op_apoios a WHERE a.cadastro_id=c.id)").first()).total;const recebidos=(await env.DB.prepare('SELECT count(*) AS total FROM cadastros c WHERE '+crmReceivedScope).first()).total;const formularios=(await env.DB.prepare('SELECT count(*) AS total FROM cadastros c WHERE '+crmInboxScope).first()).total;return{formularios_recebidos:formularios,...totals,atrasados,retornos_vencidos,recebidos_apoio:recebidos,aguardando_triagem:triage,...tasks,por_etapa:await crmAll(env,'SELECT etapa,count(*) AS total FROM op_apoios GROUP BY etapa'),por_servico:await crmAll(env,"SELECT s.id AS servico_id,s.nome,count(d.apoio_id) AS total FROM crm_servicos s LEFT JOIN crm_apoio_detalhes d ON d.servico_id=s.id LEFT JOIN op_apoios a ON a.id=d.apoio_id WHERE a.id IS NULL OR a.etapa NOT IN ('concluido','arquivado') GROUP BY s.id,s.nome ORDER BY s.nome"),...(period?{periodo:period,impacto:await crmImpactMetrics(env,period)}:{}),limites:{indicadores:'Consultas completas no banco; sem truncamento por página.'}};}
 async function crmService(env,id,existingID=null){const row=await crmRow(env,'crm_servicos',crmID(id,'o tipo de apoio',true),'Tipo de apoio',true);crmAssert(row.ativo===1||row.id===existingID,'O tipo de apoio está inativo.');return row;}
 async function crmCapableProfessional(env,id,serviceID,oldID=null){id=crmID(id,'o profissional');if(!id)return null;const row=await crmRow(env,'op_profissionais',id,'Profissional',true);if(id!==oldID){crmAssert(row.ativo===1,'O profissional está inativo.');crmAssert(await env.DB.prepare('SELECT 1 AS ok FROM crm_profissional_servicos WHERE profissional_id=? AND servico_id=?').bind(id,serviceID).first(),'O profissional não possui essa área de apoio cadastrada.');}return id;}
-async function crmCapableUnit(env,id,serviceID,oldID=null){id=crmID(id,'o destino');if(!id)return null;const row=await crmRow(env,'crm_unidades',id,'Destino',true);if(id!==oldID){crmAssert(row.ativo===1,'O destino está inativo.');crmAssert(await env.DB.prepare('SELECT 1 AS ok FROM crm_unidade_servicos WHERE unidade_id=? AND servico_id=?').bind(id,serviceID).first(),'O destino não está configurado para receber este tipo de apoio.');}return id;}
+async function crmCapableUnit(env,id,serviceID,oldID=null){id=crmID(id,'o destino');if(!id)return null;const row=await crmRow(env,'crm_unidades',id,'Destino',true);if(id!==oldID){crmAssert(row.ativo===1,'O destino está inativo.');crmAssert(row.tipo!=='parceiro'||row.verificado_em,'Confira o contato deste parceiro e marque a data da conferência no cadastro do destino antes de encaminhar.');crmAssert(await env.DB.prepare('SELECT 1 AS ok FROM crm_unidade_servicos WHERE unidade_id=? AND servico_id=?').bind(id,serviceID).first(),'O destino não está configurado para receber este tipo de apoio.');}return id;}
 async function crmCaseCore(env,id){return crmRow(env,'op_apoios',crmID(id,'o apoio',true),'Apoio',true);}
 async function crmCaseService(env,caseID){const row=await env.DB.prepare('SELECT d.*,s.tipo FROM crm_apoio_detalhes d JOIN crm_servicos s ON s.id=d.servico_id WHERE d.apoio_id=?').bind(caseID).first();crmAssert(row,'Classifique o tipo de apoio na ficha antes de encaminhar ou registrar a realização.');return row;}
 function crmNewSource(env,id,name,contacts,now){return env.DB.prepare("INSERT INTO cadastros(id,tipo,nome,contato,privacidade_versao,criado_em,atualizado_em) VALUES(?,'pessoa',?,?,'crm-interno-2026-11',?,?)").bind(id,name,contacts[0]?.valor||'',now,now);}
@@ -352,7 +361,7 @@ async function crmStarterServices(req,env,b){
  return json({ok:true,items:await crmAll(env,'SELECT * FROM crm_servicos ORDER BY nome')});
 }
 async function crmValidateServices(env,value){const ids=crmIDs(value||[],'as áreas de apoio');for(const id of ids)await crmRow(env,'crm_servicos',id,'Tipo de apoio',true);return ids;}
-async function crmSaveUnit(req,env,b){const id=crmID(b.id,'o destino')||crypto.randomUUID();if(b.id)await crmRow(env,'crm_unidades',id,'Destino',true);const values={nome:crmText(b.nome,120,'o nome do destino',2),tipo:crmEnum(b.tipo,['interno','parceiro'],'o tipo de destino'),email:crmEmail(b.email),telefone:crmPhone(b.telefone),endereco:crmText(b.endereco,300,'o endereço'),instrucoes:crmText(b.instrucoes,600,'as orientações'),ativo:crmBool(b.ativo,'a situação do destino')},services=await crmValidateServices(env,b.servicos_ids),now=new Date().toISOString();return crmWrite(env,req,id,[crmUpsert(env,'crm_unidades',id,values,now),env.DB.prepare('DELETE FROM crm_unidade_servicos WHERE unidade_id=?').bind(id),...services.map(s=>env.DB.prepare('INSERT INTO crm_unidade_servicos(unidade_id,servico_id) VALUES(?,?)').bind(id,s))],'crm_salvar_destino',null,null,now);}
+async function crmSaveUnit(req,env,b){const id=crmID(b.id,'o destino')||crypto.randomUUID();if(b.id)await crmRow(env,'crm_unidades',id,'Destino',true);const values={nome:crmText(b.nome,120,'o nome do destino',2),tipo:crmEnum(b.tipo,['interno','parceiro'],'o tipo de destino'),email:crmEmail(b.email),telefone:crmPhone(b.telefone),endereco:crmText(b.endereco,300,'o endereço'),instrucoes:crmText(b.instrucoes,600,'as orientações'),ativo:crmBool(b.ativo,'a situação do destino'),verificado_em:crmDate(b.verificado_em,'a data da conferência')};crmAssert(!values.verificado_em||values.verificado_em<=crmToday(),'A data da conferência não pode estar no futuro.');const services=await crmValidateServices(env,b.servicos_ids),now=new Date().toISOString();return crmWrite(env,req,id,[crmUpsert(env,'crm_unidades',id,values,now),env.DB.prepare('DELETE FROM crm_unidade_servicos WHERE unidade_id=?').bind(id),...services.map(s=>env.DB.prepare('INSERT INTO crm_unidade_servicos(unidade_id,servico_id) VALUES(?,?)').bind(id,s))],'crm_salvar_destino',null,null,now);}
 async function crmSaveProfessional(req,env,b){const id=crmID(b.id,'o profissional')||crypto.randomUUID();if(b.id)await crmRow(env,'op_profissionais',id,'Profissional',true);const values={nome:crmText(b.nome,120,'o nome do profissional',2),funcao:crmText(b.funcao,120,'a função',2),email:crmEmail(b.email),disponibilidade:crmText(b.disponibilidade,600,'a disponibilidade'),ativo:crmBool(b.ativo,'a situação do profissional')},services=await crmValidateServices(env,b.servicos_ids);crmAssert(Array.isArray(b.disponibilidades)&&b.disponibilidades.length<=50,'Confira os horários do profissional.');const slots=b.disponibilidades.map(slot=>{for(const key of ['dia_semana','inicio_minuto','fim_minuto','capacidade'])crmAssert(Number.isSafeInteger(slot[key]),'Confira o dia, horário e capacidade.');crmAssert(slot.dia_semana>=0&&slot.dia_semana<=6&&slot.inicio_minuto>=0&&slot.inicio_minuto<=1439&&slot.fim_minuto>slot.inicio_minuto&&slot.fim_minuto<=1440&&slot.capacidade>=1&&slot.capacidade<=100,'Confira o dia, horário e capacidade.');return{dia_semana:slot.dia_semana,inicio_minuto:slot.inicio_minuto,fim_minuto:slot.fim_minuto,capacidade:slot.capacidade,ativo:crmBool(slot.ativo,'a situação do horário')};});for(let i=0;i<slots.length;i++)for(let j=i+1;j<slots.length;j++)crmAssert(!(slots[i].ativo&&slots[j].ativo&&slots[i].dia_semana===slots[j].dia_semana&&slots[i].inicio_minuto<slots[j].fim_minuto&&slots[j].inicio_minuto<slots[i].fim_minuto),'Existem horários ativos sobrepostos para o profissional.');const now=new Date().toISOString();return crmWrite(env,req,id,[crmUpsert(env,'op_profissionais',id,values,now),env.DB.prepare('DELETE FROM crm_profissional_servicos WHERE profissional_id=?').bind(id),...services.map(s=>env.DB.prepare('INSERT INTO crm_profissional_servicos(profissional_id,servico_id) VALUES(?,?)').bind(id,s)),env.DB.prepare('DELETE FROM crm_disponibilidades WHERE profissional_id=?').bind(id),...slots.map(slot=>crmUpsert(env,'crm_disponibilidades',crypto.randomUUID(),{profissional_id:id,...slot},now))],'crm_salvar_profissional',null,null,now);}
 const crmRealizationProof = "SELECT 1 AS ok FROM crm_realizacoes r WHERE r.apoio_id=? AND r.status='realizado' AND (r.agenda_id IS NULL OR EXISTS(SELECT 1 FROM op_agenda a WHERE a.id=r.agenda_id AND a.situacao='realizado')) UNION ALL SELECT 1 FROM op_agenda a WHERE a.apoio_id=? AND a.situacao='realizado' AND NOT EXISTS(SELECT 1 FROM crm_realizacoes r WHERE r.agenda_id=a.id) LIMIT 1";
 async function crmHasRealization(env,caseID){
@@ -725,6 +734,41 @@ async function crmReopenCase(req,env,b){
  crmAssert(change.meta.changes===1,'O pedido mudou durante a reabertura. Atualize a ficha.',409);
  return json({ok:true,id:row.id,atualizado_em:now});
 }
+// Responder quem pediu: o envio é feito pela equipe (WhatsApp, e-mail ou ligação). Aqui só fica o registro.
+async function crmRegisterReply(req,env,b){
+ const source=await crmRow(env,'cadastros',crmID(b.cadastro_id,'o protocolo',true),'Protocolo',true);
+ const channel=crmEnum(b.canal,Object.keys(crmReplyChannels),'o canal da resposta');
+ const template=crmEnum(b.modelo,Object.keys(crmReplyTemplates),'o modelo da mensagem');
+ const note=crmText(b.registro,300,'a observação');
+ const kase=await env.DB.prepare('SELECT id FROM op_apoios WHERE cadastro_id=?').bind(source.id).first();
+ const now=new Date().toISOString(),actor=req.headers.get('oai-authenticated-user-id');
+ const text='Resposta enviada por '+crmReplyChannels[channel]+': '+crmReplyTemplates[template]+'.'+(note?' '+note:'');
+ const statements=[];
+ if(kase)statements.push(crmMovement(env,req,kase.id,'crm_resposta',text,now));
+ else statements.push(env.DB.prepare("UPDATE cadastros SET situacao='em_contato',notas=CASE WHEN notas='' THEN ? ELSE notas||? END,atualizado_em=? WHERE id=? AND situacao IN ('novo','em_contato')").bind(text,'\n'+text,now,source.id));
+ statements.push(env.DB.prepare('INSERT INTO auditoria(id,ator,acao,registro_id,criado_em) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),actor,'crm_resposta',kase?.id||source.id,now));
+ await env.DB.batch(statements);
+ return json({ok:true,id:kase?.id||source.id,atualizado_em:now});
+}
+// Mudar etapa à mão, sempre com motivo no histórico.
+async function crmChangeStage(req,env,b){
+ const row=await crmCaseCore(env,b.id);
+ crmAssert(!row.formulario_geral,'Este formulário usa a ficha da Central de pedidos.');
+ crmAssert(!['concluido','arquivado'].includes(row.etapa),'Reabra o pedido antes de mudar a etapa.',409);
+ crmAssert(b.atualizado_em===row.atualizado_em,'O pedido foi atualizado. Reabra a ficha.',409);
+ const stage=crmEnum(b.etapa,Object.keys(crmManualStages),'a nova etapa');
+ crmAssert(stage!==row.etapa,'O pedido já está nesta etapa.');
+ crmAssert(!(row.etapa==='encaminhado'&&await env.DB.prepare("SELECT 1 AS ok FROM crm_encaminhamentos WHERE apoio_id=? AND status IN ('aguardando','aceito') LIMIT 1").bind(row.id).first()),'Há um encaminhamento ativo. Registre o retorno dele antes de mudar a etapa.',409);
+ const note=crmText(b.registro,600,'o motivo da mudança',3);
+ const now=new Date(Math.max(Date.now(),Date.parse(row.atualizado_em)+1)).toISOString(),actor=req.headers.get('oai-authenticated-user-id');
+ const [change]=await env.DB.batch([
+  env.DB.prepare("UPDATE op_apoios SET etapa=?,atualizado_em=? WHERE id=? AND atualizado_em=? AND etapa NOT IN ('concluido','arquivado')").bind(stage,now,row.id,row.atualizado_em),
+  crmGuardedInsert(env,'crm_movimentos',['id','apoio_id','tipo','texto','ator','criado_em'],[crypto.randomUUID(),row.id,'crm_mudar_etapa','Etapa: '+crmManualStages[stage]+'. Motivo: '+note,actor,now],'changes()=1'),
+  crmGuardedInsert(env,'auditoria',['id','ator','acao','registro_id','criado_em'],[crypto.randomUUID(),actor,'crm_mudar_etapa',row.id,now],'changes()=1'),
+ ]);
+ crmAssert(change.meta.changes===1,'O pedido mudou durante a alteração. Atualize a ficha.',409);
+ return json({ok:true,id:row.id,atualizado_em:now});
+}
 async function crmSaveReferral(req,env,body){
  const id=crmID(body.id,'o encaminhamento')||crypto.randomUUID();
  const old=body.id?await crmRow(env,'crm_encaminhamentos',id,'Encaminhamento',true):null;
@@ -862,6 +906,6 @@ async function handleCrmAdmin(req,env,path,url=new URL(req.url)){
   }
   if(req.method!=='POST')return json({error:'Método não permitido.'},405);
   if(route==='ficha-recebida')return await crmReceipt(req,env,(await crmBody(req)).id);
-  const handlers={pessoas:crmSavePerson,vinculos:crmSaveLink,servicos:crmSaveService,'servicos/iniciais':crmStarterServices,unidades:crmSaveUnit,profissionais:crmSaveProfessional,casos:crmSaveCase,'casos/concluir':crmCloseCase,'casos/encerrar':crmEndCase,'casos/reabrir':crmReopenCase,'formularios/andamento':crmProcessGeneral,'voluntarios/avaliar':crmReviewVolunteer,'voluntarios/area':crmSaveVolunteerArea,'voluntarios/cadastrar':crmCreateVolunteer,'voluntarios/documento':crmVolunteerDocument,encaminhamentos:crmSaveReferral,realizacoes:crmSaveRealization,tarefas:crmSaveTask};const handler=handlers[route];if(!handler)return json({error:'Ação do CRM não encontrada.'},404);return await handler(req,env,await crmBody(req));
+  const handlers={pessoas:crmSavePerson,vinculos:crmSaveLink,servicos:crmSaveService,'servicos/iniciais':crmStarterServices,unidades:crmSaveUnit,profissionais:crmSaveProfessional,casos:crmSaveCase,'casos/concluir':crmCloseCase,'casos/encerrar':crmEndCase,'casos/reabrir':crmReopenCase,'casos/etapa':crmChangeStage,respostas:crmRegisterReply,'formularios/andamento':crmProcessGeneral,'voluntarios/avaliar':crmReviewVolunteer,'voluntarios/area':crmSaveVolunteerArea,'voluntarios/cadastrar':crmCreateVolunteer,'voluntarios/documento':crmVolunteerDocument,encaminhamentos:crmSaveReferral,realizacoes:crmSaveRealization,tarefas:crmSaveTask};const handler=handlers[route];if(!handler)return json({error:'Ação do CRM não encontrada.'},404);return await handler(req,env,await crmBody(req));
  }catch(error){if(error instanceof CrmInputError)return json({error:error.message},error.status);if(/UNIQUE constraint failed/i.test(error.message))return json({error:'Já existe um vínculo ou registro equivalente. Atualize a consulta antes de tentar novamente.'},409);if(/FOREIGN KEY constraint failed/i.test(error.message))return json({error:'Um dos registros relacionados mudou. Atualize a consulta e confira os vínculos.'},409);throw error;}
 }

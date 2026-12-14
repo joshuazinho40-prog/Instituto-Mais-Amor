@@ -733,3 +733,6 @@ html.rel-open{overflow:hidden}
 .rel-answers dl>div{display:contents}
 .crm-referral-empty{background:#fff6d6;border-left:4px solid #c99700;border-radius:10px;padding:12px 14px;display:grid;gap:8px}
 .crm-referral-empty p{margin:0}
+
+.crm-message-box textarea{width:100%;box-sizing:border-box;font:inherit;padding:.6rem;border-radius:8px}
+.crm-message-box label{display:flex;flex-direction:column;gap:.25rem;margin:.5rem 0}

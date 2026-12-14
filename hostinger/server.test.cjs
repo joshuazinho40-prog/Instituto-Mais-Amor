@@ -177,10 +177,16 @@ test('formulário público segue da entrada até a conclusão no PostgreSQL', as
   await assert.rejects(pg.query('UPDATE cadastros SET mensagem=$1 WHERE id=$2', ['Alterada', protocolo]),
     /formulario_original_somente_leitura/);
   await api('/api/admin/crm/ficha-recebida', {privateRoute, body: {id: protocolo}});
+  // Resposta registrada antes do acompanhamento: marca o formulário como em contato no PostgreSQL.
+  await api('/api/admin/crm/respostas', {privateRoute, body: {cadastro_id: protocolo, canal: 'email', modelo: 'recebido', registro: ''}});
+  assert.equal((await pg.query('SELECT situacao FROM cadastros WHERE id=$1', [protocolo])).rows[0].situacao, 'em_contato');
   const path = '/api/admin/crm/formularios/andamento';
   const {id} = await api(path, {privateRoute, body: {
     cadastro_id: protocolo, acao: 'analisar', destino: 'Equipe de projetos', registro: 'Confirmar disponibilidade.',
   }});
+  await api('/api/admin/crm/respostas', {privateRoute, body: {cadastro_id: protocolo, canal: 'email', modelo: 'informacoes', registro: 'Teste.'}});
+  assert.equal((await api(list + '?fila=sem_responsavel', {privateRoute})).items[0].id, id);
+  assert.equal((await api(list + '?fila=atrasados', {privateRoute})).total, 0);
   const ongoing = await api('/api/admin/crm/casos/' + id, {privateRoute});
   assert.equal(ongoing.cadastro.mensagem, mensagem);
   await api(path, {privateRoute, body: {

@@ -176,6 +176,13 @@
       "when": 1795618800010,
       "tag": "0024_resumos_projetos",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1795618800011,
+      "tag": "0025_destinos_conferidos",
+      "breakpoints": true
     }
   ]
 }

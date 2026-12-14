@@ -57,7 +57,7 @@ CREATE TABLE crm_pessoa_contatos (pessoa_id TEXT NOT NULL,tipo TEXT NOT NULL CHE
 CREATE TABLE crm_cadastro_pessoas (cadastro_id TEXT PRIMARY KEY NOT NULL,pessoa_id TEXT NOT NULL,criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL);
 CREATE TABLE crm_familia_membros (familia_id TEXT NOT NULL,pessoa_id TEXT NOT NULL,papel TEXT NOT NULL CHECK(papel IN ('referencia','membro','cuidador')),PRIMARY KEY(familia_id,pessoa_id));
 CREATE TABLE crm_servicos (id TEXT PRIMARY KEY NOT NULL,nome TEXT NOT NULL,tipo TEXT NOT NULL CHECK(tipo IN ('cesta','atendimento','outro')),unidade_medida TEXT NOT NULL DEFAULT 'atividade' CHECK(unidade_medida IN ('cesta','peca','item','atendimento','atividade')),ativo INTEGER NOT NULL DEFAULT 1 CHECK(ativo IN (0,1)),criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL);
-CREATE TABLE crm_unidades (id TEXT PRIMARY KEY NOT NULL,nome TEXT NOT NULL,tipo TEXT NOT NULL CHECK(tipo IN ('interno','parceiro')),email TEXT NOT NULL DEFAULT '',telefone TEXT NOT NULL DEFAULT '',endereco TEXT NOT NULL DEFAULT '',instrucoes TEXT NOT NULL DEFAULT '',ativo INTEGER NOT NULL DEFAULT 1 CHECK(ativo IN (0,1)),criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL);
+CREATE TABLE crm_unidades (id TEXT PRIMARY KEY NOT NULL,nome TEXT NOT NULL,tipo TEXT NOT NULL CHECK(tipo IN ('interno','parceiro')),email TEXT NOT NULL DEFAULT '',telefone TEXT NOT NULL DEFAULT '',endereco TEXT NOT NULL DEFAULT '',instrucoes TEXT NOT NULL DEFAULT '',ativo INTEGER NOT NULL DEFAULT 1 CHECK(ativo IN (0,1)),criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL, verificado_em TEXT);
 CREATE TABLE crm_unidade_servicos (unidade_id TEXT NOT NULL,servico_id TEXT NOT NULL,PRIMARY KEY(unidade_id,servico_id));
 CREATE TABLE crm_profissional_servicos (profissional_id TEXT NOT NULL,servico_id TEXT NOT NULL,PRIMARY KEY(profissional_id,servico_id));
 CREATE TABLE crm_disponibilidades (id TEXT PRIMARY KEY NOT NULL,profissional_id TEXT NOT NULL,dia_semana INTEGER NOT NULL CHECK(dia_semana BETWEEN 0 AND 6),inicio_minuto INTEGER NOT NULL CHECK(inicio_minuto BETWEEN 0 AND 1439),fim_minuto INTEGER NOT NULL CHECK(fim_minuto BETWEEN 1 AND 1440 AND fim_minuto>inicio_minuto),capacidade INTEGER NOT NULL CHECK(capacidade BETWEEN 1 AND 100),ativo INTEGER NOT NULL DEFAULT 1 CHECK(ativo IN (0,1)),criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL,UNIQUE(profissional_id,dia_semana,inicio_minuto,fim_minuto));
@@ -303,5 +303,5 @@ ALTER TABLE "op_calendario" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "impacto_parcerias" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "cadastro_opcoes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "projeto_objetivos" ENABLE ROW LEVEL SECURITY;
-COMMENT ON SCHEMA "instituto" IS 'ima:instalacao:dc521d209237fa8b51caaa94591b3876973b761662ccdb3da1395079b622d8a1:preparado';
+COMMENT ON SCHEMA "instituto" IS 'ima:instalacao:98d28ecb134a75fce31a079cf1655b93fd6b253868d45b580718e34a1510a532:preparado';
 COMMIT;

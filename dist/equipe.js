@@ -3,9 +3,10 @@ const $ = selector => document.querySelector(selector);
 const status = $('#team-status');
 const list = $('#team-list');
 const stages = {
- recebido:'Recebido',em_acolhimento:'Em acolhimento',em_analise:'Em análise',
+ recebido:'Aguardando contato',em_acolhimento:'Em acolhimento',em_analise:'Aguardando contato',
+ orientado:'Orientado',aguardando_retorno:'Aguardando retorno',
  encaminhado:'Encaminhado',agendado:'Agendado',lista_espera:'Lista de espera',
- concluido:'Concluído',arquivado:'Arquivado',
+ concluido:'Concluído',arquivado:'Cancelado',
 };
 let owner = false;
 let page = 1;
