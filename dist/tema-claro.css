@@ -279,7 +279,5 @@ main p a:not(.button),main li a:not(.button){text-decoration:underline;text-unde
 .ima-blue-site .footer a:not(.brand) { line-height: 1.45; padding: 6px 0; }
 .ima-blue-site .footer .footer-bottom span { display: block; }
 
-/* Legenda do vídeo legível e rodapé com o acesso da equipe na mesma linha final. */
-.ima-blue-site .portal-video figcaption { font-size: .875rem; margin-top: .9rem; text-align: center; }
-.ima-blue-site .portal-video figcaption a { color: #0B47B8; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+/* Rodapé com o acesso da equipe na mesma linha final. */
 .ima-blue-site .footer .footer-bottom .footer-team { display: block; width: fit-content; margin-top: .25rem; }
