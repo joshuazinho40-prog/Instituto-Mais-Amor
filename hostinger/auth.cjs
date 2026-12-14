@@ -18,6 +18,23 @@ function associateSession({supabaseUrl, publishableKey, ownerEmail, ownerId, req
     });
   }
 
+  const totpFactor = user => (user?.factors || []).find(item => item.factor_type === 'totp' && item.status === 'verified');
+  // Confirma o código do app autenticador e devolve o acesso já confirmado (duas etapas).
+  async function confirmCode(token, factor, code) {
+    if (!factor || !/^[A-Za-z0-9-]{1,64}$/.test(factor.id)) return null;
+    const factorPath = 'factors/' + factor.id;
+    const challenge = await authCall(factorPath + '/challenge', {method: 'POST', token, data: {}});
+    if (challenge.status === 429) return {limited: true};
+    if (!challenge.ok) return null;
+    const verify = await authCall(factorPath + '/verify', {method: 'POST', token, data: {challenge_id: (await challenge.json()).id, code}});
+    if (verify.status === 429) return {limited: true};
+    if (!verify.ok) return {badCode: true};
+    const data = await verify.json();
+    return typeof data.access_token === 'string' ? {token: data.access_token, expires: Number(data.expires_in) || 0} : null;
+  }
+  // Nível de acesso gravado no próprio acesso do Supabase (aal1 = só senha, aal2 = senha e código).
+  const accessLevel = token => { try { return JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString()).aal; } catch { return null; } };
+
   function validUser(user) {
     if (!user?.id || !user.email_confirmed_at || !user.email || user.role !== 'authenticated') return null;
     const email = user.email.trim().toLowerCase();
@@ -26,13 +43,22 @@ function associateSession({supabaseUrl, publishableKey, ownerEmail, ownerId, req
   }
 
   return {
-    async login(email, password) {
+    async login(email, password, code) {
       const response = await authCall('token?grant_type=password', {method: 'POST', data: {email, password}});
       if (response.status === 429) return {limited: true};
       if (!response.ok) return null;
       const data = await response.json();
       if (!validUser(data.user) || typeof data.access_token !== 'string') return null;
-      return {token: data.access_token, expires: Math.min(Number(data.expires_in) || 0, 3600)};
+      let token = data.access_token, expires = Number(data.expires_in) || 0;
+      const factor = totpFactor(data.user);
+      if (factor) {
+        if (!code) return {needsCode: true};
+        const confirmed = await confirmCode(token, factor, code);
+        if (!confirmed?.token) return confirmed;
+        token = confirmed.token;
+        expires = confirmed.expires || expires;
+      }
+      return {token, expires: Math.min(expires, 3600)};
     },
     // Pede ao Supabase o e-mail com o link para criar uma nova senha.
     async recover(email, redirectTo) {
@@ -46,17 +72,9 @@ function associateSession({supabaseUrl, publishableKey, ownerEmail, ownerId, req
       if (code) {
         const me = await authCall('user', {token});
         if (!me.ok) return null;
-        const factor = ((await me.json()).factors || []).find(item => item.factor_type === 'totp' && item.status === 'verified');
-        if (!factor || !/^[A-Za-z0-9-]{1,64}$/.test(factor.id)) return null;
-        const factorPath = 'factors/' + factor.id;
-        const challenge = await authCall(factorPath + '/challenge', {method: 'POST', token, data: {}});
-        if (challenge.status === 429) return {limited: true};
-        if (!challenge.ok) return null;
-        const verify = await authCall(factorPath + '/verify', {method: 'POST', token, data: {challenge_id: (await challenge.json()).id, code}});
-        if (verify.status === 429) return {limited: true};
-        if (!verify.ok) return {badCode: true};
-        token = (await verify.json()).access_token;
-        if (typeof token !== 'string') return null;
+        const confirmed = await confirmCode(token, totpFactor(await me.json()), code);
+        if (!confirmed?.token) return confirmed;
+        token = confirmed.token;
       }
       const response = await authCall('user', {method: 'PUT', token, data: {password}});
       if (response.status === 429) return {limited: true};
@@ -69,7 +87,10 @@ function associateSession({supabaseUrl, publishableKey, ownerEmail, ownerId, req
       const token = req.headers.cookie?.match(/(?:^|;\s*)__Host-ima=([A-Za-z0-9_.-]+)(?:;|$)/)?.[1];
       if (!token || token.length > 3800) return null;
       const response = await authCall('user', {token});
-      return response.ok ? validUser(await response.json()) : null;
+      if (!response.ok) return null;
+      const user = await response.json();
+      if (totpFactor(user) && accessLevel(token) !== 'aal2') return null;
+      return validUser(user);
     },
   };
 }
@@ -86,6 +107,7 @@ function showLogin(res, returnTo, message = '', status = 200) {
     '<input name="destino" type="hidden" value="' + returnTo + '">' +
     '<p><label for="email">E-mail</label><br><input id="email" name="email" type="email" autocomplete="username" maxlength="254" required></p>' +
     '<p><label for="senha">Senha</label><br><input id="senha" name="senha" type="password" autocomplete="current-password" maxlength="128" required></p>' +
+    '<p><label for="codigo">Código de 6 números do app autenticador</label><br><input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6"><br><small>Se sua conta usa verificação em duas etapas, digite o código do app. Se não usa, deixe este campo vazio.</small></p>' +
     '<button type="submit">Entrar</button></form>' +
     '<p><a href="' + recoverPage + '">Esqueci minha senha</a></p></main>' +
     '<script src="' + loginPage + '.js"></script></body></html>'
@@ -163,8 +185,12 @@ function authRoutes(app, session, origin, parseBody) {
     if (typeof email !== 'string' || email.length > 254 || typeof password !== 'string' || !password || password.length > 128) {
       return showLogin(res, returnTo, 'Confira o e-mail e a senha.', 400);
     }
-    const result = await session.login(email.trim().toLowerCase(), password);
+    const code = typeof req.body?.codigo === 'string' ? req.body.codigo.trim() : '';
+    if (code && !/^[0-9]{6}$/.test(code)) return showLogin(res, returnTo, 'Digite os 6 números que aparecem agora no app autenticador.', 400);
+    const result = await session.login(email.trim().toLowerCase(), password, code || undefined);
     if (result?.limited) return showLogin(res, returnTo, 'Aguarde alguns minutos antes de tentar novamente.', 429);
+    if (result?.needsCode) return showLogin(res, returnTo, 'Sua conta usa verificação em duas etapas. Digite a senha de novo e o código de 6 números do app autenticador.', 401);
+    if (result?.badCode) return showLogin(res, returnTo, 'Esse código não foi aceito. Digite a senha de novo e o código que aparece agora no app.', 401);
     if (!result?.expires) return showLogin(res, returnTo, 'Confira o e-mail e a senha.', 401);
     return res.cookie(cookieName, result.token, {...cookie, maxAge: result.expires * 1000}).redirect(303, returnTo);
   });

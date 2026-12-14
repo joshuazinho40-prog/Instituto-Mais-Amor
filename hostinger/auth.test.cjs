@@ -7,7 +7,8 @@ const origin = 'https://instituto.example.test';
 const owner = {id: 'f051be9b-69ea-4e0f-8fe8-70a0c37420f3', email: 'owner@example.test', role: 'authenticated', email_confirmed_at: '2026-11-25'};
 const resetToken = 'ficticio.recuperacao.jwt-0123456789';
 const mfaToken = 'ficticio.duas-etapas.jwt-0123456789';
-const aal2Token = 'ficticio.codigo-confirmado.jwt-0123456789';
+const aal2Token = 'ficticio.' + Buffer.from(JSON.stringify({aal: 'aal2'})).toString('base64url') + '.jwt-0123456789';
+const withFactor = {...owner, factors: [{id: 'fator-1', factor_type: 'totp', status: 'verified'}]};
 
 function setup() {
   const calls = [];
@@ -21,7 +22,10 @@ function setup() {
       if (JSON.parse(options.body).password === 'fracafraca12') return new Response('{}', {status: 422});
       return Response.json(owner);
     }
-    if (url.pathname.endsWith('/user') && auth === 'Bearer ' + mfaToken) return Response.json({...owner, factors: [{id: 'fator-1', factor_type: 'totp', status: 'verified'}]});
+    if (url.pathname.endsWith('/token') && options.method === 'POST') {
+      return JSON.parse(options.body).password === 'senha-certa-123' ? Response.json({access_token: mfaToken, expires_in: 3600, user: withFactor}) : new Response('{}', {status: 400});
+    }
+    if (url.pathname.endsWith('/user') && (auth === 'Bearer ' + mfaToken || auth === 'Bearer ' + aal2Token)) return Response.json(withFactor);
     if (url.pathname.endsWith('/factors/fator-1/challenge') && auth === 'Bearer ' + mfaToken) return Response.json({id: 'desafio-1'});
     if (url.pathname.endsWith('/factors/fator-1/verify') && auth === 'Bearer ' + mfaToken) {
       return JSON.parse(options.body).code === '123456' ? Response.json({access_token: aal2Token}) : new Response('{}', {status: 422});
@@ -37,13 +41,13 @@ function setup() {
     const res = {
       status(code) { out.status = code; return res; }, set(k, v) { out.headers[k] = v; return res; },
       type(t) { out.headers.type = t; return res; }, send(text) { out.text = text; return res; },
-      sendStatus(code) { out.status = code; return res; }, cookie() { return res; }, clearCookie() { return res; },
+      sendStatus(code) { out.status = code; return res; }, cookie(_name, value) { out.cookie = value; return res; }, clearCookie() { return res; },
       redirect(code, to) { out.status = code; out.headers.location = to; return res; },
     };
     await routes[method + ' ' + path]({body, query: {}, get: name => (name === 'Origin' ? from : undefined)}, res);
     return out;
   }
-  return {call, calls};
+  return {call, calls, session};
 }
 
 test('a página de login mostra o link para recuperar a senha', async () => {
@@ -135,4 +139,28 @@ test('conta com verificação em duas etapas pede o código do app e só então 
   const put = calls.at(-1);
   assert.equal(put.method, 'PUT');
   assert.equal(put.auth, 'Bearer ' + aal2Token);
+});
+
+test('login de conta com duas etapas só entra com o código do app', async () => {
+  const {call} = setup();
+  const body = {email: owner.email, senha: 'senha-certa-123'};
+  const semCodigo = await call('POST', '/entrar', {body});
+  assert.equal(semCodigo.status, 401);
+  assert.match(semCodigo.text, /verificação em duas etapas/);
+  assert.equal(semCodigo.cookie, undefined);
+  const errado = await call('POST', '/entrar', {body: {...body, codigo: '000000'}});
+  assert.equal(errado.status, 401);
+  assert.match(errado.text, /código não foi aceito/);
+  assert.equal(errado.cookie, undefined);
+  assert.equal((await call('POST', '/entrar', {body: {...body, codigo: 'abc'}})).status, 400);
+  const certo = await call('POST', '/entrar', {body: {...body, codigo: ' 123456 '}});
+  assert.equal(certo.status, 303);
+  assert.equal(certo.cookie, aal2Token);
+});
+
+test('acesso só com a senha não abre o painel de conta com duas etapas', async () => {
+  const {session} = setup();
+  const req = token => ({headers: {cookie: '__Host-ima=' + token}});
+  assert.equal(await session.user(req(mfaToken)), null);
+  assert.equal((await session.user(req(aal2Token)))?.id, owner.id);
 });
