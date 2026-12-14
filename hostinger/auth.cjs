@@ -119,9 +119,9 @@ function showNewPassword(res, message = '', status = 200, token = '', askCode = 
     '<p id="aviso-link" role="alert"' + (message ? '' : ' hidden') + '>' + message + '</p>' +
     '<form id="form-nova-senha" method="post" action="' + newPasswordPage + '">' +
     '<input id="token" name="token" type="hidden" value="' + token + '">' +
-    '<p><label for="senha">Nova senha (mínimo de 12 caracteres)</label><br><input id="senha" name="senha" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></p>' +
+    '<p><label for="senha">Nova senha (mínimo de 12 caracteres, com letras e números)</label><br><input id="senha" name="senha" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></p>' +
     '<p><label for="confirmacao">Repita a nova senha</label><br><input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></p>' +
-    (askCode ? '<p><label for="codigo">Código de 6 números do app autenticador</label><br><input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></p>' : '') +
+    '<p><label for="codigo">Código de 6 números do app autenticador</label><br><input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6"><br><small>Se sua conta usa verificação em duas etapas, digite o código do app. Se não usa, deixe este campo vazio.</small></p>' +
     '<button type="submit">Salvar nova senha</button></form>' +
     '<p><a href="' + recoverPage + '">Pedir outro link</a></p>' +
     '<script src="' + newPasswordPage + '.js"></script>', status);
@@ -191,8 +191,9 @@ function authRoutes(app, session, origin, parseBody) {
       refuse(token ? 'acesso do link em formato inesperado' : 'página aberta sem o acesso do link');
       return showNewPassword(res, 'Este link expirou ou já foi usado. Peça um novo link.', 400);
     }
-    const askCode = codigo !== undefined;
-    if (askCode && (typeof codigo !== 'string' || !/^[0-9]{6}$/.test(codigo))) {
+    const code = typeof codigo === 'string' ? codigo.trim() : codigo;
+    const askCode = code !== undefined && code !== '';
+    if (askCode && (typeof code !== 'string' || !/^[0-9]{6}$/.test(code))) {
       refuse('código em formato inesperado');
       return showNewPassword(res, 'Digite os 6 números que aparecem agora no app autenticador.', 400, token, true);
     }
@@ -204,7 +205,7 @@ function authRoutes(app, session, origin, parseBody) {
       refuse('senhas diferentes');
       return showNewPassword(res, 'As duas senhas ficaram diferentes. Digite de novo.', 400, token, askCode);
     }
-    const result = await session.newPassword(token, senha, askCode ? codigo : undefined);
+    const result = await session.newPassword(token, senha, askCode ? code : undefined);
     if (!result?.ok) refuse(result?.limited ? 'limite do Supabase' : result?.weak ? 'senha fraca' : result?.needsCode ? 'falta o código do app autenticador' : result?.badCode ? 'código do app autenticador recusado' : 'Supabase recusou o acesso do link');
     else console.log('Nova senha salva.');
     if (result?.limited) return showNewPassword(res, 'Aguarde alguns minutos antes de tentar novamente.', 429, token, askCode);

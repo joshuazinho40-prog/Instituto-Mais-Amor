@@ -74,6 +74,10 @@ test('nova senha só é salva com o acesso do link e com as duas senhas iguais',
   const {call, calls} = setup();
   const page = await call('GET', '/entrar/nova-senha');
   assert.match(page.text, /<script src="\/entrar\/nova-senha.js"><\/script>/);
+  assert.match(page.text, /mínimo de 12 caracteres, com letras e números/);
+  assert.match(page.text, /minlength="12"/);
+  assert.match(page.text, /name="codigo"/);
+  assert.match(page.text, /deixe este campo vazio/);
   assert.match((await call('GET', '/entrar/nova-senha.js')).text, /access_token/);
 
   const different = await call('POST', '/entrar/nova-senha', {body: {token: resetToken, senha: 'SenhaFicticia1', confirmacao: 'SenhaFicticia2'}});
@@ -96,6 +100,8 @@ test('nova senha só é salva com o acesso do link e com as duas senhas iguais',
   assert.equal(expired.status, 401);
 
   const ok = await call('POST', '/entrar/nova-senha', {body: {token: resetToken, senha: 'SenhaFicticia1', confirmacao: 'SenhaFicticia1'}});
+  const okEmptyCode = await call('POST', '/entrar/nova-senha', {body: {token: resetToken, senha: 'SenhaFicticia1', confirmacao: 'SenhaFicticia1', codigo: ''}});
+  assert.match(okEmptyCode.text, /Senha alterada/);
   assert.equal(ok.status, 200);
   assert.match(ok.text, /Senha alterada/);
   assert.match(ok.text, /action="\/entrar"/);
