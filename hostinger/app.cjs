@@ -42,7 +42,7 @@ function createApp({worker, env, origin, auth, proxyHops = 1, canonicalRedirect 
     const state = await env.DB.prepare('SELECT 1 AS pronta FROM site_configuracoes LIMIT 1').first();
     return res.status(state?.pronta === 1 ? 200 : 503).json({status: state?.pronta === 1 ? 'ok' : 'indisponivel'});
   });
-  authRoutes(app, session, origin, express.urlencoded({extended: false, limit: '4kb', parameterLimit: 3}));
+  authRoutes(app, session, origin, express.urlencoded({extended: false, limit: '4kb', parameterLimit: 4}));
 
   app.use(async (req, res) => {
     if (!req.originalUrl.startsWith('/') || req.originalUrl.startsWith('//')) return res.sendStatus(400);

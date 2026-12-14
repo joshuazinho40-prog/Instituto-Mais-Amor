@@ -6,16 +6,25 @@ const {associateSession, authRoutes} = require('./auth.cjs');
 const origin = 'https://instituto.example.test';
 const owner = {id: 'f051be9b-69ea-4e0f-8fe8-70a0c37420f3', email: 'owner@example.test', role: 'authenticated', email_confirmed_at: '2026-11-25'};
 const resetToken = 'ficticio.recuperacao.jwt-0123456789';
+const mfaToken = 'ficticio.duas-etapas.jwt-0123456789';
+const aal2Token = 'ficticio.codigo-confirmado.jwt-0123456789';
 
 function setup() {
   const calls = [];
   const request = async (url, options) => {
     calls.push({path: url.pathname, search: url.search, method: options.method, body: options.body && JSON.parse(options.body), auth: options.headers.Authorization});
     if (url.pathname.endsWith('/recover')) return new Response('{}', {status: 200});
+    const auth = options.headers.Authorization;
     if (url.pathname.endsWith('/user') && options.method === 'PUT') {
-      if (options.headers.Authorization !== 'Bearer ' + resetToken) return new Response(null, {status: 401});
-      if (JSON.parse(options.body).password === 'fraca123') return new Response('{}', {status: 422});
+      if (auth === 'Bearer ' + mfaToken) return Response.json({error_code: 'insufficient_aal'}, {status: 401});
+      if (auth !== 'Bearer ' + resetToken && auth !== 'Bearer ' + aal2Token) return new Response(null, {status: 401});
+      if (JSON.parse(options.body).password === 'fracafraca12') return new Response('{}', {status: 422});
       return Response.json(owner);
+    }
+    if (url.pathname.endsWith('/user') && auth === 'Bearer ' + mfaToken) return Response.json({...owner, factors: [{id: 'fator-1', factor_type: 'totp', status: 'verified'}]});
+    if (url.pathname.endsWith('/factors/fator-1/challenge') && auth === 'Bearer ' + mfaToken) return Response.json({id: 'desafio-1'});
+    if (url.pathname.endsWith('/factors/fator-1/verify') && auth === 'Bearer ' + mfaToken) {
+      return JSON.parse(options.body).code === '123456' ? Response.json({access_token: aal2Token}) : new Response('{}', {status: 422});
     }
     return new Response(null, {status: 401});
   };
@@ -76,7 +85,11 @@ test('nova senha só é salva com o acesso do link e com as duas senhas iguais',
   assert.equal(noToken.status, 400);
   assert.doesNotMatch(noToken.text, /<script>/);
 
-  const weak = await call('POST', '/entrar/nova-senha', {body: {token: resetToken, senha: 'fraca123', confirmacao: 'fraca123'}});
+  const short = await call('POST', '/entrar/nova-senha', {body: {token: resetToken, senha: 'curta12345', confirmacao: 'curta12345'}});
+  assert.match(short.text, /de 12 a 128 caracteres/);
+  assert.equal(calls.length, 0);
+
+  const weak = await call('POST', '/entrar/nova-senha', {body: {token: resetToken, senha: 'fracafraca12', confirmacao: 'fracafraca12'}});
   assert.match(weak.text, /fácil de adivinhar/);
 
   const expired = await call('POST', '/entrar/nova-senha', {body: {token: 'ficticio.expirado.jwt-0123456789', senha: 'SenhaFicticia1', confirmacao: 'SenhaFicticia1'}});
@@ -91,4 +104,29 @@ test('nova senha só é salva com o acesso do link e com as duas senhas iguais',
   assert.equal(put.auth, 'Bearer ' + resetToken);
   assert.deepEqual(put.body, {password: 'SenhaFicticia1'});
   assert.equal((await call('POST', '/entrar/nova-senha', {body: {}, from: 'https://outro.test'})).status, 403);
+});
+
+test('conta com verificação em duas etapas pede o código do app e só então salva a senha', async () => {
+  const {call, calls} = setup();
+  const body = {token: mfaToken, senha: 'SenhaFicticia1', confirmacao: 'SenhaFicticia1'};
+  const ask = await call('POST', '/entrar/nova-senha', {body});
+  assert.equal(ask.status, 400);
+  assert.match(ask.text, /verificação em duas etapas/);
+  assert.match(ask.text, /name="codigo"/);
+  assert.match(ask.text, new RegExp('value="' + mfaToken + '"'));
+
+  const bad = await call('POST', '/entrar/nova-senha', {body: {...body, codigo: '000000'}});
+  assert.match(bad.text, /não foi aceito/);
+  assert.match(bad.text, /name="codigo"/);
+
+  const malformed = await call('POST', '/entrar/nova-senha', {body: {...body, codigo: '12ab'}});
+  assert.match(malformed.text, /6 números/);
+
+  const ok = await call('POST', '/entrar/nova-senha', {body: {...body, codigo: '123456'}});
+  assert.match(ok.text, /Senha alterada/);
+  const verify = calls.filter(c => c.path.endsWith('/verify')).at(-1);
+  assert.deepEqual(verify.body, {challenge_id: 'desafio-1', code: '123456'});
+  const put = calls.at(-1);
+  assert.equal(put.method, 'PUT');
+  assert.equal(put.auth, 'Bearer ' + aal2Token);
 });

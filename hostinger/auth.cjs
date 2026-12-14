@@ -41,10 +41,27 @@ function associateSession({supabaseUrl, publishableKey, ownerEmail, ownerId, req
       return {ok: response.ok};
     },
     // Troca a senha com o acesso temporário que chega no link do e-mail.
-    async newPassword(token, password) {
+    // Quem ativou a verificação em duas etapas precisa confirmar o código do app autenticador antes.
+    async newPassword(token, password, code) {
+      if (code) {
+        const me = await authCall('user', {token});
+        if (!me.ok) return null;
+        const factor = ((await me.json()).factors || []).find(item => item.factor_type === 'totp' && item.status === 'verified');
+        if (!factor || !/^[A-Za-z0-9-]{1,64}$/.test(factor.id)) return null;
+        const factorPath = 'factors/' + factor.id;
+        const challenge = await authCall(factorPath + '/challenge', {method: 'POST', token, data: {}});
+        if (challenge.status === 429) return {limited: true};
+        if (!challenge.ok) return null;
+        const verify = await authCall(factorPath + '/verify', {method: 'POST', token, data: {challenge_id: (await challenge.json()).id, code}});
+        if (verify.status === 429) return {limited: true};
+        if (!verify.ok) return {badCode: true};
+        token = (await verify.json()).access_token;
+        if (typeof token !== 'string') return null;
+      }
       const response = await authCall('user', {method: 'PUT', token, data: {password}});
       if (response.status === 429) return {limited: true};
       if (response.status === 422) return {weak: true};
+      if (response.status === 401 && !code && (await response.json().catch(() => ({}))).error_code === 'insufficient_aal') return {needsCode: true};
       if (!response.ok) return null;
       return validUser(await response.json()) ? {ok: true} : null;
     },
@@ -97,13 +114,14 @@ function showRecover(res, message = '', status = 200) {
     '<p><a href="' + loginPage + '">Voltar para o login</a></p>', status);
 }
 
-function showNewPassword(res, message = '', status = 200, token = '') {
+function showNewPassword(res, message = '', status = 200, token = '', askCode = false) {
   return page(res, 'Nova senha', '<h1>Criar nova senha</h1>' +
     '<p id="aviso-link" role="alert"' + (message ? '' : ' hidden') + '>' + message + '</p>' +
     '<form id="form-nova-senha" method="post" action="' + newPasswordPage + '">' +
     '<input id="token" name="token" type="hidden" value="' + token + '">' +
-    '<p><label for="senha">Nova senha (mínimo de 8 caracteres)</label><br><input id="senha" name="senha" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></p>' +
-    '<p><label for="confirmacao">Repita a nova senha</label><br><input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></p>' +
+    '<p><label for="senha">Nova senha (mínimo de 12 caracteres)</label><br><input id="senha" name="senha" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></p>' +
+    '<p><label for="confirmacao">Repita a nova senha</label><br><input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></p>' +
+    (askCode ? '<p><label for="codigo">Código de 6 números do app autenticador</label><br><input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required></p>' : '') +
     '<button type="submit">Salvar nova senha</button></form>' +
     '<p><a href="' + recoverPage + '">Pedir outro link</a></p>' +
     '<script src="' + newPasswordPage + '.js"></script>', status);
@@ -168,24 +186,31 @@ function authRoutes(app, session, origin, parseBody) {
   const refuse = reason => console.log('Nova senha não salva: ' + reason);
   app.post(newPasswordPage, parseBody, async (req, res) => {
     if (req.get('Origin') !== origin) { refuse('origem diferente do site'); return res.sendStatus(403); }
-    const {token, senha, confirmacao} = req.body || {};
+    const {token, senha, confirmacao, codigo} = req.body || {};
     if (typeof token !== 'string' || !/^[A-Za-z0-9_.-]{20,3800}$/.test(token)) {
       refuse(token ? 'acesso do link em formato inesperado' : 'página aberta sem o acesso do link');
       return showNewPassword(res, 'Este link expirou ou já foi usado. Peça um novo link.', 400);
     }
-    if (typeof senha !== 'string' || senha.length < 8 || senha.length > 128) {
+    const askCode = codigo !== undefined;
+    if (askCode && (typeof codigo !== 'string' || !/^[0-9]{6}$/.test(codigo))) {
+      refuse('código em formato inesperado');
+      return showNewPassword(res, 'Digite os 6 números que aparecem agora no app autenticador.', 400, token, true);
+    }
+    if (typeof senha !== 'string' || senha.length < 12 || senha.length > 128) {
       refuse('tamanho da senha');
-      return showNewPassword(res, 'A senha precisa ter de 8 a 128 caracteres.', 400, token);
+      return showNewPassword(res, 'A senha precisa ter de 12 a 128 caracteres.', 400, token, askCode);
     }
     if (senha !== confirmacao) {
       refuse('senhas diferentes');
-      return showNewPassword(res, 'As duas senhas ficaram diferentes. Digite de novo.', 400, token);
+      return showNewPassword(res, 'As duas senhas ficaram diferentes. Digite de novo.', 400, token, askCode);
     }
-    const result = await session.newPassword(token, senha);
-    if (!result?.ok) refuse(result?.limited ? 'limite do Supabase' : result?.weak ? 'senha fraca' : 'Supabase recusou o acesso do link');
+    const result = await session.newPassword(token, senha, askCode ? codigo : undefined);
+    if (!result?.ok) refuse(result?.limited ? 'limite do Supabase' : result?.weak ? 'senha fraca' : result?.needsCode ? 'falta o código do app autenticador' : result?.badCode ? 'código do app autenticador recusado' : 'Supabase recusou o acesso do link');
     else console.log('Nova senha salva.');
-    if (result?.limited) return showNewPassword(res, 'Aguarde alguns minutos antes de tentar novamente.', 429, token);
-    if (result?.weak) return showNewPassword(res, 'Essa senha é fácil de adivinhar. Escolha outra.', 400, token);
+    if (result?.limited) return showNewPassword(res, 'Aguarde alguns minutos antes de tentar novamente.', 429, token, askCode);
+    if (result?.weak) return showNewPassword(res, 'Essa senha é curta ou fácil de adivinhar. Use 12 caracteres ou mais, misturando letras e números.', 400, token, askCode);
+    if (result?.needsCode) return showNewPassword(res, 'Sua conta usa verificação em duas etapas. Digite a nova senha de novo e o código de 6 números do app autenticador.', 400, token, true);
+    if (result?.badCode) return showNewPassword(res, 'Esse código não foi aceito. Digite a senha de novo e o código que aparece agora no app.', 400, token, true);
     if (!result?.ok) return showNewPassword(res, 'Este link expirou ou já foi usado. Peça um novo link.', 401);
     return showLogin(res, '/admin', 'Senha alterada. Entre com a nova senha.');
   });
