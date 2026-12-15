@@ -2,7 +2,7 @@
 <section class="portal-intro">
     <div class="wrap">
       <a class="portal-back" href="como-ajudar.html">Como ajudar</a>
-      <h1>Doar com Pix</h1>
+      <h1 id="doar-titulo">Doar com Pix</h1>
       <p>Uma doação em dinheiro ajuda o Instituto Mais Amor a manter as entregas solidárias às famílias.</p>
     </div>
   </section>
@@ -12,7 +12,7 @@
       <div class="pix-card" id="pix-em-breve">
         <p class="portal-label">Em breve</p>
         <h2>As doações pelo Pix vão abrir em breve</h2>
-        <p>O Instituto está preparando a conta oficial para receber doações em dinheiro. Assim que ela estiver pronta, o QR Code e o código para copiar vão aparecer aqui.</p>
+        <p>O Instituto está preparando a conta oficial para receber doações pelo Pix. Assim que ela estiver pronta, o QR Code e o código para copiar vão aparecer aqui.</p>
         <p>Enquanto isso, você já pode ajudar doando itens, apoiando o bazar ou sendo voluntário.</p>
         <a class="portal-button portal-button-primary" href="como-ajudar.html">Outras formas de ajudar</a>
       </div>
@@ -35,6 +35,13 @@
           </dl>
           <p class="pix-safety"><strong>Antes de confirmar,</strong> veja no app do banco se o recebedor é o Instituto Mais Amor. O Instituto nunca pede senha, código ou pagamento por mensagem.</p>
         </div>
+      </div>
+      <div class="pix-card cartao-card" id="cartao-doacao" hidden>
+        <p class="portal-label">Cartão de crédito ou débito</p>
+        <h2>Prefere doar com cartão?</h2>
+        <p>Você vai para a página segura do <strong id="cartao-servico">serviço de pagamento</strong>, escolhe o valor e paga com cartão. O site do Instituto não recebe os dados do seu cartão.</p>
+        <a class="portal-button portal-button-primary" id="cartao-link" target="_blank" rel="noopener noreferrer">Doar com cartão <span aria-hidden="true">↗</span><span class="sr-only"> (abre em nova aba)</span></a>
+        <p class="pix-safety"><strong>Antes de pagar,</strong> confira se a página mostra o Instituto Mais Amor como recebedor.</p>
       </div>
     </div>
   </section>

@@ -27,6 +27,24 @@ function pixPayload({chave,nome,cidade}){
  const body=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',chave))+f('52','0000')+f('53','986')+f('58','BR')+f('59',pixAscii(nome).slice(0,25))+f('60',pixAscii(cidade).slice(0,15))+f('62',f('05','***'))+'6304';
  return body+pixCrc16(body);
 }
+// Doações com cartão: link de pagamento criado no serviço escolhido (o site não recebe dados de cartão).
+// Só aceita HTTPS de serviços conhecidos, para evitar link digitado errado ou página falsa.
+const cardProviders=[
+ [/^(mpago\.la|mpago\.li|link\.mercadopago\.com\.br|(www\.)?mercadopago\.com\.br)$/,'Mercado Pago'],
+ [/^(www\.|sandbox\.)?asaas\.com$/,'Asaas'],
+ [/^(pag\.ae|(www\.)?pagseguro\.uol\.com\.br|(www\.)?pagbank\.com\.br)$/,'PagBank'],
+ [/^(buy|donate)\.stripe\.com$/,'Stripe'],
+];
+// Devolve {link,servico} ou {error}. Vazio = sem cartão.
+function normalizeCardLink(raw){
+ const value=String(raw||'').trim();if(!value)return {link:'',servico:''};
+ let url;try{url=new URL(value);}catch{return {error:'Cole o link de pagamento completo, começando com https://.'};}
+ if(url.protocol!=='https:'||url.username||url.password||url.port)return {error:'O link de pagamento precisa começar com https://.'};
+ const provider=cardProviders.find(([host])=>host.test(url.hostname.toLowerCase()));
+ if(!provider)return {error:'Use um link do Mercado Pago, Asaas, PagBank ou Stripe.'};
+ if(url.pathname.length<2)return {error:'Esse endereço é a página inicial do serviço. Cole o link de pagamento da campanha.'};
+ return {link:url.href,servico:provider[1]};
+}
 async function readPublicSettings(env) {
  const row = await env.DB.prepare('SELECT dados,atualizado_em FROM configuracao_site WHERE id=?').bind('contatos').first();
  const stored = row ? JSON.parse(row.dados) : {};
@@ -37,6 +55,7 @@ async function readPublicSettings(env) {
   address: stored.address || publicContactDefaults.address || '',
   hours: stored.hours || '',
   pix: stored.pix_chave && stored.pix_nome && stored.pix_cidade ? {chave: stored.pix_chave, tipo: normalizePixKey(stored.pix_chave).tipo, nome: stored.pix_nome, cidade: stored.pix_cidade, copia_e_cola: pixPayload({chave: stored.pix_chave, nome: stored.pix_nome, cidade: stored.pix_cidade})} : null,
+  cartao: stored.cartao_link && !normalizeCardLink(stored.cartao_link).error ? normalizeCardLink(stored.cartao_link) : null,
   atualizado_em: row?.atualizado_em || null,
  };
 }
@@ -52,6 +71,8 @@ async function handleSettingsAdmin(req,env,path){
   const pixName=pixAscii(b.pix_nome),pixCity=pixAscii(b.pix_cidade);
   if(pixKey.chave&&(!pixName||!pixCity))return json({error:'Para publicar o Pix, informe também o nome do recebedor e a cidade, como aparecem no banco.'},400);
   if(pixName.length>25||pixCity.length>15)return json({error:'O nome do recebedor pode ter até 25 letras e a cidade até 15.'},400);
+  if(b.cartao_link!==undefined&&(typeof b.cartao_link!=='string'||b.cartao_link.length>300))return json({error:'Confira o link de pagamento com cartão.'},400);
+  const card=normalizeCardLink(b.cartao_link);if(card.error)return json({error:card.error},400);clean.cartao_link=card.link;
   clean.pix_chave=pixKey.chave;clean.pix_nome=pixKey.chave?pixName:'';clean.pix_cidade=pixKey.chave?pixCity:'';
   if(clean.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email))return json({error:'Informe um e-mail válido.'},400);
   clean.whatsapp=clean.whatsapp.replace(/[\s()+-]/g,'');if(clean.whatsapp&&!/^\d{10,15}$/.test(clean.whatsapp))return json({error:'Informe o WhatsApp com país e DDD, somente números.'},400);

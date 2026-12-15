@@ -181,6 +181,15 @@ assert.equal((await call('/api/admin/integracoes','POST',{...settings,pix_chave:
  let crc=0xFFFF;for(const byte of Buffer.from(code.slice(0,-4)))
  {crc^=byte<<8;for(let i=0;i<8;i++)crc=crc&0x8000?((crc<<1)^0x1021)&0xFFFF:(crc<<1)&0xFFFF;}assert.equal(code.slice(-4),crc.toString(16).toUpperCase().padStart(4,'0'));}
 assert.equal((await call('/api/admin/integracoes','POST',settings,owner)).status,200);assert.equal((await data(await call('/api/configuracao-publica'))).pix,null);
+// Link de pagamento com cartão: só HTTPS de serviços conhecidos; vazio esconde o botão.
+assert.equal((await data(await call('/api/configuracao-publica'))).cartao,null);
+assert.ok(readFileSync('dist/doar.html','utf8').includes('<div class="pix-card cartao-card" id="cartao-doacao" hidden>'));assert.equal(readFileSync('dist/admin.html','utf8').split('name="cartao_link"').length,2);
+for(const bad of ['http://mpago.la/abc','https://mpago.la.golpe.com/abc','https://exemplo.com/pagar','https://www.asaas.com/','javascript:alert(1)','https://user:x@mpago.la/abc','mpago.la/abc'])assert.equal((await call('/api/admin/integracoes','POST',{...settings,cartao_link:bad},owner)).status,400,bad);
+for(const [link,servico] of [['https://mpago.la/2AbCdEf','Mercado Pago'],['https://www.asaas.com/c/abc123','Asaas'],['https://pag.ae/7abc','PagBank'],['https://donate.stripe.com/test_abc','Stripe']]){
+ assert.equal((await call('/api/admin/integracoes','POST',{...settings,cartao_link:link},owner)).status,200,link);
+ const cartao=(await data(await call('/api/configuracao-publica'))).cartao;assert.equal(cartao.link,link);assert.equal(cartao.servico,servico);
+}
+assert.equal((await call('/api/admin/integracoes','POST',settings,owner)).status,200);assert.equal((await data(await call('/api/configuracao-publica'))).cartao,null);
 const integrationStatus=await data(await call('/api/admin/integracoes','GET',undefined,owner));assert.equal(integrationStatus.banco,'conectado');assert.equal(integrationStatus.notificacoes,'nao_configuradas');
 assert.equal((await call('/api/admin/midia/chamada')).status,403);
 assert.equal((await call('/api/admin/midia/chamada','PUT',{},owner)).status,415);

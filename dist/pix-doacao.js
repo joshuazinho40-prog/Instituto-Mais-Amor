@@ -1,5 +1,6 @@
 // Doações por Pix: a chave vem da configuração do painel (/api/configuracao-publica).
 // Sem chave configurada, a página mostra "em breve" e o card em "Como ajudar" fica escondido.
+// O link de cartão (opcional) mostra o cartão "Doar com cartão"; sem ele, nada muda.
 const SVG = 'http://www.w3.org/2000/svg';
 
 function drawQr(target, text) {
@@ -43,14 +44,34 @@ async function copyCode(textarea, feedback) {
 async function init() {
   const page = document.querySelector('#pix-doacao'), card = document.querySelector('#doar-pix-card');
   if (!page && !card) return;
-  let pix = null;
+  let pix = null, cartao = null;
   try {
     const response = await fetch('/api/configuracao-publica', {cache: 'no-store', signal: AbortSignal.timeout(5000)});
-    if (response.ok) pix = (await response.json()).pix || null;
-  } catch { pix = null; }
-  if (!pix || !pix.copia_e_cola) return;
-  if (card) card.hidden = false;
+    if (response.ok) { const data = await response.json(); pix = data.pix || null; cartao = data.cartao || null; }
+  } catch { pix = null; cartao = null; }
+  if (!pix?.copia_e_cola) pix = null;
+  if (!/^https:\/\//.test(cartao?.link || '')) cartao = null;
+  if (!pix && !cartao) return;
+  if (card) {
+    card.hidden = false;
+    if (!pix) {
+      card.querySelector('h2').textContent = 'Doar com cartão';
+      card.querySelector('p').textContent = 'Faça uma doação em dinheiro com cartão de crédito ou débito, em uma página segura de pagamento.';
+    } else if (cartao) {
+      card.querySelector('h2').textContent = 'Doar em dinheiro';
+      card.querySelector('p').textContent = 'Faça uma doação pelo Pix, com QR Code ou código copia e cola, ou com cartão.';
+    }
+  }
   if (!page) return;
+  if (cartao) {
+    const link = document.querySelector('#cartao-link');
+    link.href = cartao.link;
+    document.querySelector('#cartao-servico').textContent = cartao.servico;
+    document.querySelector('#cartao-doacao').hidden = false;
+    if (!pix) document.querySelector('#doar-titulo').textContent = 'Fazer uma doação';
+    else document.querySelector('#doar-titulo').textContent = 'Doar com Pix ou cartão';
+  }
+  if (!pix) return;
   const textarea = document.querySelector('#pix-copia'), feedback = document.querySelector('#pix-copiado');
   textarea.value = pix.copia_e_cola;
   document.querySelector('#pix-nome').textContent = pix.nome;

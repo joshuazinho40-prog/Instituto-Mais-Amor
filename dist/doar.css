@@ -1,5 +1,5 @@
 /* Página Doar com Pix: identidade azul-marinho e branco quente. */
-.pix-area { display: grid; }
+.pix-area { display: grid; gap: 20px; }
 .pix-card { background: var(--ima-navy-card, #12366F); border: 1px solid #ffffff1f; border-radius: 20px; padding: clamp(22px, 5vw, 40px); color: #fff; max-width: 920px; }
 .pix-card[hidden] { display: none; }
 .pix-card h2 { margin-top: 6px; }
@@ -20,3 +20,6 @@
 .pix-info dd { margin: 0; overflow-wrap: anywhere; }
 .pix-safety { background: #081F44; border-left: 4px solid #FDC300; padding: 12px 14px; border-radius: 10px; font-size: .95rem; }
 @media (max-width: 700px) { .pix-ready { grid-template-columns: 1fr; } }
+.cartao-card .portal-button { margin-top: 8px; min-height: 48px; }
+.cartao-card .pix-safety { margin-top: 18px; }
+.cartao-card .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
