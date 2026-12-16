@@ -93,7 +93,9 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     paused = value;
     root.classList.toggle('cine-paused', paused);
     pauseButton.setAttribute('aria-pressed', String(paused));
-    pauseButton.textContent = paused ? '▶ Retomar animações' : '❚❚ Pausar animações';
+    const label = paused ? 'Retomar animações' : 'Pausar animações';
+    pauseButton.innerHTML = '<span aria-hidden="true">' + (paused ? '▶' : '❚❚') + '</span><span class="cine-pause-text"> ' + label + '</span>';
+    pauseButton.title = label;
     try { localStorage.setItem('ima-animacoes', paused ? 'pausadas' : 'ativas'); } catch {}
     if (!paused) start();
   };
