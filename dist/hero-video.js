@@ -35,6 +35,7 @@ if (video) {
   if (width > 0 && height > 0) frame.style.setProperty('--video-ratio', width + ' / ' + height);
  };
  video.addEventListener('loadedmetadata', () => setRatio(video.videoWidth, video.videoHeight));
+ if (video.readyState >= 1) setRatio(video.videoWidth, video.videoHeight);
  video.addEventListener('play', update);
  video.addEventListener('pause', update);
  video.addEventListener('error', () => {
