@@ -200,7 +200,7 @@ function receiptContent(item){
  if(message)section.append(message);
  section.append(element('h3','Formulário original'),element('p','Dados enviados pelo solicitante · somente leitura'));
  for(const [label,value] of [['Perfil',intakeProfileLabel(item)],['Protocolo',item.id],['Nome enviado',item.nome],
-  ['Contato',item.contato],['Preferência de retorno',intakeChannels[item.canal_retorno]],['Melhor horário',intakeContactTimes[item.horario_retorno]],
+  ['Contato',item.contato],['E-mail',item.email],['Preferência de retorno',intakeChannels[item.canal_retorno]],['Melhor horário',intakeContactTimes[item.horario_retorno]],
   ['Região',item.regiao],['Organização',item.organizacao]]){
   if(value)section.append(element('p',label+' · '+value));
  }

@@ -77,7 +77,7 @@ export function initCrmAdmin() {
   return card;
  }
  function firstName(value){return String(value||'').trim().split(/\s+/)[0]||'';}
- function contactParts(row){const raw=String(row?.contato||'').trim(),email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(raw)?raw:'';let phone=email?'':raw.replace(/\D/g,'');if(phone.length>=10&&phone.length<=11)phone='55'+phone;return{email,phone:phone.length>=12?phone:''};}
+ function contactParts(row){const raw=String(row?.contato||'').trim(),valid=value=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),given=String(row?.email||'').trim(),email=valid(raw)?raw:valid(given)?given:'';let phone=valid(raw)?'':raw.replace(/\D/g,'');if(phone.length>=10&&phone.length<=11)phone='55'+phone;return{email,phone:phone.length>=12?phone:''};}
  function messageBox(title,text,{phone='',email='',subject='Instituto Mais Amor',record=null,extra=null}={}){
   const box=el('section',undefined,'crm-box crm-message-box');box.append(el('h3',title));
   if(extra)box.append(extra);
@@ -323,6 +323,7 @@ export function initCrmAdmin() {
   meta(info,'Perfil do formulário',intakeProfileLabel(row));
   meta(info,'Nome enviado',row.nome);
   meta(info,'Contato informado',row.contato);
+  if(row.email)meta(info,'E-mail',row.email);
   meta(info,'Protocolo',row.id);
   meta(info,'Recebido em',clock(row.criado_em));
   if(row.triagem_aberta_em)meta(info,'Aberto pela primeira vez',clock(row.triagem_aberta_em));
