@@ -32,7 +32,7 @@ const publish={...draft,publicada:true,resumo:'Uma atividade fictícia, criada a
 assert.equal((await call('/api/admin/atualizacoes','POST',publish,owner)).status,400);
 assert.equal((await call('/api/admin/atualizacoes','POST',{...publish,fotos_autorizadas:true,fotos:[publish.fotos[0],publish.fotos[0]]},owner)).status,400);
 result=await call('/api/admin/atualizacoes','POST',{...publish,fotos_autorizadas:true},owner);assert.equal(result.status,200);let published=(await data(result)).item;assert.equal(published.versao,2);
-let page=await(await call('/projeto-1.html')).text();assert.ok(page.includes(body.titulo));assert.ok(page.includes(image.capa));assert.ok(page.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));assert.ok(!page.includes('<script>alert(1)</script>'));assert.ok(page.includes('&lt;b&gt;apenas&lt;/b&gt;'));
+let page=await(await call('/projeto-1.html')).text();assert.ok(page.includes(body.titulo));assert.ok(page.includes(image.capa));assert.ok(!page.includes('<script>alert(1)</script>'));assert.ok(page.includes('data-tipo="relato"'));
 assert.ok(page.includes('href="'+published.url+'"'));
 assert.match(published.url,/^\/acao-atividade-ficticia-de-teste-/);
 const readText=async path=>(await call(path)).text();
@@ -42,7 +42,7 @@ assert.ok(article.includes('<link rel="canonical" href="'+origin+published.url+'
 assert.ok(article.includes('<meta name="description" content="'+publish.resumo+'">'));
 assert.ok(article.includes('<meta property="og:image" content="'+origin+image.capa+'">'));
 assert.ok(article.includes('alt="Equipe organizando materiais"'));
-assert.ok(!article.includes('<script>alert(1)</script>'));
+assert.ok(!article.includes('<script>alert(1)</script>'));assert.ok(article.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));assert.ok(article.includes('&lt;b&gt;apenas&lt;/b&gt;'));assert.ok(article.includes('data-pst-gallery'));
 const articleData=html=>JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
 const schema=articleData(article);
 assert.equal(schema['@type'],'Article');
@@ -80,8 +80,36 @@ for(let index=0;index<21;index++)assert.equal((await call('/api/admin/atualizaco
 const first=await data(await call('/api/admin/atualizacoes?projeto=1','GET',undefined,owner)),second=await data(await call('/api/admin/atualizacoes?projeto=1&pagina=2','GET',undefined,owner));assert.equal(first.items.length,20);assert.equal(second.items.length,2);assert.equal(first.total,22);assert.ok(!first.items.some(a=>second.items.some(b=>a.id===b.id)));
 assert.ok((await(await call('/projeto-1.html')).text()).includes('Página 1 de 3'));assert.ok((await(await call('/projeto-1.html?pagina=3')).text()).includes('Página 3 de 3'));
 const selectedPage=await(await call('/projeto-1.html?acao='+published.id)).text();assert.ok(selectedPage.includes('id="acao-'+published.id+'"'));
-assert.ok((await readText('/acoes.html?pagina=2')).includes('Ações mais recentes'));
+assert.ok((await readText('/acoes.html?pagina=2')).includes('Postagens mais recentes'));
 assert.equal((await call('/acoes.html?pagina=999')).status,404);
+// Aulas: só YouTube ou Vimeo, player sem cookies carregado no clique, materiais com https e filtro por tipo.
+{
+ const lesson={...body,titulo:'Aula fictícia de teste',resumo:'Uma aula fictícia criada apenas no banco de teste.',fotos:[],publicada:true,tipo:'aula'};
+ for(const video_url of ['','http://youtu.be/aqz-KE-bpKQ','https://exemplo.com/v.mp4','https://youtube.com/watch?v=curto','javascript:alert(1)'])assert.equal((await call('/api/admin/atualizacoes','POST',{...lesson,video_url},owner)).status,400,video_url);
+ assert.equal((await call('/api/admin/atualizacoes','POST',{...lesson,tipo:'podcast',video_url:'https://youtu.be/aqz-KE-bpKQ'},owner)).status,400);
+ assert.equal((await call('/api/admin/atualizacoes','POST',{...lesson,video_url:'https://youtu.be/aqz-KE-bpKQ',materiais:[{titulo:'Apostila',url:'http://exemplo.org/a.pdf'}]},owner)).status,400);
+ assert.equal((await call('/api/admin/atualizacoes','POST',{...lesson,video_url:'https://youtu.be/aqz-KE-bpKQ',duracao_minutos:0},owner)).status,400);
+ const saved=(await data(await call('/api/admin/atualizacoes','POST',{...lesson,video_url:'https://www.youtube.com/shorts/aqz-KE-bpKQ?feature=share',ministrante:'Pessoa <b>fictícia</b>',duracao_minutos:75,materiais:[{titulo:'Apostila <i>teste</i>',url:'https://exemplo.org/apostila.pdf'}]},owner))).item;
+ assert.equal(saved.tipo,'aula');assert.equal(saved.video_url,'https://www.youtube.com/watch?v=aqz-KE-bpKQ');assert.equal(saved.materiais.length,1);
+ const lessonPage=await call(saved.url),lessonHtml=await lessonPage.text();
+ assert.match(lessonPage.headers.get('Content-Security-Policy'),/frame-src https:\/\/www\.youtube-nocookie\.com https:\/\/player\.vimeo\.com/);
+ assert.ok(lessonHtml.includes('data-pst-video="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0&amp;autoplay=1"'));
+ assert.ok(!lessonHtml.includes('<iframe'));assert.ok(lessonHtml.includes('src="/postagem.js"'));
+ assert.ok(lessonHtml.includes('Com Pessoa &lt;b&gt;fictícia&lt;/b&gt;'));assert.ok(lessonHtml.includes('1 h 15 min'));
+ assert.ok(lessonHtml.includes('Apostila &lt;i&gt;teste&lt;/i&gt;'));assert.ok(lessonHtml.includes('href="https://exemplo.org/apostila.pdf"'));
+ assert.equal(articleData(lessonHtml).video.embedUrl,'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0');
+ const lessons=await readText('/acoes.html?tipo=aula');assert.ok(lessons.includes(saved.url));assert.ok(!lessons.includes(published.url));
+ assert.ok(lessons.includes('i.ytimg.com/vi/aqz-KE-bpKQ'));
+ assert.equal((await call('/acoes.html?tipo=podcast')).status,404);
+ assert.ok((await readText('/projeto-1.html?tipo=aula')).includes(saved.url));
+ const vimeo=(await data(await call('/api/admin/atualizacoes','POST',{...saved,video_url:'https://vimeo.com/76979871/abc123def'},owner))).item;
+ assert.equal(vimeo.video_url,'https://vimeo.com/76979871/abc123def');
+ assert.ok((await readText(vimeo.url)).includes('player.vimeo.com/video/76979871?dnt=1&amp;autoplay=1&amp;h=abc123def'));
+ // Voltar a ser relato apaga os dados da aula.
+ const report=(await data(await call('/api/admin/atualizacoes','POST',{...vimeo,tipo:'relato'},owner))).item;
+ assert.equal(report.video_url,'');assert.deepEqual(report.materiais,[]);assert.equal(report.duracao_minutos,null);
+ assert.equal((await data(await call('/api/admin/atualizacoes?tipo=aula','GET',undefined,owner))).items.length,0);
+}
 const home=await(await call('/')).text();assert.ok(!home.includes('brand-motion.js'));assert.ok(!home.includes('identidade-em-movimento'));assert.ok(home.includes('hero-video.js'));
 const adminHtml=await(await call('/admin','GET',undefined,owner)).text();assert.ok(adminHtml.includes('id="inicio"'));assert.ok(adminHtml.includes('id="acoes-projetos"'));assert.ok(adminHtml.includes('workspace-more'));assert.ok(adminHtml.includes('1920 × 1080'));
 console.log('PASS project updates: authenticated uploads; draft and parent-project privacy; image consent; escaped public reports; ordered galleries; single-count actions; stale-editor protection; transactional rollback; unpublished photos denied by GET/HEAD; pagination; protected history; cinematic section removed. All data and media remained in memory.');

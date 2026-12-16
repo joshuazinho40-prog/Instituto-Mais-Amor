@@ -5,7 +5,7 @@ CREATE TABLE cadastros (id TEXT PRIMARY KEY NOT NULL,tipo TEXT NOT NULL,nome TEX
 CREATE TABLE auditoria (id TEXT PRIMARY KEY NOT NULL,ator TEXT NOT NULL,acao TEXT NOT NULL,registro_id TEXT NOT NULL,criado_em TEXT NOT NULL);
 CREATE TABLE limites (chave TEXT PRIMARY KEY NOT NULL,quantidade INTEGER NOT NULL,expira_em BIGINT NOT NULL);
 CREATE TABLE impacto_publicacoes (periodo TEXT PRIMARY KEY NOT NULL,pessoas INTEGER NOT NULL,familias INTEGER NOT NULL,atendimentos INTEGER NOT NULL,cestas INTEGER NOT NULL,voluntarios INTEGER NOT NULL,acoes INTEGER NOT NULL,parceiros TEXT NOT NULL,fonte TEXT NOT NULL,atualizado_em TEXT NOT NULL);
-CREATE TABLE acoes (id TEXT PRIMARY KEY NOT NULL,titulo TEXT NOT NULL,resumo TEXT NOT NULL,conteudo TEXT NOT NULL,data_realizacao TEXT NOT NULL,publicada INTEGER NOT NULL DEFAULT 0,criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL, projeto_publico_id TEXT, versao INTEGER NOT NULL DEFAULT 1, fotos_autorizadas INTEGER NOT NULL DEFAULT 0, publicado_em TEXT);
+CREATE TABLE acoes (id TEXT PRIMARY KEY NOT NULL,titulo TEXT NOT NULL,resumo TEXT NOT NULL,conteudo TEXT NOT NULL,data_realizacao TEXT NOT NULL,publicada INTEGER NOT NULL DEFAULT 0,criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL, projeto_publico_id TEXT, versao INTEGER NOT NULL DEFAULT 1, fotos_autorizadas INTEGER NOT NULL DEFAULT 0, publicado_em TEXT, tipo TEXT NOT NULL DEFAULT 'relato' CHECK (tipo IN ('relato','aula')), video_url TEXT NOT NULL DEFAULT '', ministrante TEXT NOT NULL DEFAULT '', duracao_minutos INTEGER, materiais TEXT NOT NULL DEFAULT '[]');
 CREATE TABLE projetos_gestao (id TEXT PRIMARY KEY NOT NULL,titulo TEXT NOT NULL,situacao TEXT NOT NULL,data_inicio TEXT,data_fim TEXT,notas TEXT NOT NULL DEFAULT '',criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL, resumo TEXT NOT NULL DEFAULT '', publicado INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE registros_operacionais (id TEXT PRIMARY KEY NOT NULL,cadastro_id TEXT,tipo TEXT NOT NULL,data_ocorrencia TEXT NOT NULL,quantidade INTEGER NOT NULL,notas TEXT NOT NULL DEFAULT '',criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL, descricao_tipo TEXT);
 CREATE TABLE anexos (id TEXT PRIMARY KEY NOT NULL,titulo TEXT NOT NULL,descricao TEXT NOT NULL DEFAULT '',nome TEXT NOT NULL,mime TEXT NOT NULL,tamanho INTEGER NOT NULL,chave TEXT NOT NULL,publico INTEGER NOT NULL DEFAULT 0,criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL);
@@ -303,5 +303,5 @@ ALTER TABLE "op_calendario" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "impacto_parcerias" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "cadastro_opcoes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "projeto_objetivos" ENABLE ROW LEVEL SECURITY;
-COMMENT ON SCHEMA "instituto" IS 'ima:instalacao:413b6f2f5aad9eae3317edf27f2e0c29f38e4f3856d7c641f04f1a8acc4151e0:preparado';
+COMMENT ON SCHEMA "instituto" IS 'ima:instalacao:67dc6e0ebfcc56924ca0436a7387d65b17237f04201d463370bcb28773e65e02:preparado';
 COMMIT;

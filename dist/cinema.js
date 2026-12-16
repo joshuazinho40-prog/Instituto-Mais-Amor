@@ -166,7 +166,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     : el.matches('p') ? 'text' : 'card';
   const groups = new Map();
   for (const el of targets) {
-    if (el.closest('.portal-hero, .page-intro, .portal-intro') || el.closest('[data-cine]')) continue;
+    if (el.closest('.portal-hero, .page-intro, .portal-intro, .pst-article') || el.closest('[data-cine]')) continue;
     const kind = kindOf(el);
     el.setAttribute('data-cine', kind);
     const parent = el.parentElement;
@@ -175,14 +175,23 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     if (kind === 'card') el.style.setProperty('--side', n % 2 ? 1 : -1);
     groups.set(parent, n + 1);
   }
+  // Um bloco que já passou da tela (página aberta direto numa âncora, rolagem
+  // rápida ou o botão Voltar) também aparece: nada fica invisível para trás.
+  const show = el => { el.classList.add('is-in'); reveal.unobserve(el); };
   const reveal = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-in');
-        reveal.unobserve(entry.target);
-      }
+      if (entry.isIntersecting || entry.boundingClientRect.top < 0) show(entry.target);
     }
   }, {rootMargin: '0px 0px -12% 0px', threshold: .12});
+  let sweeping = false;
+  const sweep = () => {
+    sweeping = false;
+    for (const el of document.querySelectorAll('[data-cine]:not(.is-in)')) {
+      if (el.getBoundingClientRect().top < innerHeight * .88) show(el);
+    }
+  };
+  addEventListener('scroll', () => { if (!sweeping) { sweeping = true; setTimeout(sweep, 160); } }, {passive: true});
+  addEventListener('hashchange', sweep);
   document.querySelectorAll('[data-cine]').forEach(el => reveal.observe(el));
   // Blocos acrescentados depois (projetos carregados do banco) também entram com efeito.
   new MutationObserver(records => {

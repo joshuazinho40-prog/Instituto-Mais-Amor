@@ -4,10 +4,13 @@ import {editorialFiles, readEditorialFile} from './editorial-files.cjs';
 const catalogPath = new URL('../referencias/editorial/catalogo.json', import.meta.url);
 
 function insertRows(db, table, rows) {
- const columns = db.prepare('PRAGMA table_info(' + table + ')').all().map(column => column.name);
- const insert = db.prepare('INSERT INTO ' + table + '(' + columns.join(',') + ') VALUES(' +
-  columns.map(() => '?').join(',') + ')');
- for (const row of rows) insert.run(...columns.map(column => row[column] ?? null));
+ // Columns added after the catalog was exported keep their database defaults.
+ const known = db.prepare('PRAGMA table_info(' + table + ')').all().map(column => column.name);
+ for (const row of rows) {
+  const columns = known.filter(column => Object.hasOwn(row, column));
+  db.prepare('INSERT INTO ' + table + '(' + columns.join(',') + ') VALUES(' + columns.map(() => '?').join(',') + ')')
+   .run(...columns.map(column => row[column] ?? null));
+ }
 }
 
 export function loadEditorialPreview(db, files) {
