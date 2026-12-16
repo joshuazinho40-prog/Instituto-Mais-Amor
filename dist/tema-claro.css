@@ -281,3 +281,11 @@ main p a:not(.button),main li a:not(.button){text-decoration:underline;text-unde
 
 /* Rodapé com o acesso da equipe na mesma linha final. */
 .ima-blue-site .footer .footer-bottom .footer-team { display: block; width: fit-content; margin-top: .25rem; }
+
+/* Página inicial: foto no topo de cada cartão de "Apoio que chega às famílias" (16/12/2026). */
+.ima-blue-site main .portal-support-grid li { --card-pad: clamp(17px, 2.2vw, 27px); padding: var(--card-pad); overflow: hidden; }
+.ima-blue-site main .portal-support-grid .support-foto {
+  display: block; width: calc(100% + 2 * var(--card-pad)); max-width: none; height: auto;
+  aspect-ratio: 3 / 2; object-fit: cover; background: #E6EEFB;
+  margin: calc(-1 * var(--card-pad)) calc(-1 * var(--card-pad)) var(--card-pad);
+}
