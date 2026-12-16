@@ -155,7 +155,15 @@ async function handle(req,env){
  if(path==='/admin.html'&&!admin(req))return json({error:'Acesso restrito.'},403);
  const asset=assets[path];if(!asset)return new Response('Página não encontrada',{status:404,headers:safeHeaders});
  const bytes=Uint8Array.from(atob(asset.data),c=>c.charCodeAt(0));
- return new Response(req.method==='HEAD'?null:bytes,{headers:{...safeHeaders,'Content-Type':asset.type,'Content-Security-Policy':projectCsp,'X-Robots-Tag':path.startsWith('/admin')?'noindex, nofollow':'all'}});
+ const assetHeaders={...safeHeaders,'Content-Type':asset.type,'Content-Security-Policy':projectCsp,'X-Robots-Tag':path.startsWith('/admin')?'noindex, nofollow':'all'};
+ // Vídeos: o navegador pede pedaços do arquivo (Range). Sem isso o iPhone não toca e o vídeo trava ao recomeçar ou ao avançar.
+ if(asset.type==='video/mp4'){
+  assetHeaders['Accept-Ranges']='bytes';assetHeaders['Content-Length']=String(bytes.length);
+  const range=heroRange(req.headers.get('Range'),bytes.length);
+  if(range===false)return new Response(null,{status:416,headers:{...assetHeaders,'Content-Length':'0','Content-Range':'bytes */'+bytes.length}});
+  if(range){assetHeaders['Content-Range']='bytes '+range.offset+'-'+range.end+'/'+bytes.length;assetHeaders['Content-Length']=String(range.length);return new Response(req.method==='HEAD'?null:bytes.subarray(range.offset,range.offset+range.length),{status:206,headers:assetHeaders});}
+ }
+ return new Response(req.method==='HEAD'?null:bytes,{headers:assetHeaders});
  }catch(e){if(e instanceof SyntaxError)return json({error:'Dados inválidos. Confira o formulário.'},400);return json({error:'Não foi possível concluir. Tente novamente.'},500);}
 }
 export default {fetch:handle};

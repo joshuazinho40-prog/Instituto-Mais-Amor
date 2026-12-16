@@ -47,11 +47,18 @@ try {
   assert.equal(descriptor.altura, presentation.altura);
   // Página inicial: o quadro usa o vídeo novo, na proporção dele, e o arquivo é servido.
   const card = readFileSync('scripts/templates/hero-video-card.html', 'utf8');
-  assert.ok(card.includes('src="assets/video-instituto-mais-amor.mp4"'), 'vídeo novo no quadro');
+  assert.ok(card.includes('src="assets/video-instituto-mais-amor-v2.mp4"'), 'vídeo novo no quadro');
   assert.ok(card.includes('--video-ratio: 1248 / 704') && card.includes('width="1248" height="704"'), 'quadro na proporção do vídeo novo');
-  const homeVideo = await request('/assets/video-instituto-mais-amor.mp4');
+  const homeVideo = await request('/assets/video-instituto-mais-amor-v2.mp4');
   assert.equal(homeVideo.status, 200);
-  assert.equal(Buffer.from(await homeVideo.arrayBuffer()).length, readFileSync('dist/assets/video-instituto-mais-amor.mp4').length);
+  assert.equal(Buffer.from(await homeVideo.arrayBuffer()).length, readFileSync('dist/assets/video-instituto-mais-amor-v2.mp4').length);
+  const homeVideoBytes = readFileSync('dist/assets/video-instituto-mais-amor-v2.mp4');
+  assert.equal(homeVideo.headers.get('accept-ranges'), 'bytes');
+  const homeRange = await request('/assets/video-instituto-mais-amor-v2.mp4', {headers: {Range: 'bytes=100-199'}});
+  assert.equal(homeRange.status, 206);
+  assert.equal(homeRange.headers.get('content-range'), 'bytes 100-199/' + homeVideoBytes.length);
+  assert.deepEqual(Buffer.from(await homeRange.arrayBuffer()), homeVideoBytes.subarray(100, 200));
+  assert.equal((await request('/assets/video-instituto-mais-amor-v2.mp4', {headers: {Range: 'bytes=' + homeVideoBytes.length + '-'}})).status, 416);
   for (const path of ['/media/chamada.mp4', '/media/chamada-vertical.mp4']) {
     const response = await request(path, {headers: {Range: 'bytes=4-31'}});
     assert.equal(response.status, 206, path);
