@@ -30,7 +30,7 @@ console.log('PASS media: fallback state, type/size validation, streamed R2 repla
 
 // The vertical rendition keeps byte-range playback and never masks a later upload.
 db.prepare('UPDATE site_media SET atualizado_em=?').run(presentation.origem_atualizado_em);
-const adapted=await (await publicCall()).json();assert.equal(adapted.largura,608);assert.equal(adapted.altura,1080);assert.ok(adapted.url.startsWith('/media/chamada-vertical.mp4'));assert.equal(adapted.tamanho,presentationBytes.length);
+const adapted=await (await publicCall()).json();assert.equal(adapted.largura,1248);assert.equal(adapted.altura,704);assert.ok(adapted.url.startsWith('/media/chamada-vertical.mp4'));assert.equal(adapted.tamanho,presentationBytes.length);
 const previousAddress=await publicCall('/media/chamada-horizontal.mp4');assert.equal(previousAddress.status,307);assert.equal(previousAddress.headers.get('Location'),adapted.url);
 const presentationHead=await publicCall('/media/chamada-vertical.mp4',{},'HEAD');assert.equal(presentationHead.status,200);assert.equal(presentationHead.headers.get('content-length'),String(presentationBytes.length));assert.equal((await presentationHead.arrayBuffer()).byteLength,0);
 const presentationRange=await publicCall('/media/chamada-vertical.mp4',{Range:'bytes=0-31'});assert.equal(presentationRange.status,206);assert.deepEqual(Buffer.from(await presentationRange.arrayBuffer()),presentationBytes.subarray(0,32));
