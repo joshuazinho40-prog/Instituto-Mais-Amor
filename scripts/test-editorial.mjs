@@ -42,8 +42,16 @@ try {
   }
   const descriptor = await (await request('/api/midia/chamada')).json();
   assert.equal(descriptor.configurado, true);
-  assert.equal(descriptor.largura, 608);
-  assert.equal(descriptor.altura, 1080);
+  const presentation = JSON.parse(readFileSync('video-apresentacao.json', 'utf8'));
+  assert.equal(descriptor.largura, presentation.largura);
+  assert.equal(descriptor.altura, presentation.altura);
+  // Página inicial: o quadro usa o vídeo novo, na proporção dele, e o arquivo é servido.
+  const card = readFileSync('scripts/templates/hero-video-card.html', 'utf8');
+  assert.ok(card.includes('src="assets/video-instituto-mais-amor.mp4"'), 'vídeo novo no quadro');
+  assert.ok(card.includes('--video-ratio: 1248 / 704') && card.includes('width="1248" height="704"'), 'quadro na proporção do vídeo novo');
+  const homeVideo = await request('/assets/video-instituto-mais-amor.mp4');
+  assert.equal(homeVideo.status, 200);
+  assert.equal(Buffer.from(await homeVideo.arrayBuffer()).length, readFileSync('dist/assets/video-instituto-mais-amor.mp4').length);
   for (const path of ['/media/chamada.mp4', '/media/chamada-vertical.mp4']) {
     const response = await request(path, {headers: {Range: 'bytes=4-31'}});
     assert.equal(response.status, 206, path);
