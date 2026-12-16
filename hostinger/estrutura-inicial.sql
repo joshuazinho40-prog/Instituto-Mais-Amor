@@ -1,7 +1,7 @@
 BEGIN;
 CREATE SCHEMA instituto;
 SET LOCAL search_path = instituto;
-CREATE TABLE cadastros (id TEXT PRIMARY KEY NOT NULL,tipo TEXT NOT NULL,nome TEXT NOT NULL,contato TEXT NOT NULL,organizacao TEXT NOT NULL DEFAULT '',mensagem TEXT NOT NULL DEFAULT '',situacao TEXT NOT NULL DEFAULT 'novo',notas TEXT NOT NULL DEFAULT '',privacidade_versao TEXT NOT NULL,criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL, perfil TEXT NOT NULL DEFAULT '', regiao TEXT NOT NULL DEFAULT '', canal_retorno TEXT NOT NULL DEFAULT '', horario_retorno TEXT NOT NULL DEFAULT '', formulario_versao TEXT NOT NULL DEFAULT '', dados_formulario TEXT NOT NULL DEFAULT '{}', triagem_aberta_em TEXT);
+CREATE TABLE cadastros (id TEXT PRIMARY KEY NOT NULL,tipo TEXT NOT NULL,nome TEXT NOT NULL,contato TEXT NOT NULL,organizacao TEXT NOT NULL DEFAULT '',mensagem TEXT NOT NULL DEFAULT '',situacao TEXT NOT NULL DEFAULT 'novo',notas TEXT NOT NULL DEFAULT '',privacidade_versao TEXT NOT NULL,criado_em TEXT NOT NULL,atualizado_em TEXT NOT NULL, perfil TEXT NOT NULL DEFAULT '', regiao TEXT NOT NULL DEFAULT '', canal_retorno TEXT NOT NULL DEFAULT '', horario_retorno TEXT NOT NULL DEFAULT '', formulario_versao TEXT NOT NULL DEFAULT '', dados_formulario TEXT NOT NULL DEFAULT '{}', triagem_aberta_em TEXT, email TEXT NOT NULL DEFAULT '');
 CREATE TABLE auditoria (id TEXT PRIMARY KEY NOT NULL,ator TEXT NOT NULL,acao TEXT NOT NULL,registro_id TEXT NOT NULL,criado_em TEXT NOT NULL);
 CREATE TABLE limites (chave TEXT PRIMARY KEY NOT NULL,quantidade INTEGER NOT NULL,expira_em BIGINT NOT NULL);
 CREATE TABLE impacto_publicacoes (periodo TEXT PRIMARY KEY NOT NULL,pessoas INTEGER NOT NULL,familias INTEGER NOT NULL,atendimentos INTEGER NOT NULL,cestas INTEGER NOT NULL,voluntarios INTEGER NOT NULL,acoes INTEGER NOT NULL,parceiros TEXT NOT NULL,fonte TEXT NOT NULL,atualizado_em TEXT NOT NULL);
@@ -194,7 +194,7 @@ CREATE FUNCTION json_valid(value text) RETURNS boolean LANGUAGE plpgsql IMMUTABL
 CREATE FUNCTION json_tree(value text) RETURNS TABLE(atom text) LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$ SELECT element #>> '{}' FROM jsonb_path_query(value::jsonb, 'strict $.**') AS element WHERE jsonb_typeof(element) NOT IN ('object','array','null'); $$;
 CREATE FUNCTION preservar_formulario() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog AS $$ BEGIN IF  (OLD.formulario_versao<>'' OR OLD.privacidade_versao NOT IN ('cadastro-administrativo-2026-11','crm-interno-2026-11'))
  AND (NEW.id IS DISTINCT FROM OLD.id OR NEW.tipo IS DISTINCT FROM OLD.tipo OR NEW.nome IS DISTINCT FROM OLD.nome
- OR NEW.contato IS DISTINCT FROM OLD.contato OR NEW.organizacao IS DISTINCT FROM OLD.organizacao
+ OR NEW.contato IS DISTINCT FROM OLD.contato OR NEW.email IS DISTINCT FROM OLD.email OR NEW.organizacao IS DISTINCT FROM OLD.organizacao
  OR NEW.mensagem IS DISTINCT FROM OLD.mensagem OR NEW.perfil IS DISTINCT FROM OLD.perfil OR NEW.regiao IS DISTINCT FROM OLD.regiao
  OR NEW.canal_retorno IS DISTINCT FROM OLD.canal_retorno OR NEW.horario_retorno IS DISTINCT FROM OLD.horario_retorno
  OR NEW.formulario_versao IS DISTINCT FROM OLD.formulario_versao OR NEW.dados_formulario IS DISTINCT FROM OLD.dados_formulario
@@ -303,5 +303,5 @@ ALTER TABLE "op_calendario" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "impacto_parcerias" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "cadastro_opcoes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "projeto_objetivos" ENABLE ROW LEVEL SECURITY;
-COMMENT ON SCHEMA "instituto" IS 'ima:instalacao:98d28ecb134a75fce31a079cf1655b93fd6b253868d45b580718e34a1510a532:preparado';
+COMMENT ON SCHEMA "instituto" IS 'ima:instalacao:413b6f2f5aad9eae3317edf27f2e0c29f38e4f3856d7c641f04f1a8acc4151e0:preparado';
 COMMIT;

@@ -112,7 +112,7 @@ const crmReceiptStage = `CASE WHEN c.situacao='arquivado' THEN 'arquivado'
 const crmRequestStage = 'COALESCE(a.etapa,'+crmReceiptStage+')';
 const crmNoCase = 'NOT EXISTS(SELECT 1 FROM op_apoios a WHERE a.cadastro_id=c.id)';
 const crmInboxScope = crmSubmittedScope+" AND "+crmReceiptStage+"='novo' AND "+crmNoCase;
-const crmReceiptFields = 'c.id,c.tipo,c.perfil,c.nome,c.contato,c.organizacao,c.mensagem,c.criado_em,c.regiao,c.canal_retorno,c.horario_retorno,c.dados_formulario,c.triagem_aberta_em,c.situacao';
+const crmReceiptFields = 'c.id,c.tipo,c.perfil,c.nome,c.contato,c.email,c.organizacao,c.mensagem,c.criado_em,c.regiao,c.canal_retorno,c.horario_retorno,c.dados_formulario,c.triagem_aberta_em,c.situacao';
 
 async function crmReceipt(req,env,id,account=null){
  id=crmID(id,'o protocolo',true);
@@ -864,7 +864,7 @@ async function crmReport(env,url){
   s.nome AS servico_nome,d.prioridade,e.nome AS responsavel_nome,a.destino_formulario,
   (SELECT u.nome ${crmReferralSource} WHERE r.apoio_id=a.id ORDER BY r.criado_em DESC,r.id LIMIT 1) AS destino_encaminhamento,
   (SELECT max(mv.criado_em) FROM crm_movimentos mv WHERE mv.apoio_id=a.id AND mv.tipo IN ${crmClosingActions}) AS concluido_em
-  ${names?',COALESCE(p.nome,c.nome) AS nome':''}${full?',c.contato,c.organizacao,c.regiao,c.canal_retorno,c.horario_retorno,c.mensagem,c.dados_formulario,a.proxima_acao':''}`+from+' ORDER BY c.criado_em,c.id LIMIT ?',[...args,limit]);
+  ${names?',COALESCE(p.nome,c.nome) AS nome':''}${full?',c.contato,c.email,c.organizacao,c.regiao,c.canal_retorno,c.horario_retorno,c.mensagem,c.dados_formulario,a.proxima_acao':''}`+from+' ORDER BY c.criado_em,c.id LIMIT ?',[...args,limit]);
  return {inicio:start,fim:end,gerado_em:new Date().toISOString(),com_nomes:names,completo:full,
   resumo:{pedidos_recebidos:total,concluidos_no_periodo:concluidos,
    encaminhamentos_no_periodo:encaminhamentos.reduce((n,r)=>n+Number(r.total),0),
