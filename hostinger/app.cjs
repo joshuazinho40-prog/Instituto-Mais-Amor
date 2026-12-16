@@ -9,7 +9,8 @@ const sitesOrigin = 'https://instituto-mais-amor-inclusao.joshuazinho40.chatgpt.
 // Arquivos estáticos públicos podem ficar guardados no navegador; páginas e API continuam sem cache.
 const longCache = /^\/(?:assets\/.+\.(?:webp|jpe?g|png|svg|mp4|vtt|woff2|ttf)|site-[0-9a-f]{10}\.css)$/;
 const shortCache = /^\/(?!config\.js$|equipe\.js$)[\w.-]+\.(?:css|js)$/;
-const signOutForm = '<form method="post" action="/sair" style="text-align:right;padding:.5rem 1rem"><button type="submit">Sair da conta</button></form>';
+const signOutForm = '<form method="post" action="/sair" style="text-align:right;padding:.5rem 1rem">' +
+  '<a href="/equipe/codigo" style="margin-right:1rem">Código de 6 números</a><button type="submit">Sair da conta</button></form>';
 
 function createApp({worker, env, origin, auth, proxyHops = 1, canonicalRedirect = false}) {
   const session = associateSession(auth);
