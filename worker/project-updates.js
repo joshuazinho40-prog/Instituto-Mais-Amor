@@ -181,7 +181,7 @@ async function publicUpdatesPage(req,env,url){
   const content=(preview?'<div class="project-preview-banner" role="status">Prévia administrativa</div>':'')
    +'<article><div class="page-intro"><div class="wrap"><nav class="breadcrumb" aria-label="Você está aqui">'
    +'<a href="/">Início</a> / <a href="'+updatesIndex+'">Ações e novidades</a></nav><h1>'+E(row.titulo)+'</h1>'
-   +'<p>'+E(row.resumo)+'</p><p class="public-update-byline">'+related+' <span aria-hidden="true">·</span> Ação realizada em '
+   +'<p>'+E(row.resumo)+'</p><p class="public-update-byline">'+related+' <span aria-hidden="true">·</span> '+(row.projeto_publico_id==='2'?'Publicado em ':'Ação realizada em ')
    +updateDateMarkup(row.data_realizacao)+'</p></div></div>'
    +'<section class="section"><div class="wrap public-update-body">'+projectParagraphs(row.conteudo)
    +updateGallery(photos,true)+'<div class="actions"><a class="button light" href="'+updatesIndex+'">Ver outras ações</a></div></div></section></article>';
