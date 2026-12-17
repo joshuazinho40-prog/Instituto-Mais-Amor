@@ -94,6 +94,36 @@ async function projectUpdatesHtml(env,project,preview,url){
 const publicUpdateFrom = ' FROM acoes a LEFT JOIN projetos_publicos p ON p.id=a.projeto_publico_id';
 const publicUpdateVisible = 'a.publicada=1 AND (a.projeto_publico_id IS NULL OR p.publicada=1)';
 const updatesIndex = '/acoes.html';
+// Mais Amor News (projeto 2) funciona como blog: lista em /news.html e posts vindos das Ações do painel.
+const NEWS_PROJECT = '2';
+const newsIndex = '/news.html';
+async function newsProject(env){return env.DB.prepare('SELECT id,titulo,resumo,capa,capa_alt,publicada FROM projetos_publicos WHERE id=?').bind(NEWS_PROJECT).first();}
+async function newsPage(req,env,url){
+ const E=projectEscape,project=await newsProject(env);
+ if(url.pathname!==newsIndex)return Response.redirect(url.origin+newsIndex+url.search,301);
+ const rawPage=url.searchParams.get('pagina');
+ const notFound=()=>projectHtml(req,updatePageTemplate({title:'Página não encontrada',description:'Veja as notícias do Mais Amor News.',content:'<section class="section"><div class="wrap"><h1>Página não encontrada</h1><a class="button" href="'+newsIndex+'">Ver o Mais Amor News</a></div></section>'}),404);
+ if(!project||!project.publicada||rawPage!==null&&!/^[1-9][0-9]{0,5}$/.test(rawPage))return notFound();
+ const page=Number(rawPage||1),limit=9,href=number=>newsIndex+(number>1?'?pagina='+number:'');
+ if(rawPage==='1')return Response.redirect(url.origin+href(1),301);
+ const rows=(await env.DB.prepare('SELECT id,titulo,resumo,conteudo,data_realizacao,fotos_autorizadas FROM acoes WHERE projeto_publico_id=? AND publicada=1 ORDER BY data_realizacao DESC,criado_em DESC,id DESC LIMIT ? OFFSET ?').bind(NEWS_PROJECT,limit+1,(page-1)*limit).all()).results;
+ if(page>1&&!rows.length)return notFound();
+ const cards=await Promise.all(rows.slice(0,limit).map(async row=>{
+  const photo=row.fotos_autorizadas?(await updatePhotos(env,row.id))[0]:null;
+  const src=photo?photo.caminho:project.capa,alt=photo?photo.descricao:(project.capa_alt||project.titulo);
+  return '<article class="card project-card news-card">'+(src?'<div class="project-art project-photo"><img src="'+E(src)+'" alt="'+E(alt)+'" width="1200" height="800" loading="lazy"></div>':'')
+   +'<div class="project-body"><p class="news-date">Publicado em '+updateDateMarkup(row.data_realizacao)+'</p><h2><a href="'+updateHref(row)+'">'+E(row.titulo)+'</a></h2><p>'+E(updateSummary(row))+'</p>'
+   +'<a class="text-link" href="'+updateHref(row)+'" aria-hidden="true" tabindex="-1">Ler notícia <span>↗</span></a></div></article>';
+ }));
+ const pagination=page>1||rows.length>limit?'<nav class="project-updates-pages" aria-label="Páginas de notícias">'
+  +(page>1?'<a class="button light" href="'+href(page-1)+'">Notícias mais recentes</a>':'')
+  +'<span>Página '+page+'</span>'+(rows.length>limit?'<a class="button light" href="'+href(page+1)+'">Notícias anteriores</a>':'')+'</nav>':'';
+ const title=project.titulo||'Mais Amor News',description=project.resumo||'Notícias e informações do Instituto Mais Amor.';
+ const content='<div class="page-intro"><div class="wrap"><nav class="breadcrumb" aria-label="Você está aqui"><a href="/">Início</a> / <a href="/projetos.html">Projetos</a></nav><div class="eyebrow">BLOG DO INSTITUTO</div><h1>'+E(title)
+  +'</h1><p>'+E(description)+'</p></div></div><section class="section news-list-section"><div class="wrap">'
+  +(cards.length?'<div class="grid news-grid">'+cards.join('')+'</div>':'<p class="empty">As primeiras notícias serão publicadas aqui em breve.</p>')+pagination+'</div></section>';
+ return projectHtml(req,updatePageTemplate({title:title+(page>1?' · Página '+page:''),description,canonical:url.origin+href(page),content}));
+}
 
 function updateHref(row){
  const slug=row.titulo.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
@@ -164,7 +194,7 @@ async function publicUpdateSitemap(env,origin){
 
 async function publicUpdatesPage(req,env,url){
  const path=url.pathname,detail=/^\/acao-[a-z0-9-]+-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})\.html$/.exec(path);
- if(!detail&&path!==updatesIndex)return null;
+ if(!detail&&path!==updatesIndex){if(path==='/news.html'||path==='/news'||path==='/news/')return newsPage(req,env,url);return null;}
  const E=projectEscape;
  const missing=()=>projectHtml(req,updatePageTemplate({
   title:'Ação não disponível',description:'Veja as ações publicadas pelo Instituto Mais Amor.',
@@ -178,13 +208,26 @@ async function publicUpdatesPage(req,env,url){
   if(path!==updateHref(row))return Response.redirect(canonical+(preview?'?preview=1':''),301);
   const photos=preview||row.fotos_autorizadas?await updatePhotos(env,row.id):[];
   const related=row.projeto_titulo?'<a href="'+projectHref(row.projeto_publico_id)+(preview?'?preview=1':'')+'">'+E(row.projeto_titulo)+'</a>':'Instituto Mais Amor';
-  const content=(preview?'<div class="project-preview-banner" role="status">Prévia administrativa</div>':'')
-   +'<article><div class="page-intro"><div class="wrap"><nav class="breadcrumb" aria-label="Você está aqui">'
-   +'<a href="/">Início</a> / <a href="'+updatesIndex+'">Ações e novidades</a></nav><h1>'+E(row.titulo)+'</h1>'
-   +'<p>'+E(row.resumo)+'</p><p class="public-update-byline">'+related+' <span aria-hidden="true">·</span> '+(row.projeto_publico_id==='2'?'Publicado em ':'Ação realizada em ')
-   +updateDateMarkup(row.data_realizacao)+'</p></div></div>'
-   +'<section class="section"><div class="wrap public-update-body">'+projectParagraphs(row.conteudo)
-   +updateGallery(photos,true)+'<div class="actions"><a class="button light" href="'+updatesIndex+'">Ver outras ações</a></div></div></section></article>';
+  const isNews=row.projeto_publico_id===NEWS_PROJECT;
+  let content;
+  if(isNews){
+   // Mais Amor News: a página do post segue o formato de blog.
+   const project=await newsProject(env),cover=!photos.length&&project?.capa?'<figure class="news-post-cover"><img src="'+E(project.capa)+'" alt="'+E(project.capa_alt||project.titulo)+'" width="1200" height="800" fetchpriority="high"></figure>':'';
+   content=(preview?'<div class="project-preview-banner" role="status">Prévia administrativa</div>':'')
+    +'<article class="news-post"><div class="page-intro"><div class="wrap"><nav class="breadcrumb" aria-label="Você está aqui">'
+    +'<a href="/">Início</a> / <a href="'+newsIndex+'">Mais Amor News</a></nav><div class="eyebrow">MAIS AMOR NEWS</div><h1>'+E(row.titulo)+'</h1>'
+    +'<p>'+E(row.resumo)+'</p><p class="public-update-byline">Publicado em '+updateDateMarkup(row.data_realizacao)+'</p></div></div>'
+    +'<section class="section"><div class="wrap public-update-body news-post-body">'+cover+projectParagraphs(row.conteudo)
+    +updateGallery(photos,true)+'<div class="actions"><a class="button light" href="'+newsIndex+'">Ver outras notícias</a></div></div></section></article>';
+  }else{
+   content=(preview?'<div class="project-preview-banner" role="status">Prévia administrativa</div>':'')
+    +'<article><div class="page-intro"><div class="wrap"><nav class="breadcrumb" aria-label="Você está aqui">'
+    +'<a href="/">Início</a> / <a href="'+updatesIndex+'">Ações e novidades</a></nav><h1>'+E(row.titulo)+'</h1>'
+    +'<p>'+E(row.resumo)+'</p><p class="public-update-byline">'+related+' <span aria-hidden="true">·</span> Ação realizada em '
+    +updateDateMarkup(row.data_realizacao)+'</p></div></div>'
+    +'<section class="section"><div class="wrap public-update-body">'+projectParagraphs(row.conteudo)
+    +updateGallery(photos,true)+'<div class="actions"><a class="button light" href="'+updatesIndex+'">Ver outras ações</a></div></div></section></article>';
+  }
   return projectHtml(req,updatePageTemplate({title:row.titulo,description:updateSummary(row),canonical:preview?null:canonical,content,article:row,photos,preview}),200,preview);
  }
  const rawPage=url.searchParams.get('pagina');

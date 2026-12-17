@@ -118,7 +118,7 @@ async function projectMediaResponse(req,env,path) {
 
 function projectCards(items) {
  if(!items.length)return '<div class="empty">Novos projetos serão divulgados por aqui. Conheça nossas frentes de atuação e acompanhe as novidades do Instituto.</div>';
- return '<div class="grid">'+items.map((p,i)=>'<article class="card project-card" data-status="'+p.situacao+'"><div class="project-art project-photo"><img src="'+projectEscape(p.capa)+'" alt="'+projectEscape(p.capa_alt)+'" width="1200" height="800" loading="lazy"><span class="project-index">'+String(i+1).padStart(2,'0')+'</span></div><div class="project-body"><span class="status" data-state="'+p.situacao+'">'+PROJECT_STATES[p.situacao]+'</span><h3>'+projectEscape(p.titulo)+'</h3><p>'+projectEscape(p.resumo)+'</p><a class="text-link" href="'+projectHref(p.id)+'">Conheça o projeto <span aria-hidden="true">↗</span></a></div></article>').join('')+'</div>';
+ return '<div class="grid">'+items.map((p,i)=>'<article class="card project-card" data-status="'+p.situacao+'"><div class="project-art project-photo"><img src="'+projectEscape(p.capa)+'" alt="'+projectEscape(p.capa_alt)+'" width="1200" height="800" loading="lazy"><span class="project-index">'+String(i+1).padStart(2,'0')+'</span></div><div class="project-body"><span class="status" data-state="'+p.situacao+'">'+PROJECT_STATES[p.situacao]+'</span><h3>'+projectEscape(p.titulo)+'</h3><p>'+projectEscape(p.resumo)+'</p><a class="text-link" href="'+(p.id===NEWS_PROJECT?newsIndex:projectHref(p.id))+'">'+(p.id===NEWS_PROJECT?'Ler as notícias':'Conheça o projeto')+' <span aria-hidden="true">↗</span></a></div></article>').join('')+'</div>';
 }
 const projectParagraphs = value => String(value||'').split(/\n\s*\n/).filter(v=>v.trim()).map(v=>'<p>'+projectEscape(v).replace(/\n/g,'<br>')+'</p>').join('');
 // One item per line, with or without a leading dash, and no blank lines between items.
@@ -140,6 +140,7 @@ async function publicProjectPage(req,env,url) {
  await ensurePublicProjects(env);
  if(detail){
   const id=detail[1],preview=url.searchParams.get('preview')==='1'&&admin(req);
+  if(id===NEWS_PROJECT&&!preview)return Response.redirect(url.origin+newsIndex,301);
   const row=PROJECT_ID.test(id)?await env.DB.prepare(projectSelect(env)+' WHERE p.id=?'+(preview?'':' AND publicada=1')).bind(id).first():null;
   let html=projectAssetText('/projeto-1.html');
   if(!row){html=html.replace(/<title>[\s\S]*?<\/title>/,'<title>Projeto não disponível | Instituto Mais Amor</title>').replace(/<main\b[^>]*>[\s\S]*?<\/main>/,'<main id="conteudo" tabindex="-1"><section class="section"><div class="wrap"><h1>Projeto não disponível</h1><p>Este projeto não está publicado. Explore os projetos disponíveis do Instituto.</p><a class="button" href="/projetos.html">Conhecer os projetos ↗</a></div></section></main>');return projectHtml(req,html,404);}
@@ -147,7 +148,7 @@ async function publicProjectPage(req,env,url) {
   const pageUrl=projectEscape(url.origin+projectHref(p.id)),shareImage=p.capa?projectEscape(url.origin+p.capa):projectEscape(url.origin+'/assets/compartilhar-instituto.jpg'),shareAlt=p.capa?projectEscape(p.capa_alt||p.titulo):'Crianças sorrindo com a camiseta do Instituto Mais Amor';html=html.replace('</head>',()=>'<link rel="canonical" href="'+pageUrl+'"><meta property="og:url" content="'+pageUrl+'"><meta property="og:site_name" content="Instituto Mais Amor"><meta property="og:locale" content="pt_BR"><meta property="og:image" content="'+shareImage+'"><meta property="og:image:alt" content="'+shareAlt+'"><meta name="twitter:card" content="summary_large_image"></head>');return projectHtml(req,html,200,preview);
  }
  const rows=(await env.DB.prepare(projectSelect(env)+' WHERE publicada=1 ORDER BY ordem,criado_em,id').all()).results.map(projectRow);
- if(isSitemap){let xml=projectAssetText('/sitemap.xml').replace(/<url>\s*<loc>[^<]*\/(?:projeto-[^<]*|(?:admin|transparencia)(?:\.html)?)<\/loc>[\s\S]*?<\/url>/g,'');xml=xml.replace('</urlset>',rows.map(p=>'<url><loc>'+projectEscape(url.origin+projectHref(p.id))+'</loc><lastmod>'+p.atualizado_em.slice(0,10)+'</lastmod></url>').join('')+await publicUpdateSitemap(env,url.origin)+'</urlset>');return new Response(req.method==='HEAD'?null:xml,{headers:{...safeHeaders,'Content-Type':'application/xml; charset=utf-8'}});}
+ if(isSitemap){let xml=projectAssetText('/sitemap.xml').replace(/<url>\s*<loc>[^<]*\/(?:projeto-[^<]*|(?:admin|transparencia)(?:\.html)?)<\/loc>[\s\S]*?<\/url>/g,'');xml=xml.replace('</urlset>',rows.map(p=>'<url><loc>'+projectEscape(url.origin+(p.id===NEWS_PROJECT?newsIndex:projectHref(p.id)))+'</loc><lastmod>'+p.atualizado_em.slice(0,10)+'</lastmod></url>').join('')+await publicUpdateSitemap(env,url.origin)+'</urlset>');return new Response(req.method==='HEAD'?null:xml,{headers:{...safeHeaders,'Content-Type':'application/xml; charset=utf-8'}});}
  let html=projectAssetText(isHome?'/index.html':'/projetos.html');
  const items=isHome?rows.filter(p=>p.destaque).slice(0,3):rows;
  const updatesLink='<p class="public-updates-link"><a class="text-link" href="'+updatesIndex+'">Ver ações e novidades <span aria-hidden="true">↗</span></a></p>';
