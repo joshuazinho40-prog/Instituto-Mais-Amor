@@ -7,6 +7,8 @@ const PROJECT_ID = /^(?:[1-9]\d{0,8}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9
 const PROJECT_MEDIA = /^\/midia\/projetos\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/;
 const projectEscape = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const projectHref = id => '/projeto-'+id+'.html';
+// Mais Amor News: o cartão leva direto às notícias publicadas.
+const NEWS_PROJECT_ID = '2', newsHref = '/acoes.html?projeto=2';
 const defaultCoverCredits = new Set(['Imagem ilustrativa. Não representa uma atividade realizada pelo Instituto.','Ilustração institucional']);
 const projectRow = ({objetivos_relacionais,...row}) => ({...row,objetivos:JSON.parse(objetivos_relacionais??row.objetivos),publicada:!!row.publicada,destaque:!!row.destaque,
  capa_alt:row.capa_alt.replace(/^Imagem ilustrativa do projeto /,'Capa do projeto '),
@@ -118,7 +120,7 @@ async function projectMediaResponse(req,env,path) {
 
 function projectCards(items) {
  if(!items.length)return '<div class="empty">Novos projetos serão divulgados por aqui. Conheça nossas frentes de atuação e acompanhe as novidades do Instituto.</div>';
- return '<div class="grid">'+items.map((p,i)=>'<article class="card project-card" data-status="'+p.situacao+'"><div class="project-art project-photo"><img src="'+projectEscape(p.capa)+'" alt="'+projectEscape(p.capa_alt)+'" width="1200" height="800" loading="lazy"><span class="project-index">'+String(i+1).padStart(2,'0')+'</span></div><div class="project-body"><span class="status" data-state="'+p.situacao+'">'+PROJECT_STATES[p.situacao]+'</span><h3>'+projectEscape(p.titulo)+'</h3><p>'+projectEscape(p.resumo)+'</p><a class="text-link" href="'+projectHref(p.id)+'">Conheça o projeto <span aria-hidden="true">↗</span></a></div></article>').join('')+'</div>';
+ return '<div class="grid">'+items.map((p,i)=>'<article class="card project-card" data-status="'+p.situacao+'"><div class="project-art project-photo"><img src="'+projectEscape(p.capa)+'" alt="'+projectEscape(p.capa_alt)+'" width="1200" height="800" loading="lazy"><span class="project-index">'+String(i+1).padStart(2,'0')+'</span></div><div class="project-body"><span class="status" data-state="'+p.situacao+'">'+PROJECT_STATES[p.situacao]+'</span><h3>'+projectEscape(p.titulo)+'</h3><p>'+projectEscape(p.resumo)+'</p><a class="text-link" href="'+(p.id===NEWS_PROJECT_ID?newsHref:projectHref(p.id))+'">'+(p.id===NEWS_PROJECT_ID?'Ler as notícias':'Conheça o projeto')+' <span aria-hidden="true">↗</span></a></div></article>').join('')+'</div>';
 }
 const projectParagraphs = value => String(value||'').split(/\n\s*\n/).filter(v=>v.trim()).map(v=>'<p>'+projectEscape(v).replace(/\n/g,'<br>')+'</p>').join('');
 // One item per line, with or without a leading dash, and no blank lines between items.
@@ -150,7 +152,7 @@ async function publicProjectPage(req,env,url) {
  if(isSitemap){let xml=projectAssetText('/sitemap.xml').replace(/<url>\s*<loc>[^<]*\/(?:projeto-[^<]*|(?:admin|transparencia)(?:\.html)?)<\/loc>[\s\S]*?<\/url>/g,'');xml=xml.replace('</urlset>',rows.map(p=>'<url><loc>'+projectEscape(url.origin+projectHref(p.id))+'</loc><lastmod>'+p.atualizado_em.slice(0,10)+'</lastmod></url>').join('')+await publicUpdateSitemap(env,url.origin)+'</urlset>');return new Response(req.method==='HEAD'?null:xml,{headers:{...safeHeaders,'Content-Type':'application/xml; charset=utf-8'}});}
  let html=projectAssetText(isHome?'/index.html':'/projetos.html');
  const items=isHome?rows.filter(p=>p.destaque).slice(0,3):rows;
- const updatesLink='<p class="public-updates-link"><a class="text-link" href="'+updatesIndex+'">Ver ações e novidades <span aria-hidden="true">↗</span></a></p>';
+ const updatesLink='<p class="public-updates-link"><a class="text-link" href="'+updatesIndex+'">Ver todas as notícias e novidades <span aria-hidden="true">↗</span></a></p>';
  html=html.replace(/<!--PUBLIC_PROJECTS_START-->[\s\S]*?<!--PUBLIC_PROJECTS_END-->/,()=>projectCards(items)+updatesLink);
  if(isList){html=html.replace(/(<p id="filter-result"[^>]*>)[\s\S]*?(<\/p>)/,()=>'<p id="filter-result" role="status">'+rows.length+' projeto'+(rows.length===1?'':'s')+' publicado'+(rows.length===1?'':'s')+'</p>');}
  return projectHtml(req,html);

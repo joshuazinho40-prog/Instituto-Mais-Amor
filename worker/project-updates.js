@@ -356,12 +356,13 @@ async function publicUpdatesPage(req,env,url){
   +(typeCount('aula')?'<div role="navigation" class="pst-filter" aria-label="Tipo de postagem">'+chip(withProject,'Tudo',!tipoParam)+chip({...withProject,tipo:'relato'},'Relatos',tipoParam==='relato',typeCount('relato'))+chip({...withProject,tipo:'aula'},'Aulas',tipoParam==='aula',typeCount('aula'))+'</div>':'')
   +(projects.length>1?'<div role="navigation" class="pst-filter" aria-label="Projeto">'+chip(tipoParam?{tipo:tipoParam}:{},'Todos os projetos',!projectParam)+projects.map(p=>chip({...(tipoParam?{tipo:tipoParam}:{}),projeto:p.id},p.titulo,projectParam===String(p.id))).join('')+'</div>':'')
   +'</div>':'';
- const title='Ações e novidades',description='Acompanhe as atividades, entregas, aulas e iniciativas realizadas pelo Instituto Mais Amor.';
+ const news=projectParam===NEWS_PROJECT_ID&&!tipoParam,newsProject=news?await env.DB.prepare('SELECT titulo FROM projetos_publicos WHERE id=? AND publicada=1').bind(NEWS_PROJECT_ID).first():null;
+ const title=newsProject?newsProject.titulo:'Ações e novidades',description=newsProject?'As notícias do Instituto Mais Amor, publicadas pela equipe.':'Acompanhe as atividades, entregas, aulas e iniciativas realizadas pelo Instituto Mais Amor.';
  const cards=rows.map(row=>updateCard(row,{showProject:true,heading:'h2'})).join('');
- const content='<div class="page-intro pst-index-hero"><div class="wrap"><div role="navigation" class="breadcrumb" aria-label="Você está aqui"><a href="/">Início</a></div><h1>'+title
+ const content='<div class="page-intro pst-index-hero"><div class="wrap"><div role="navigation" class="breadcrumb" aria-label="Você está aqui"><a href="/">Início</a>'+(newsProject?' / <a href="/projetos.html">Projetos</a>':'')+'</div><h1>'+E(title)
   +'</h1><p>'+description+'</p></div></div><section class="section pst-section"><div class="wrap">'+filters
-  +(cards?'<div class="pst-grid project-updates-list">'+cards+'</div>':'<div class="pst-empty"><span class="pst-empty-mark">'+UPDATE_ICON.photos+'</span><p><strong>'+(tipoParam||projectParam?'Nenhuma postagem com este filtro.':'Os próximos relatos serão publicados aqui.')+'</strong></p>'+(tipoParam||projectParam?'<p><a href="'+updatesIndex+'">Ver todas as postagens</a></p>':'<p>Acompanhe também os <a href="/projetos.html">projetos do Instituto</a>.</p>')+'</div>')
+  +(cards?'<div class="pst-grid project-updates-list">'+cards+'</div>':'<div class="pst-empty"><span class="pst-empty-mark">'+UPDATE_ICON.photos+'</span><p><strong>'+(newsProject?'As primeiras notícias do Instituto serão publicadas aqui.':tipoParam||projectParam?'Nenhuma postagem com este filtro.':'Os próximos relatos serão publicados aqui.')+'</strong></p>'+(newsProject?'<p>Enquanto isso, conheça os <a href="/projetos.html">projetos do Instituto</a>.</p>':tipoParam||projectParam?'<p><a href="'+updatesIndex+'">Ver todas as postagens</a></p>':'<p>Acompanhe também os <a href="/projetos.html">projetos do Instituto</a>.</p>')+'</div>')
   +updatePager({page,pages,href,label:'Páginas de ações'})+'</div></section>';
- const canonical=url.origin+(tipoParam||projectParam?updatesIndex:href(page));
+ const canonical=url.origin+(newsProject?href(page):tipoParam||projectParam?updatesIndex:href(page));
  return projectHtml(req,updatePageTemplate({title:title+(page>1?' · Página '+page:''),description,canonical,content}));
 }
