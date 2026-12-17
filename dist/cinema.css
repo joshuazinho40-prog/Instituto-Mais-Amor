@@ -272,6 +272,8 @@ html:has(.ima-blue-site) { background: #0A3291; }
   cursor: pointer;
 }
 .cine-pause:hover { background: #FFFFFF; }
+/* Espaço no fim do rodapé para o botão não cobrir o texto nem o link "Área da equipe". */
+.cine-on .footer { padding-bottom: 72px; }
 .cine-paused .cine-stage *, .cine-paused .cine-stage,
 .cine-paused .home-hero-visual img, .cine-paused .portal-hero::after { animation-play-state: paused !important; }
 .cine-paused .cine-dust { display: none; }
@@ -294,7 +296,6 @@ html:has(.ima-blue-site) { background: #0A3291; }
   /* No celular o botão fica só com o ícone, para não cobrir o texto do rodapé. */
   .cine-pause { left: 10px; bottom: 10px; width: 40px; height: 40px; padding: 0; font-size: .8rem; display: grid; place-items: center; }
   .cine-pause .cine-pause-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .cine-on .footer { padding-bottom: 72px; }
   .cine-glow { --s: 90vmax; }
 }
 
