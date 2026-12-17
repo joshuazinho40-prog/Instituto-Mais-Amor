@@ -136,13 +136,13 @@ function updateSummary(row){
  return summary.length<=160?summary:summary.slice(0,157).replace(/\s+\S*$/,'')+'…';
 }
 
-function updateGallery(photos,featured=false){
+function updateGallery(photos,featured=false,plain=false){
  if(!photos.length)return '';
  const E=projectEscape;
  const figures=photos.map((photo,index)=>{
   const loading=featured&&index===0?'fetchpriority="high"':'loading="lazy"';
-  return '<figure><a href="'+E(photo.caminho)+'" target="_blank" rel="noopener" aria-label="Ampliar foto: '+E(photo.descricao)+'">'
-   +'<img src="'+E(photo.caminho)+'" alt="'+E(photo.descricao)+'" '+loading+' width="1200" height="800"></a>'
+  const img='<img src="'+E(photo.caminho)+'" alt="'+E(photo.descricao)+'" '+loading+' width="1200" height="800">';
+  return '<figure>'+(plain?img:'<a href="'+E(photo.caminho)+'" target="_blank" rel="noopener" aria-label="Ampliar foto: '+E(photo.descricao)+'">'+img+'</a>')
    +(photo.legenda?'<figcaption>'+E(photo.legenda)+'</figcaption>':'')+'</figure>';
  });
  return '<div class="project-update-gallery'+(featured?' public-update-gallery':'')+'">'+figures.join('')+'</div>';
@@ -209,16 +209,18 @@ async function publicUpdatesPage(req,env,url){
   const photos=preview||row.fotos_autorizadas?await updatePhotos(env,row.id):[];
   const related=row.projeto_titulo?'<a href="'+projectHref(row.projeto_publico_id)+(preview?'?preview=1':'')+'">'+E(row.projeto_titulo)+'</a>':'Instituto Mais Amor';
   const isNews=row.projeto_publico_id===NEWS_PROJECT;
-  let content;
+  let content,sharePhotos=photos;
   if(isNews){
    // Mais Amor News: a página do post segue o formato de blog.
-   const project=await newsProject(env),cover=!photos.length&&project?.capa?'<figure class="news-post-cover"><img src="'+E(project.capa)+'" alt="'+E(project.capa_alt||project.titulo)+'" width="1200" height="800" fetchpriority="high"></figure>':'';
+   const project=await newsProject(env);
+   if(!photos.length&&project?.capa)sharePhotos=[{caminho:project.capa,descricao:project.capa_alt||project.titulo}];
+   const cover=!photos.length&&project?.capa?'<figure class="news-post-cover"><img src="'+E(project.capa)+'" alt="'+E(project.capa_alt||project.titulo)+'" width="1200" height="800" fetchpriority="high"></figure>':'';
    content=(preview?'<div class="project-preview-banner" role="status">Prévia administrativa</div>':'')
     +'<article class="news-post"><div class="page-intro"><div class="wrap"><nav class="breadcrumb" aria-label="Você está aqui">'
     +'<a href="/">Início</a> / <a href="'+newsIndex+'">Mais Amor News</a></nav><div class="eyebrow">MAIS AMOR NEWS</div><h1>'+E(row.titulo)+'</h1>'
     +'<p>'+E(row.resumo)+'</p><p class="public-update-byline">Publicado em '+updateDateMarkup(row.data_realizacao)+'</p></div></div>'
     +'<section class="section"><div class="wrap public-update-body news-post-body">'+cover+projectParagraphs(row.conteudo)
-    +updateGallery(photos,true)+'<div class="actions"><a class="button light" href="'+newsIndex+'">Ver outras notícias</a></div></div></section></article>';
+    +updateGallery(photos,true,true)+'<div class="actions"><a class="button light" href="'+newsIndex+'">Ver outras notícias</a></div></div></section></article>';
   }else{
    content=(preview?'<div class="project-preview-banner" role="status">Prévia administrativa</div>':'')
     +'<article><div class="page-intro"><div class="wrap"><nav class="breadcrumb" aria-label="Você está aqui">'
@@ -228,7 +230,7 @@ async function publicUpdatesPage(req,env,url){
     +'<section class="section"><div class="wrap public-update-body">'+projectParagraphs(row.conteudo)
     +updateGallery(photos,true)+'<div class="actions"><a class="button light" href="'+updatesIndex+'">Ver outras ações</a></div></div></section></article>';
   }
-  return projectHtml(req,updatePageTemplate({title:row.titulo,description:updateSummary(row),canonical:preview?null:canonical,content,article:row,photos,preview}),200,preview);
+  return projectHtml(req,updatePageTemplate({title:row.titulo,description:updateSummary(row),canonical:preview?null:canonical,content,article:row,photos:sharePhotos,preview}),200,preview);
  }
  const rawPage=url.searchParams.get('pagina');
  if(rawPage!==null&&!/^[1-9][0-9]{0,5}$/.test(rawPage))return missing();
