@@ -25,7 +25,7 @@ function visitPath(raw){
  if(path==='/index.html'||path==='/index')path='/';
  if(path!=='/'&&!/^\/[a-z0-9-]{1,140}(\.html)?$/.test(path))return '';
  if(path!=='/'&&!path.endsWith('.html'))path+='.html';
- if(path==='/'||/^\/(projeto-\d{1,6}|acoes)\.html$/.test(path)||/^\/acao-[a-z0-9-]+-[a-f0-9-]{36}\.html$/.test(path))return path;
+ if(path==='/'||/^\/(projeto-\d{1,6}|acoes|noticias)\.html$/.test(path)||/^\/acao-[a-z0-9-]+-[a-f0-9-]{36}\.html$/.test(path))return path;
  if(/^\/(admin|admin-pedidos|entrar|equipe|404)/.test(path))return '';
  return assets[path]?.type?.startsWith('text/html')?path:'';
 }
@@ -61,6 +61,7 @@ async function visitTitle(env,path){
  const project=/^\/projeto-(\d+)\.html$/.exec(path);
  if(project){const row=await env.DB.prepare('SELECT titulo FROM projetos_publicos WHERE id=?').bind(project[1]).first();if(row)return 'Projeto: '+row.titulo;}
  if(path==='/acoes.html')return 'Ações e novidades';
+ if(path==='/noticias.html')return 'Notícias (Mais Amor News)';
  try{const title=/<title>([^<|]+)/.exec(projectAssetText(path))?.[1]?.trim();if(title)return title;}catch{}
  return path;
 }

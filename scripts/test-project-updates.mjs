@@ -53,6 +53,15 @@ assert.equal((await call(published.url,'HEAD')).headers.get('X-Robots-Tag'),'all
 assert.ok((await readText('/acoes.html')).includes(published.url));
 assert.ok((await readText('/sitemap.xml')).includes(origin+published.url));
 assert.ok((await readText('/')).includes('href="/acoes.html"'));
+{const news=(await data(await call('/api/admin/atualizacoes','POST',{titulo:'Notícia fictícia de teste',resumo:'Resumo fictício.',conteudo:'Texto fictício.',data_realizacao:body.data_realizacao,projeto_publico_id:'2',publicada:true,fotos_autorizadas:false,fotos:[]},owner))).item;
+const newsPage=await readText('/noticias.html');assert.ok(newsPage.includes(news.url));assert.ok(!newsPage.includes(published.url));assert.ok(newsPage.includes('<h1>'+db.prepare("SELECT titulo FROM projetos_publicos WHERE id='2'").get().titulo+'</h1>'));assert.ok(newsPage.includes('<link rel="canonical" href="'+origin+'/noticias.html">'));
+const actionsPage=await readText('/acoes.html');assert.ok(!actionsPage.includes(news.url));assert.ok(actionsPage.includes(published.url));
+const old=await call('/acoes.html?projeto=2');assert.equal(old.status,301);assert.equal(old.headers.get('Location'),origin+'/noticias.html');
+assert.equal((await call('/noticias.html?projeto=1')).status,404);
+const newsArticle=await readText(news.url);assert.ok(newsArticle.includes('<a href="/noticias.html">Notícias</a>'));assert.ok(newsArticle.includes('Ver todas as notícias'));
+const cards=await readText('/projetos.html');assert.ok(cards.includes('href="/noticias.html">Ler as notícias'));assert.ok(!cards.includes('href="/projeto-2.html"'));
+assert.ok((await readText('/sitemap.xml')).includes(origin+'/noticias.html'));
+db.prepare('DELETE FROM acoes WHERE id=?').run(news.id);}
 const imagePublic=await call(image.capa);assert.equal(imagePublic.status,200);assert.equal(imagePublic.headers.get('content-type'),'image/png');assert.deepEqual(Buffer.from(await imagePublic.arrayBuffer()),png);
 assert.equal((await call(image.capa,'HEAD')).status,200);assert.equal((await data(await call('/api/acoes'))).items.filter(a=>a.id===draft.id).length,1);
 const metrics=await data(await call('/api/admin/overview?periodo='+body.data_realizacao.slice(0,7),'GET',undefined,owner));assert.equal(metrics.acoes.find(a=>a.publicada===1).total,1);
