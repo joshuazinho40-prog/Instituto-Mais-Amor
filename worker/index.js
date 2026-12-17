@@ -6,6 +6,7 @@ import './operations.js';
 import './crm.js';
 import './team-access.js';
 import './settings.js';
+import './visits.js';
 import './public-projects.js';
 import './project-updates.js';
 import './intake.js';
@@ -31,6 +32,7 @@ async function handle(req,env){
  const crmPublic=await handleCrmPublic(req,env,p);if(crmPublic)return crmPublic;
  const operationalPublic=await handleOperationsPublic(req,env,p);if(operationalPublic)return operationalPublic;
  const settingsPublic=await handleSettingsPublic(req,env,p);if(settingsPublic)return settingsPublic;
+ const visitPublic=await handleVisitPublic(req,env,url);if(visitPublic)return visitPublic;
  const centerPublic=await publicCenter(req,env,p);if(centerPublic)return centerPublic;
  if(p==='/api/impacto'&&req.method==='GET')return json(await impactResults(env));
  if(p==='/api/transparencia/anual'&&req.method==='GET')return json(await impactYears(env));
@@ -43,6 +45,7 @@ async function handle(req,env){
   const crmAdmin=await handleCrmAdmin(req,env,p,url);if(crmAdmin)return crmAdmin;
   const operationalAdmin=await handleOperationsAdmin(req,env,p,url);if(operationalAdmin)return operationalAdmin;
   const settingsAdmin=await handleSettingsAdmin(req,env,p);if(settingsAdmin)return settingsAdmin;
+  const visitsAdmin=await handleVisitsAdmin(req,env,p,url);if(visitsAdmin)return visitsAdmin;
   const documentResponse=await privateDocumentResponse(req,env,p,url);if(documentResponse)return documentResponse;
   const projectApi=await projectAdminApi(req,env,p);if(projectApi)return projectApi;
   const projectUpdates=await handleProjectUpdates(req,env,p,url);if(projectUpdates)return projectUpdates;
@@ -166,4 +169,4 @@ async function handle(req,env){
  return new Response(req.method==='HEAD'?null:bytes,{headers:assetHeaders});
  }catch(e){if(e instanceof SyntaxError)return json({error:'Dados inválidos. Confira o formulário.'},400);return json({error:'Não foi possível concluir. Tente novamente.'},500);}
 }
-export default {fetch:handle};
+export default {fetch:async(req,env)=>{const response=await handle(req,env);try{return await publicSeoResponse(req,env,response);}catch{return response;}}};

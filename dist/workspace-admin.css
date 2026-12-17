@@ -114,3 +114,28 @@ body{font-size:1rem;background:#f3f6fc;color:#17294d}.admin-shell{grid-template-
  .update-material{grid-template-columns:1fr}
  .update-material .text-button{justify-self:start;min-height:36px}
 }
+/* Visitas do site */
+.visits-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px;padding:24px}
+.visits-head p{max-width:680px;margin-bottom:0}
+.visits-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+.visits-kpi{display:grid;gap:4px;padding:18px 20px}
+.visits-kpi span{font-weight:600;color:#536683;font-size:.9375rem}
+.visits-kpi strong{font-size:2rem;line-height:1.1;color:#17294d;font-variant-numeric:tabular-nums}
+.visits-kpi small{color:#536683}
+.visits-chart-panel{padding:20px 22px}
+.visits-chart-panel h3,.visits-grid h3{margin:0 0 14px;font-size:1.0625rem}
+.visits-chart{display:flex;align-items:flex-end;gap:2px;height:180px;padding-bottom:22px;position:relative}
+.visits-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.visits-col-bar{display:block;width:100%;max-width:28px;height:var(--h);background:#173ddb;border-radius:4px 4px 1px 1px}
+.visits-col:hover .visits-col-bar{background:#17294d}
+.visits-col small{position:absolute;bottom:-22px;font-size:.6875rem;color:#536683;white-space:nowrap}
+.visits-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+.visits-grid>.panel{padding:20px 22px}
+.visits-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.visits-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.visits-name{overflow-wrap:anywhere;color:#17294d}
+.visits-list strong{font-variant-numeric:tabular-nums;color:#17294d}
+.visits-bar{grid-column:1/-1;height:6px;border-radius:999px;background:linear-gradient(90deg,#173ddb var(--w),#e5ecff var(--w))}
+.visits-empty{color:#536683}
+.visits-tip{margin:14px 0 0;font-size:.875rem;color:#536683}
+.visits-tip code{background:#eef3ff;padding:1px 5px;border-radius:4px}

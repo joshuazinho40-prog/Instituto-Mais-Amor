@@ -82,6 +82,36 @@ assert.ok((await(await call('/projeto-1.html')).text()).includes('Página 1 de 3
 const selectedPage=await(await call('/projeto-1.html?acao='+published.id)).text();assert.ok(selectedPage.includes('id="acao-'+published.id+'"'));
 assert.ok((await readText('/acoes.html?pagina=2')).includes('Postagens mais recentes'));
 assert.equal((await call('/acoes.html?pagina=999')).status,404);
+// Visitas: só totais, sem cookies; robôs, outra origem, Não rastrear e páginas inexistentes não contam.
+{
+ const browser={'User-Agent':'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile Safari'};
+ const visit=(body,headers={})=>call('/api/visita','POST',body,{...browser,...headers});
+ assert.equal((await visit({p:'/',e:'pagina',r:'https://l.instagram.com/',u:''})).status,204);
+ await visit({p:'/projeto-1.html',e:'pagina',r:'',u:'whatsapp'});
+ await visit({p:published.url,e:'pagina',r:'https://www.google.com/',u:''});
+ await visit({p:published.url,e:'aula'});await visit({p:'/doar.html',e:'doar'});
+ await visit({p:'/',e:'pagina'},{'User-Agent':'Googlebot/2.1'});await visit({p:'/',e:'pagina'},{Origin:'https://outro.test'});
+ await visit({p:'/',e:'pagina'},{DNT:'1'});await visit({p:'/nao-existe.html',e:'pagina'});await visit({p:'/admin.html',e:'pagina'});await visit({p:'/',e:'hack'});
+ assert.equal(db.prepare("SELECT sum(total) AS n FROM visitas_diarias WHERE evento='pagina'").get().n,3);
+ assert.ok(!db.prepare('SELECT * FROM visitas_diarias').all().some(row=>JSON.stringify(row).match(/Mozilla|iPhone OS|\d+\.\d+\.\d+\.\d+/)));
+ assert.equal((await call('/api/admin/visitas','GET',undefined,other)).status,403);
+ const report=await data(await call('/api/admin/visitas?dias=7','GET',undefined,owner));
+ assert.equal(report.total,3);assert.equal(report.por_dia.length,7);
+ assert.deepEqual(report.origens.map(o=>o.origem).sort(),['Google','Instagram','WhatsApp']);
+ assert.ok(report.paginas.some(page=>page.titulo===body.titulo));assert.ok(report.paginas.some(page=>page.titulo==='Página inicial'));
+ assert.equal(report.acoes.find(a=>a.evento==='doar').total,1);assert.equal(report.dispositivos[0].dispositivo,'celular');
+ // Páginas públicas saem com endereço oficial e contador; prévias e painel não.
+ const home=await readText('/');assert.equal(home.match(/rel="canonical"/g).length,1);assert.ok(home.includes('src="/visitas.js"'));
+ const contact=await readText('/contato.html');assert.equal(contact.match(/rel="canonical"/g).length,1);assert.equal(contact.match(/property="og:image"/g).length,1);assert.equal(contact.match(/property="og:locale"/g).length,1);
+ assert.ok(!(await(await call(draft.preview_url,'GET',undefined,owner)).text()).includes('visitas.js'));
+ assert.ok(!(await(await call('/admin','GET',undefined,owner)).text()).includes('src="/visitas.js"'));
+ // Verificação do Google Search Console colada como linha inteira.
+ const contacts=(await data(await call('/api/admin/integracoes','GET',undefined,owner))).contatos;
+ const settings={email:contacts.email,whatsapp:contacts.whatsapp,instagram:contacts.instagram,address:contacts.address,hours:contacts.hours};
+ assert.equal((await call('/api/admin/integracoes','POST',{...settings,google_verificacao:'<meta name="google-site-verification" content="abc"/>'},owner)).status,400);
+ assert.equal((await call('/api/admin/integracoes','POST',{...settings,google_verificacao:'<meta name="google-site-verification" content="Ab12_cd-34EfGh56IjKl78MnOp" />'},owner)).status,200);
+ assert.ok((await readText('/')).includes('<meta name="google-site-verification" content="Ab12_cd-34EfGh56IjKl78MnOp">'));
+}
 // Aulas: só YouTube ou Vimeo, player sem cookies carregado no clique, materiais com https e filtro por tipo.
 {
  const lesson={...body,titulo:'Aula fictícia de teste',resumo:'Uma aula fictícia criada apenas no banco de teste.',fotos:[],publicada:true,tipo:'aula'};

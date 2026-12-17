@@ -111,6 +111,7 @@ CREATE TABLE impacto_parcerias (
  versao INTEGER NOT NULL DEFAULT 1,
  atualizado_em TEXT NOT NULL
 , logo TEXT);
+CREATE TABLE visitas_diarias (dia TEXT NOT NULL,caminho TEXT NOT NULL,origem TEXT NOT NULL DEFAULT '',evento TEXT NOT NULL,dispositivo TEXT NOT NULL,total INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(dia,caminho,origem,evento,dispositivo));
 ALTER TABLE "acoes" ADD FOREIGN KEY ("projeto_publico_id") REFERENCES projetos_publicos(id);
 ALTER TABLE "op_apoios" ADD FOREIGN KEY ("cadastro_id") REFERENCES cadastros(id);
 ALTER TABLE "op_apoios" ADD FOREIGN KEY ("familia_id") REFERENCES op_familias(id);
@@ -190,6 +191,7 @@ CREATE INDEX auditoria_registro_acao ON auditoria(registro_id,acao);
 CREATE UNIQUE INDEX op_apoios_formulario_geral ON op_apoios(cadastro_id) WHERE formulario_geral=1;
 CREATE INDEX op_calendario_data ON op_calendario(data_local,hora_local);
 CREATE INDEX impacto_parcerias_logo_publica ON impacto_parcerias(logo) WHERE publicada=1 AND logo IS NOT NULL;
+CREATE INDEX visitas_diarias_evento_dia ON visitas_diarias(evento,dia);
 CREATE FUNCTION json_valid(value text) RETURNS boolean LANGUAGE plpgsql IMMUTABLE SET search_path = pg_catalog AS $$ BEGIN PERFORM value::jsonb; RETURN value IS NOT NULL; EXCEPTION WHEN invalid_text_representation THEN RETURN false; END; $$;
 CREATE FUNCTION json_tree(value text) RETURNS TABLE(atom text) LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$ SELECT element #>> '{}' FROM jsonb_path_query(value::jsonb, 'strict $.**') AS element WHERE jsonb_typeof(element) NOT IN ('object','array','null'); $$;
 CREATE FUNCTION preservar_formulario() RETURNS trigger LANGUAGE plpgsql SET search_path = pg_catalog AS $$ BEGIN IF  (OLD.formulario_versao<>'' OR OLD.privacidade_versao NOT IN ('cadastro-administrativo-2026-11','crm-interno-2026-11'))
@@ -301,7 +303,8 @@ ALTER TABLE "equipe_acessos" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "voluntario_documentos" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "op_calendario" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "impacto_parcerias" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "visitas_diarias" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "cadastro_opcoes" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "projeto_objetivos" ENABLE ROW LEVEL SECURITY;
-COMMENT ON SCHEMA "instituto" IS 'ima:instalacao:67dc6e0ebfcc56924ca0436a7387d65b17237f04201d463370bcb28773e65e02:preparado';
+COMMENT ON SCHEMA "instituto" IS 'ima:instalacao:5c99c353d58d9e718de94e10d9f8d0f022b019f61812e817366da9d581387328:preparado';
 COMMIT;

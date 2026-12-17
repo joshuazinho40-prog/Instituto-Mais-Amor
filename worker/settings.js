@@ -56,6 +56,7 @@ async function readPublicSettings(env) {
   hours: stored.hours || '',
   pix: stored.pix_chave && stored.pix_nome && stored.pix_cidade ? {chave: stored.pix_chave, tipo: normalizePixKey(stored.pix_chave).tipo, nome: stored.pix_nome, cidade: stored.pix_cidade, copia_e_cola: pixPayload({chave: stored.pix_chave, nome: stored.pix_nome, cidade: stored.pix_cidade})} : null,
   cartao: stored.cartao_link && !normalizeCardLink(stored.cartao_link).error ? normalizeCardLink(stored.cartao_link) : null,
+  google_verificacao: stored.google_verificacao || '',
   atualizado_em: row?.atualizado_em || null,
  };
 }
@@ -73,6 +74,11 @@ async function handleSettingsAdmin(req,env,path){
   if(pixName.length>25||pixCity.length>15)return json({error:'O nome do recebedor pode ter até 25 letras e a cidade até 15.'},400);
   if(b.cartao_link!==undefined&&(typeof b.cartao_link!=='string'||b.cartao_link.length>300))return json({error:'Confira o link de pagamento com cartão.'},400);
   const card=normalizeCardLink(b.cartao_link);if(card.error)return json({error:card.error},400);clean.cartao_link=card.link;
+  // Aceita o código ou a linha inteira que o Google Search Console mostra.
+  if(b.google_verificacao!==undefined&&(typeof b.google_verificacao!=='string'||b.google_verificacao.length>300))return json({error:'Confira o código de verificação do Google.'},400);
+  const googleCode=String(b.google_verificacao||'').trim(),googleToken=(/content=["']([^"']+)["']/.exec(googleCode)?.[1]||googleCode).trim();
+  if(googleToken&&!/^[A-Za-z0-9_-]{20,100}$/.test(googleToken))return json({error:'Cole o código de verificação do Google Search Console (método Tag HTML).'},400);
+  clean.google_verificacao=googleToken;
   clean.pix_chave=pixKey.chave;clean.pix_nome=pixKey.chave?pixName:'';clean.pix_cidade=pixKey.chave?pixCity:'';
   if(clean.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean.email))return json({error:'Informe um e-mail válido.'},400);
   clean.whatsapp=clean.whatsapp.replace(/[\s()+-]/g,'');if(clean.whatsapp&&!/^\d{10,15}$/.test(clean.whatsapp))return json({error:'Informe o WhatsApp com país e DDD, somente números.'},400);

@@ -1,0 +1,20 @@
+<section id="visitas" class="view" hidden aria-label="Visitas do site">
+ <div class="panel visits-head"><div><h2>Quem está chegando ao site</h2><p>Totais por dia, sem cookies e sem dados pessoais. Quem ativou “Não rastrear” no navegador não é contado, então os números ficam um pouco abaixo do real.</p></div>
+  <label>Período<select id="visits-period"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option></select></label></div>
+ <p id="visits-status" role="status">Abra esta área para ver as visitas.</p>
+ <div id="visits-body" hidden>
+  <div class="visits-kpis">
+   <article class="panel visits-kpi"><span>Páginas vistas</span><strong id="visits-total">0</strong><small id="visits-compare"></small></article>
+   <article class="panel visits-kpi"><span>Cliques em Doar</span><strong id="visits-doar">0</strong><small>Botões de doação, Pix e cartão</small></article>
+   <article class="panel visits-kpi"><span>Cliques em Pedir acolhimento</span><strong id="visits-acolhimento">0</strong><small>Pessoas procurando ajuda</small></article>
+   <article class="panel visits-kpi"><span>Aulas assistidas</span><strong id="visits-aula">0</strong><small>Cliques em Assistir à aula</small></article>
+  </div>
+  <section class="panel visits-chart-panel" aria-labelledby="visits-chart-title"><h3 id="visits-chart-title">Páginas vistas por dia</h3><div id="visits-chart" class="visits-chart"></div></section>
+  <div class="visits-grid">
+   <section class="panel" aria-labelledby="visits-pages-title"><h3 id="visits-pages-title">Páginas mais vistas</h3><ol id="visits-pages" class="visits-list"></ol></section>
+   <section class="panel" aria-labelledby="visits-origins-title"><h3 id="visits-origins-title">De onde vêm as visitas</h3><ol id="visits-origins" class="visits-list"></ol><p class="visits-tip">Dica: ao divulgar um link, acrescente <code>?origem=instagram</code>, <code>?origem=whatsapp</code> ou <code>?origem=qrcode</code> no final para saber qual canal trouxe mais gente.</p></section>
+   <section class="panel" aria-labelledby="visits-actions-title"><h3 id="visits-actions-title">O que as pessoas fizeram</h3><ol id="visits-actions" class="visits-list"></ol></section>
+   <section class="panel" aria-labelledby="visits-devices-title"><h3 id="visits-devices-title">Aparelhos</h3><ol id="visits-devices" class="visits-list"></ol></section>
+  </div>
+ </div>
+</section>
