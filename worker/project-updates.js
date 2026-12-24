@@ -153,18 +153,19 @@ function updateCover(row,preview){
  if(video.thumb)return {src:video.thumb,alt:''};
  return null;
 }
-function updateCard(row,{preview=false,showProject=false,heading='h3'}={}){
- const E=projectEscape,tipo=row.tipo==='aula'?'aula':'relato',href=updateHref(row)+(preview?'?preview=1':''),cover=updateCover(row,preview);
+function updateCard(row,{preview=false,showProject=false,heading='h3',newsCover=null}={}){
+ // Mais Amor News: notícia com rótulo próprio, "Publicado em" e capa do News quando não tem foto.
+ const E=projectEscape,tipo=row.tipo==='aula'?'aula':'relato',href=updateHref(row)+(preview?'?preview=1':''),isNews=String(row.projeto_publico_id||'')===NEWS_PROJECT_ID&&tipo==='relato',cover=updateCover(row,preview)||(isNews&&newsCover?{src:newsCover,alt:''}:null);
  const media='<div class="pst-card-media'+(cover?'':' is-empty')+'">'
   +(cover?'<img src="'+E(cover.src)+'" alt="" loading="lazy" decoding="async" width="640" height="400">':'<span class="pst-card-mark">'+(tipo==='aula'?UPDATE_ICON.play:UPDATE_ICON.photos)+'</span>')
   +(tipo==='aula'&&cover?'<span class="pst-card-play">'+UPDATE_ICON.play+'</span>':'')+'</div>';
- const meta='<p class="pst-meta"><span class="pst-type" data-tipo="'+tipo+'">'+UPDATE_TYPES[tipo]+'</span>'+updateDateMarkup(row.data_realizacao)
+ const meta='<p class="pst-meta"><span class="pst-type" data-tipo="'+tipo+'">'+(isNews?'Notícia':UPDATE_TYPES[tipo])+'</span>'+(isNews?'<span>Publicado em '+updateDateMarkup(row.data_realizacao)+'</span>':updateDateMarkup(row.data_realizacao))
   +(preview?'<span class="status">'+(row.publicada?'Publicada':'Rascunho · somente na prévia')+'</span>':'')+'</p>';
  return '<article class="pst-card project-update" id="acao-'+row.id+'" data-tipo="'+tipo+'">'+media+'<div class="pst-card-body">'+meta
   +'<'+heading+'><a href="'+href+'">'+E(row.titulo)+'</a></'+heading+'>'
   +'<p class="pst-card-text">'+E(updateSummary(row))+'</p>'
   +(showProject&&row.projeto_titulo?'<p class="pst-card-project">'+E(row.projeto_titulo)+'</p>':'')
-  +'<span class="pst-card-cta" aria-hidden="true">'+(tipo==='aula'?'Assistir à aula':'Ler o relato')+UPDATE_ICON.arrow+'</span></div></article>';
+  +'<span class="pst-card-cta" aria-hidden="true">'+(tipo==='aula'?'Assistir à aula':isNews?'Ler a notícia':'Ler o relato')+UPDATE_ICON.arrow+'</span></div></article>';
 }
 const updateCardSelect='SELECT a.id,a.titulo,a.resumo,a.conteudo,a.data_realizacao,a.criado_em,a.publicada,a.fotos_autorizadas,a.tipo,a.video_url,a.projeto_publico_id,'
  +'(SELECT f.caminho FROM acoes_fotos f WHERE f.acao_id=a.id ORDER BY f.ordem,f.caminho LIMIT 1) AS foto_capa,'
@@ -322,7 +323,7 @@ async function publicUpdatesPage(req,env,url){
   const content=(preview?'<div class="project-preview-banner" role="status">Prévia administrativa · '+(row.publicada?'Postagem publicada':'Rascunho, visível somente à administração')+'</div>':'')
    +'<article class="pst-article" data-tipo="'+tipo+'"><header class="page-intro pst-hero"><div class="wrap">'
    +'<div role="navigation" class="breadcrumb" aria-label="Você está aqui"><a href="/">Início</a> / '+(isNewsPost?'<a href="'+newsIndex+'">Notícias</a>':projectLink?'<a href="/projetos.html">Projetos</a> / '+projectLink:'<a href="'+updatesIndex+'">Ações e novidades</a>')+'</div>'
-   +'<p class="pst-meta"><span class="pst-type" data-tipo="'+tipo+'">'+UPDATE_TYPES[tipo]+'</span>'+(projectLink?'<span class="pst-meta-project">'+projectLink+'</span>':'')+'</p>'
+   +'<p class="pst-meta"><span class="pst-type" data-tipo="'+tipo+'">'+(isNewsPost&&tipo==='relato'?'Notícia':UPDATE_TYPES[tipo])+'</span>'+(projectLink?'<span class="pst-meta-project">'+projectLink+'</span>':'')+'</p>'
    +'<h1>'+E(row.titulo)+'</h1>'
    +(row.resumo?'<p class="pst-lead">'+E(row.resumo)+'</p>':'')
    +'<ul class="pst-facts">'+facts.map(([icon,text])=>'<li>'+UPDATE_ICON[icon]+'<span>'+(icon==='calendar'?text.replace(updateLongDate(row.data_realizacao),updateDateMarkup(row.data_realizacao)):E(text))+'</span></li>').join('')+'</ul>'
@@ -337,7 +338,10 @@ async function publicUpdatesPage(req,env,url){
    +(preview?'':'<div role="navigation" class="pst-neighbors" aria-label="Outras postagens'+(row.projeto_titulo?' do projeto':'')+'">'+neighbor(newer,'Postagem mais recente','is-newer')+neighbor(older,'Postagem anterior','is-older')+'</div>')
    +'<p class="pst-back"><a href="'+(isNewsPost?newsIndex:updatesIndex)+'">'+UPDATE_ICON.back+(isNewsPost?'Ver todas as notícias':'Ver todas as ações e novidades')+'</a></p>'
    +'</div></div></article>';
-  return projectHtml(req,updatePageTemplate({title:row.titulo,description:updateSummary(row),canonical:preview?null:canonical,content,article:row,photos,preview,extraHead:'<script type="module" src="/postagem.js"></script>'}),200,preview);
+  // Notícia sem foto: a capa do Mais Amor News aparece quando o link é compartilhado.
+  const newsShare=isNewsPost&&!photos.length?await env.DB.prepare('SELECT capa,capa_alt FROM projetos_publicos WHERE id=?').bind(NEWS_PROJECT_ID).first():null;
+  const sharePhotos=newsShare?.capa?[{caminho:newsShare.capa,descricao:newsShare.capa_alt||row.titulo}]:photos;
+  return projectHtml(req,updatePageTemplate({title:row.titulo,description:updateSummary(row),canonical:preview?null:canonical,content,article:row,photos:sharePhotos,preview,extraHead:'<script type="module" src="/postagem.js"></script>'}),200,preview);
  }
  const isNews=path===newsIndex,base=isNews?newsIndex:updatesIndex;
  if(!isNews&&url.searchParams.get('projeto')===NEWS_PROJECT_ID)return Response.redirect(url.origin+newsIndex,301);
@@ -362,9 +366,9 @@ async function publicUpdatesPage(req,env,url){
   +(typeCount('aula')?'<div role="navigation" class="pst-filter" aria-label="Tipo de postagem">'+chip(withProject,'Tudo',!tipoParam)+chip({...withProject,tipo:'relato'},'Relatos',tipoParam==='relato',typeCount('relato'))+chip({...withProject,tipo:'aula'},'Aulas',tipoParam==='aula',typeCount('aula'))+'</div>':'')
   +(!isNews&&projects.length>1?'<div role="navigation" class="pst-filter" aria-label="Projeto">'+chip(tipoParam?{tipo:tipoParam}:{},'Todos os projetos',!projectParam)+projects.map(p=>chip({...(tipoParam?{tipo:tipoParam}:{}),projeto:p.id},p.titulo,projectParam===String(p.id))).join('')+'</div>':'')
   +'</div>':'';
- const newsProject=isNews?await env.DB.prepare('SELECT titulo FROM projetos_publicos WHERE id=? AND publicada=1').bind(NEWS_PROJECT_ID).first():null;
+ const newsProject=isNews?await env.DB.prepare('SELECT titulo,capa FROM projetos_publicos WHERE id=? AND publicada=1').bind(NEWS_PROJECT_ID).first():null;
  const title=isNews?(newsProject?.titulo||'Notícias'):'Ações e novidades',description=isNews?'As notícias do Instituto Mais Amor, publicadas pela equipe.':'Acompanhe as atividades, entregas, aulas e iniciativas realizadas pelo Instituto Mais Amor.';
- const cards=rows.map(row=>updateCard(row,{showProject:!isNews,heading:'h2'})).join('');
+ const cards=rows.map(row=>updateCard(row,{showProject:!isNews,heading:'h2',newsCover:isNews?newsProject?.capa:null})).join('');
  const content='<div class="page-intro pst-index-hero"><div class="wrap"><div role="navigation" class="breadcrumb" aria-label="Você está aqui"><a href="/">Início</a></div><h1>'+E(title)
   +'</h1><p>'+description+'</p></div></div><section class="section pst-section"><div class="wrap">'+filters
   +(cards?'<div class="pst-grid project-updates-list">'+cards+'</div>':'<div class="pst-empty"><span class="pst-empty-mark">'+UPDATE_ICON.photos+'</span><p><strong>'+(isNews&&!tipoParam?'As primeiras notícias do Instituto serão publicadas aqui.':tipoParam||projectParam?'Nenhuma postagem com este filtro.':'Os próximos relatos serão publicados aqui.')+'</strong></p>'+(isNews&&!tipoParam?'<p>Enquanto isso, conheça os <a href="/projetos.html">projetos do Instituto</a>.</p>':tipoParam||projectParam?'<p><a href="'+base+'">Ver todas as postagens</a></p>':'<p>Acompanhe também os <a href="/projetos.html">projetos do Instituto</a>.</p>')+'</div>')
