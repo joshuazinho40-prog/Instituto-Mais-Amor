@@ -54,7 +54,8 @@ assert.ok((await readText('/acoes.html')).includes(published.url));
 assert.ok((await readText('/sitemap.xml')).includes(origin+published.url));
 assert.ok((await readText('/')).includes('href="/acoes.html"'));
 {const news=(await data(await call('/api/admin/atualizacoes','POST',{titulo:'Notícia fictícia de teste',resumo:'Resumo fictício.',conteudo:'Texto fictício.',data_realizacao:body.data_realizacao,projeto_publico_id:'2',publicada:true,fotos_autorizadas:false,fotos:[]},owner))).item;
-const newsPage=await readText('/noticias.html');assert.ok(newsPage.includes(news.url));assert.ok(!newsPage.includes(published.url));assert.ok(newsPage.includes('<h1>'+db.prepare("SELECT titulo FROM projetos_publicos WHERE id='2'").get().titulo+'</h1>'));assert.ok(newsPage.includes('<link rel="canonical" href="'+origin+'/noticias.html">'));
+const newsPage=await readText('/noticias.html');assert.ok(newsPage.includes(news.url));assert.ok(newsPage.includes(published.url)); // ações do Instituto também são notícia
+assert.ok(newsPage.includes('<h1>'+db.prepare("SELECT titulo FROM projetos_publicos WHERE id='2'").get().titulo+'</h1>'));assert.ok(newsPage.includes('<link rel="canonical" href="'+origin+'/noticias.html">'));
 const actionsPage=await readText('/acoes.html');assert.ok(!actionsPage.includes(news.url));assert.ok(actionsPage.includes(published.url));
 const old=await call('/acoes.html?projeto=2');assert.equal(old.status,301);assert.equal(old.headers.get('Location'),origin+'/noticias.html');
 assert.equal((await call('/noticias.html?projeto=1')).status,404);
