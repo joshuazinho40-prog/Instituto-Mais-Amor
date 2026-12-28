@@ -213,6 +213,9 @@ const updatesIndex = '/acoes.html', newsIndex = '/noticias.html';
 // Ações e novidades não mostra as notícias: elas ficam em /noticias.html.
 const notNews = " AND (a.projeto_publico_id IS NULL OR a.projeto_publico_id<>'"+NEWS_PROJECT_ID+"')";
 
+// Mais Amor News reúne as notícias do News e os relatos das ações do próprio Instituto.
+const inNews = " AND (a.projeto_publico_id='"+NEWS_PROJECT_ID+"' OR a.tipo='relato')";
+
 function updateGallery(photos,title){
  if(!photos.length)return '';
  const E=projectEscape;
@@ -346,13 +349,13 @@ async function publicUpdatesPage(req,env,url){
  const isNews=path===newsIndex,base=isNews?newsIndex:updatesIndex;
  if(!isNews&&url.searchParams.get('projeto')===NEWS_PROJECT_ID)return Response.redirect(url.origin+newsIndex,301);
  if(isNews&&url.searchParams.has('projeto'))return missing();
- const rawPage=url.searchParams.get('pagina'),tipoParam=url.searchParams.get('tipo')||'',projectParam=isNews?NEWS_PROJECT_ID:url.searchParams.get('projeto')||'';
+ const rawPage=url.searchParams.get('pagina'),tipoParam=url.searchParams.get('tipo')||'',projectParam=isNews?'':url.searchParams.get('projeto')||'';
  if(rawPage!==null&&!/^[1-9][0-9]{0,5}$/.test(rawPage))return missing();
  if(tipoParam&&!Object.hasOwn(UPDATE_TYPES,tipoParam)||projectParam&&!PROJECT_ID.test(projectParam))return missing();
  const filterQuery=extra=>{const q=new URLSearchParams();if(tipoParam)q.set('tipo',tipoParam);for(const [k,v] of Object.entries(extra))if(v)q.set(k,v);if(!isNews&&projectParam)q.set('projeto',projectParam);const s=q.toString();return base+(s?'?'+s:'');};
  const page=Number(rawPage||1),href=number=>filterQuery({pagina:number>1?String(number):''});
  if(rawPage==='1')return Response.redirect(url.origin+href(1),301);
- const scope=isNews?'':notNews,where=publicUpdateVisible+scope+(tipoParam?' AND a.tipo=?':'')+(projectParam?' AND a.projeto_publico_id=?':''),args=[...(tipoParam?[tipoParam]:[]),...(projectParam?[projectParam]:[])];
+ const scope=isNews?inNews:notNews,where=publicUpdateVisible+scope+(tipoParam?' AND a.tipo=?':'')+(projectParam?' AND a.projeto_publico_id=?':''),args=[...(tipoParam?[tipoParam]:[]),...(projectParam?[projectParam]:[])];
  const total=Number((await env.DB.prepare('SELECT count(*) AS total'+publicUpdateFrom+' WHERE '+where).bind(...args).first()).total);
  const pages=Math.ceil(total/updatesPerPage);
  if(page>1&&page>pages)return missing();
@@ -367,7 +370,7 @@ async function publicUpdatesPage(req,env,url){
   +(!isNews&&projects.length>1?'<div role="navigation" class="pst-filter" aria-label="Projeto">'+chip(tipoParam?{tipo:tipoParam}:{},'Todos os projetos',!projectParam)+projects.map(p=>chip({...(tipoParam?{tipo:tipoParam}:{}),projeto:p.id},p.titulo,projectParam===String(p.id))).join('')+'</div>':'')
   +'</div>':'';
  const newsProject=isNews?await env.DB.prepare('SELECT titulo,capa FROM projetos_publicos WHERE id=? AND publicada=1').bind(NEWS_PROJECT_ID).first():null;
- const title=isNews?(newsProject?.titulo||'Notícias'):'Ações e novidades',description=isNews?'As notícias do Instituto Mais Amor, publicadas pela equipe.':'Acompanhe as atividades, entregas, aulas e iniciativas realizadas pelo Instituto Mais Amor.';
+ const title=isNews?(newsProject?.titulo||'Notícias'):'Ações e novidades',description=isNews?'As notícias e ações do Instituto Mais Amor, publicadas pela equipe.':'Acompanhe as atividades, entregas, aulas e iniciativas realizadas pelo Instituto Mais Amor.';
  const cards=rows.map(row=>updateCard(row,{showProject:!isNews,heading:'h2',newsCover:isNews?newsProject?.capa:null})).join('');
  const content='<div class="page-intro pst-index-hero"><div class="wrap"><div role="navigation" class="breadcrumb" aria-label="Você está aqui"><a href="/">Início</a></div><h1>'+E(title)
   +'</h1><p>'+description+'</p></div></div><section class="section pst-section"><div class="wrap">'+filters
