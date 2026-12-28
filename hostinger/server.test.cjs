@@ -151,6 +151,20 @@ test('contador soma a visita de navegador e ignora robôs no PostgreSQL', async 
     [{caminho: '/contato.html', evento: 'pagina', dispositivo: 'celular', total: 2}]);
 });
 
+test('certificado do Educa é emitido, conferido e protegido no PostgreSQL', async () => {
+  const curso = require('../educa-conteudo.json').cursos[0];
+  const issue = nome => fetch(origin + '/api/educa/certificado', {method: 'POST', headers: {Origin: publicOrigin, 'Content-Type': 'application/json'},
+    body: JSON.stringify({curso_id: curso.id, respostas: curso.perguntas.map(q => q.certa), nome, ciente: true})});
+  assert.equal((await issue('Sozinho')).status, 400);
+  const response = await issue('Pessoa Fictícia');
+  assert.equal(response.status, 201);
+  const {codigo, url} = await response.json();
+  assert.match(await (await fetch(origin + url)).text(), /Pessoa Fictícia/);
+  assert.equal((await fetch(origin + '/certificado.html?codigo=AAAA-AAAA-AAAA')).status, 404);
+  assert.equal((await fetch(origin + '/api/admin/educa/certificados?q=pessoa')).status, 403);
+  assert.equal((await pg.query("SELECT codigo FROM educa_certificados WHERE codigo=$1", [codigo.replaceAll('-', '')])).rows.length, 1);
+});
+
 test('login próprio valida a sessão e rejeita identidade fornecida pelo visitante', async () => {
   const redirect = await fetch(origin + '/admin', {redirect: 'manual'});
   assert.equal(redirect.headers.get('location'), publicOrigin + '/entrar?return_to=%2Fadmin');
@@ -169,6 +183,9 @@ test('login próprio valida a sessão e rejeita identidade fornecida pelo visita
   const admin = await fetch(origin + '/admin', {headers: {Cookie: authCookie}});
   assert.equal(admin.status, 200);
   assert.match(await admin.text(), /Sair da conta/);
+  const certificates = await (await fetch(origin + '/api/admin/educa/certificados?q=fict', {headers: {Cookie: authCookie}})).json();
+  assert.equal(certificates.ativo, true);
+  assert.equal(certificates.items[0].nome, 'Pessoa Fictícia');
 });
 
 test('formulário público segue da entrada até a conclusão no PostgreSQL', async () => {

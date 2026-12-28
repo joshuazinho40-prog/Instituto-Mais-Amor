@@ -139,3 +139,23 @@ body{font-size:1rem;background:#f3f6fc;color:#17294d}.admin-shell{grid-template-
 .visits-empty{color:#536683}
 .visits-tip{margin:14px 0 0;font-size:.875rem;color:#536683}
 .visits-tip code{background:#eef3ff;padding:1px 5px;border-radius:4px}
+/* Cursos do Educa */
+.educa-list-panel,.educa-certs,.educa-admin-form{margin-top:18px;padding:22px}
+.educa-admin-list{list-style:none;margin:0;padding:0}
+.educa-admin-list li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid #ccd7ef}.educa-admin-list li:first-child{border-top:0}
+.educa-admin-list strong,.educa-admin-list span{display:block}.educa-admin-list span{color:#536683;font-size:.9375rem}
+.educa-admin-tools{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.educa-admin-tools .text-button{min-height:44px;display:inline-flex;align-items:center}
+.educa-admin-form{display:grid;gap:14px}.educa-admin-form[hidden]{display:none}
+.educa-admin-form h4{margin:18px 0 0;font-size:1.125rem}.educa-admin-form p{margin:0}
+.educa-admin-form label:not(.check){display:grid;gap:6px}
+.educa-admin-form :is(input:not([type=radio],[type=checkbox]),textarea){width:100%;font:inherit}
+.educa-admin-form>.button{justify-self:start}
+.educa-admin-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px}
+.educa-admin-box{display:grid;gap:12px;margin:0 0 14px;padding:16px;border:1px solid #ccd7ef;border-radius:14px;background:#f5f8ff;min-width:0}
+.educa-admin-box legend{font-weight:700;padding:0 6px}
+.educa-admin-option{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center}.educa-admin-option input[type=radio]{width:20px;height:20px}
+.educa-admin-actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.educa-admin-remove{margin-left:auto;color:#ae1746}
+#educa-certs-search{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:14px 0}#educa-certs-search label{display:grid;gap:6px;flex:1 1 240px;max-width:420px}
+.educa-certs-table{overflow-x:auto}.educa-certs table{width:100%;border-collapse:collapse}.educa-certs :is(th,td){text-align:left;padding:10px 12px 10px 0;border-top:1px solid #ccd7ef;vertical-align:middle}.educa-certs td:nth-child(4){white-space:nowrap}
+@media(max-width:640px){.educa-admin-row{grid-template-columns:1fr}.educa-admin-remove{margin-left:0}}

@@ -1,0 +1,23 @@
+<section id="educa" class="view" hidden aria-label="Cursos do Educa">
+ <div class="panel visits-head"><div><h2>Cursos do Mais Amor Educa</h2><p>Escreva as aulas, coloque vídeos do YouTube ou do Vimeo e monte as perguntas do certificado. Palestras e oficinas são marcadas na <a href="#acompanhamento">Agenda</a>: use “Palestra” ou “Oficina” no título e elas aparecem também na página do Educa.</p></div><button type="button" class="button primary" id="educa-new">Criar curso</button></div>
+ <p id="educa-status" role="status"></p>
+ <div class="panel educa-list-panel"><ul id="educa-list" class="educa-admin-list"></ul></div>
+ <form id="educa-form" class="panel educa-admin-form" hidden>
+  <h3 id="educa-form-title" tabindex="-1">Novo curso</h3>
+  <label>Nome do curso<input name="titulo" required minlength="5" maxlength="120"></label>
+  <label>Resumo<textarea name="resumo" rows="2" required minlength="10" maxlength="300"></textarea></label>
+  <div class="educa-admin-row"><label>Para quem é<input name="publico" required minlength="3" maxlength="120"></label><label>Posição na lista<input name="ordem" type="number" min="0" max="9999" step="1" required></label></div>
+  <h4>Aulas</h4><p>Para formatar o texto: <code>## </code>título, <code>- </code>item de lista, <code>! </code>aviso importante, <code>&gt; </code>tarefa para fazer, <code>**palavra**</code> em negrito. Deixe uma linha em branco entre os parágrafos.</p>
+  <div id="educa-lessons"></div><button type="button" class="button secondary" id="educa-add-lesson">Acrescentar aula</button>
+  <h4>Perguntas finais</h4><p>Marque a bolinha da resposta certa. A pessoa precisa acertar 7 em cada 10 para emitir o certificado.</p>
+  <div id="educa-questions"></div><button type="button" class="button secondary" id="educa-add-question">Acrescentar pergunta</button>
+  <label class="educa-admin-sources">Fontes consultadas (uma por linha)<textarea name="fontes" rows="3"></textarea></label>
+  <label class="check"><input type="checkbox" name="certificado"><span>Emitir certificado</span></label>
+  <label class="check"><input type="checkbox" name="publicado"><span>Publicar no site</span></label>
+  <div class="educa-admin-actions"><button class="button primary" type="submit">Salvar curso</button><button type="button" class="button secondary" id="educa-cancel">Fechar sem salvar</button><button type="button" class="text-button educa-admin-remove" id="educa-remove">Excluir curso</button></div>
+  <p id="educa-form-status" role="status"></p>
+ </form>
+ <section class="panel educa-certs" aria-labelledby="educa-certs-title"><h3 id="educa-certs-title">Certificados emitidos</h3><p id="educa-certs-total"></p>
+  <form id="educa-certs-search"><label>Buscar por nome ou código<input name="q" maxlength="100"></label><button class="button secondary" type="submit">Buscar</button></form>
+  <div class="educa-certs-table"><table><thead><tr><th>Nome</th><th>Curso</th><th>Data</th><th>Código</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody id="educa-certs-rows"></tbody></table></div></section>
+</section>

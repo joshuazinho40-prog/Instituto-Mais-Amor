@@ -38,3 +38,7 @@ No hPanel, implante a branch `hostinger-producao`. Use Node.js 22, npm, comando 
 | `IMA_VIDEO_MAX_BYTES` | Limite permitido no bucket. Na ausência da variável, o app aceita até 50 MB |
 
 Confirme `/healthz`, publique uma atualização controlada, confira o formulário, o histórico, o vídeo, o estatuto e o acesso de um integrante com permissões limitadas. Compare os totais e os arquivos com a origem. Transfira os links públicos após decidir a janela da cópia final, garantindo que novos pedidos entrem em um único painel. Guarde a origem para recuperação.
+
+## Tabela dos certificados do Educa (0029)
+
+Antes de publicar esta versão, aplique `drizzle/0029_educa_certificados.sql` no esquema `instituto`, ligue RLS e dê acesso à função do site, como nas outras tabelas. Sem a tabela, os cursos e as cartilhas funcionam e só a emissão do certificado mostra um aviso. Os cursos iniciais e as cartilhas estão em `educa-conteudo.json`; depois da primeira edição em **Cursos do Educa**, os cursos passam a vir do banco (`configuracao_site`, id `educa_cursos`).

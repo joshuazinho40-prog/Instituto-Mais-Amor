@@ -7,6 +7,7 @@ import './crm.js';
 import './team-access.js';
 import './settings.js';
 import './visits.js';
+import './educa.js';
 import './public-projects.js';
 import './project-updates.js';
 import './intake.js';
@@ -32,6 +33,7 @@ async function handle(req,env){
  const crmPublic=await handleCrmPublic(req,env,p);if(crmPublic)return crmPublic;
  const operationalPublic=await handleOperationsPublic(req,env,p);if(operationalPublic)return operationalPublic;
  const settingsPublic=await handleSettingsPublic(req,env,p);if(settingsPublic)return settingsPublic;
+ const educaPublic=await handleEducaPublic(req,env,url);if(educaPublic)return educaPublic;
  const visitPublic=await handleVisitPublic(req,env,url);if(visitPublic)return visitPublic;
  const centerPublic=await publicCenter(req,env,p);if(centerPublic)return centerPublic;
  if(p==='/api/impacto'&&req.method==='GET')return json(await impactResults(env));
@@ -45,6 +47,7 @@ async function handle(req,env){
   const crmAdmin=await handleCrmAdmin(req,env,p,url);if(crmAdmin)return crmAdmin;
   const operationalAdmin=await handleOperationsAdmin(req,env,p,url);if(operationalAdmin)return operationalAdmin;
   const settingsAdmin=await handleSettingsAdmin(req,env,p);if(settingsAdmin)return settingsAdmin;
+  const educaAdmin=await handleEducaAdmin(req,env,p,url);if(educaAdmin)return educaAdmin;
   const visitsAdmin=await handleVisitsAdmin(req,env,p,url);if(visitsAdmin)return visitsAdmin;
   const documentResponse=await privateDocumentResponse(req,env,p,url);if(documentResponse)return documentResponse;
   const projectApi=await projectAdminApi(req,env,p);if(projectApi)return projectApi;

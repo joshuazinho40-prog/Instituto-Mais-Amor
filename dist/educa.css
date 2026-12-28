@@ -40,3 +40,136 @@
 .ima-blue-site main .educa-ilhas a,.ima-blue-site main .educa-ilhas a span{text-decoration:none!important}
 .ima-blue-site main .educa-jogos .educa-aviso{margin-top:76px}
 .educa-participar{scroll-margin-top:110px}
+
+/* Cursos, cartilhas, encontros */
+.ima-blue-site main .button[hidden],.ima-blue-site main [data-navega][hidden]{display:none}
+.educa-cursos,.educa-cartilhas,.educa-encontros{padding:clamp(40px,6vw,84px) 0;scroll-margin-top:90px}
+.educa-cursos h2,.educa-cartilhas h2,.educa-encontros h2{font-size:clamp(1.8rem,3.6vw,2.8rem);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+.educa-cursos .wrap>p,.educa-cartilhas .wrap>p,.educa-encontros p{font-size:1.0625rem;line-height:1.7;max-width:62ch;margin:0 0 30px}
+.educa-cursos ul,.educa-cartilhas ul,.educa-encontros ul{list-style:none;margin:0;padding:0}
+.educa-cursos ul{display:grid;gap:clamp(32px,4vw,52px);margin-bottom:34px}
+.educa-cursos li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,52px);align-items:center}
+.educa-cursos li:nth-child(even) img{order:1}
+.educa-cursos li:nth-child(even){grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.educa-cursos img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:20px}
+.educa-cursos h3{font-size:clamp(1.35rem,2.4vw,1.85rem);line-height:1.2;margin:0 0 12px;text-wrap:balance}
+.ima-blue-site main .educa-cursos h3 a{color:inherit!important;text-decoration:none!important}
+.ima-blue-site main .educa-cursos h3 a:hover{text-decoration:underline!important}
+.educa-cursos li p{font-size:1.0625rem;line-height:1.65;margin:0 0 14px;max-width:56ch}
+.educa-cursos .educa-linha{font-size:.9688rem;color:#2B3F63}
+.educa-cartilhas ul{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 20px}
+.ima-blue-site main .educa-cartilhas a{display:grid;gap:14px;text-decoration:none!important;color:#2B3F63!important;font-size:.9688rem;line-height:1.5}
+.educa-capa{position:relative;display:flex;align-items:flex-end;aspect-ratio:3/4;padding:16px 14px 16px 24px;border-radius:4px 12px 12px 4px;background:linear-gradient(90deg,#0002 0 9px,#fff3 9px 11px,#0000 11px),var(--capa);color:#fff;overflow:hidden;box-shadow:0 14px 24px -12px #0B2A5B90;transition:transform .24s cubic-bezier(.16,1,.3,1)}
+.educa-capa[data-clara]{color:#0B2A5B}
+.educa-capa svg{position:absolute;right:-22px;top:-22px;width:72%;fill:#fff;opacity:.26}
+.educa-capa strong{position:relative;font:700 clamp(1rem,1.35vw,1.125rem)/1.2 Sora,Inter,sans-serif;overflow-wrap:break-word}
+.educa-cartilhas a:hover .educa-capa{transform:translateY(-6px)}
+.educa-encontros .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(24px,5vw,64px)}
+.educa-encontros .actions{display:flex;flex-wrap:wrap;gap:14px}
+.educa-encontros li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:18px;padding:18px 0;border-top:1px solid #0B47B833}
+.educa-encontros time{display:grid;justify-items:center;align-content:center;height:74px;border-radius:14px;background:#FDC300;color:#0B2A5B;font-weight:600;line-height:1.1}
+.educa-encontros time b{font:700 1.75rem/1 Sora,sans-serif}
+.educa-encontros h3{font-size:1.1875rem;margin:0 0 6px}.educa-encontros li p{margin:0 0 8px;font-size:1rem}
+
+/* Página do curso, da cartilha e do certificado */
+.educa-topo{padding:clamp(28px,4vw,52px) 0 clamp(26px,3.5vw,44px)}
+.educa-topo h1{font-size:clamp(2rem,4.4vw,3.4rem);line-height:1.08;letter-spacing:-.03em;margin:16px 0 14px;max-width:20ch;text-wrap:balance}
+.educa-topo .wrap>p{font-size:1.125rem;line-height:1.65;max-width:60ch;margin:0 0 22px}
+.educa-topo .actions{display:flex;flex-wrap:wrap;gap:14px}
+.educa-dados{display:flex;flex-wrap:wrap;gap:14px 44px;margin:0}
+.educa-dados dt{font-size:.9375rem;color:#2B3F63}.educa-dados dd{margin:2px 0 0;font-weight:650;color:#0B2A5B}
+.educa-curso,.educa-cartilha{background:#fff;padding:clamp(28px,5vw,64px) 0 clamp(48px,7vw,96px)}
+.educa-curso .wrap{display:grid;grid-template-columns:290px minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.educa-passos{position:sticky;top:120px}
+.educa-passos ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.ima-blue-site main .educa-passos a{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:center;min-height:52px;padding:6px 10px 6px 6px;border-radius:12px;text-decoration:none!important;color:#2B3F63!important;font-size:1rem;line-height:1.3}
+.educa-passos svg{width:38px;height:38px;fill:#fff;stroke:#7F93B8;stroke-width:6;transition:fill .28s}
+.ima-blue-site main .educa-passos a:hover{background:#EDF4FF}
+.ima-blue-site main .educa-passos a[aria-current]{background:#E1EDFF;color:#0B47B8!important;font-weight:700}
+.educa-passos .feita svg{stroke:none}
+.educa-passos .feita:nth-child(4n+1) svg{fill:#FDC300}.educa-passos .feita:nth-child(4n+2) svg{fill:#0A7FE0}.educa-passos .feita:nth-child(4n+3) svg{fill:#C8102E}.educa-passos .feita:nth-child(4n) svg{fill:#00907C}
+.educa-passos>p{margin:14px 6px 0;font-size:.9688rem;color:#2B3F63}
+.educa-aula{max-width:68ch;margin:0 0 56px;scroll-margin-top:120px}
+.educa-passo-a-passo .educa-aula{margin-bottom:28px}
+.educa-aula-num{margin:0 0 6px;font-size:.9688rem;color:#2B3F63}
+.educa-aula h2,.educa-folha h2{font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.15;margin:0 0 18px;text-wrap:balance;outline:0}
+.educa-aula h3,.educa-folha h3{font-size:1.25rem;line-height:1.3;margin:32px 0 10px}
+.educa-aula p,.educa-aula li,.educa-folha p,.educa-folha li{font-size:1.125rem;line-height:1.7;color:#1B2B4A}
+.educa-aula p,.educa-folha p{margin:0 0 16px}
+.educa-aula ul,.educa-folha ul{margin:0 0 18px;padding-left:1.25em}
+.educa-aula li,.educa-folha li{margin:0 0 7px}.educa-aula li::marker,.educa-folha li::marker{color:#0B47B8}
+.educa-aula .educa-alerta,.educa-folha .educa-alerta,.educa-topo .wrap>.educa-alerta{background:#FDE9EC;color:#5E0A18;padding:15px 18px;border-radius:14px;margin:22px 0}
+.educa-aula .educa-fazer{background:#FFF1B8;color:#33290A;padding:18px 20px;border-radius:14px;margin:28px 0 0}
+.educa-fazer strong{display:block;font-family:Sora,sans-serif;margin-bottom:4px}
+.educa-navega{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;max-width:68ch;padding-top:22px;border-top:1px solid #C9D7EE}
+.educa-navega [data-seguir]{margin-left:auto}
+.educa-nota{max-width:68ch;margin:30px 0 0;font-size:.9688rem!important;line-height:1.6!important;color:#2B3F63}
+.educa-fontes{max-width:68ch;margin-top:14px;font-size:.9688rem}.educa-fontes summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:#0B47B8}
+.educa-perguntas fieldset{border:0;padding:0;margin:0 0 30px;min-width:0}
+.educa-perguntas legend{padding:0;margin-bottom:10px;font-weight:700;font-size:1.125rem;line-height:1.45;color:#0B2A5B}
+.educa-perguntas fieldset label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:center;min-height:50px;padding:10px 14px;margin:0 0 8px;border:1.5px solid #B9CAE6;border-radius:12px;cursor:pointer;font-size:1.0625rem;line-height:1.4;color:#1B2B4A}
+.educa-perguntas fieldset label:hover{border-color:#0B47B8}
+.educa-perguntas fieldset label:has(:checked){border-color:#0B47B8;background:#E8F1FF}
+.educa-perguntas input:is([type=radio],[type=checkbox]){width:22px;height:22px;margin:0;accent-color:#0B47B8}
+.educa-aula .educa-retorno{margin:10px 0 0;padding:12px 16px;border-radius:12px;font-size:1rem;line-height:1.55}
+.educa-retorno[data-certo=sim]{background:#DFF5EC;color:#07493E}.educa-retorno[data-certo=nao]{background:#FFF1B8;color:#33290A}
+.educa-situacao{margin:16px 0 0!important;font-weight:600}
+.educa-emitir{margin-top:40px;padding:clamp(20px,3vw,32px);border-radius:20px;background:#E1EDFF}
+.educa-emitir h3{margin-top:0;outline:0}
+.educa-campo{display:grid;gap:8px;font-weight:650;color:#0B2A5B;margin:0 0 18px;max-width:440px}
+.educa-campo input{min-height:52px;padding:10px 16px;font:500 1.0625rem Inter,sans-serif;color:#0B2A5B;background:#fff;border:1.5px solid #6F86AE;border-radius:12px;width:100%}
+.educa-ciente{display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;align-items:start;margin:0 0 20px;line-height:1.55;font-size:1rem;color:#1B2B4A}
+.educa-consulta{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.educa-consulta .educa-campo{margin:0;flex:1 1 280px}.educa-consulta input{text-transform:uppercase;letter-spacing:.05em}
+.educa-folha{max-width:720px;margin:0 auto}
+.educa-folha section{margin:0 0 44px}
+.educa-folha .educa-frase{font:700 clamp(1.35rem,2.8vw,1.8rem)/1.35 Sora,sans-serif;color:#0B47B8;margin:0 0 44px;text-wrap:balance}
+.educa-folha .educa-prancha ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.educa-prancha li{display:grid;justify-items:center;gap:8px;margin:-1px 0 0 -1px;padding:20px 8px;border:2px dashed #0B2A5B}
+.educa-prancha svg{width:min(120px,100%);fill:none;stroke:#0B2A5B;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.educa-prancha strong{font-size:clamp(.875rem,3.2vw,1.25rem)}
+.educa-fontes-lista h2{font-size:1.125rem;margin:28px 0 8px}.educa-fontes-lista li{font-size:.9688rem;line-height:1.5}
+.educa-folha .educa-assina{display:flex;align-items:center;gap:16px;margin:32px 0 0;font-size:.9688rem}.educa-assina img{width:120px;height:auto}
+.educa-cert-area{padding:0 0 clamp(48px,7vw,96px)}
+.educa-certificado{position:relative;overflow:hidden;max-width:980px;margin:0 auto;padding:clamp(28px,5vw,60px) clamp(20px,6vw,84px);background:#fff;border-radius:14px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px #0B47B8,0 26px 50px -24px #0B2A5B80;text-align:center;color:#1B2B4A}
+.educa-certificado>img{width:clamp(150px,20vw,210px);height:auto}
+.educa-certificado .educa-cert-tipo{font:700 1.125rem/1.3 Sora,sans-serif;color:#0B47B8;margin:14px 0 22px}
+.educa-certificado h2{font-size:clamp(1.7rem,4.6vw,3rem);line-height:1.12;margin:0 0 16px;overflow-wrap:anywhere;text-wrap:balance}
+.educa-certificado p{font-size:1.125rem;line-height:1.65;max-width:56ch;margin:0 auto 24px}
+.educa-cert-codigo strong{font-family:Sora,sans-serif;letter-spacing:.06em;color:#0B2A5B;white-space:nowrap}.educa-cert-codigo span{display:block;font-size:.9688rem}
+.educa-certificado small{font-size:.875rem;color:#2B3F63}
+.educa-cert-pecas svg{position:absolute;width:clamp(74px,13vw,150px)}
+.educa-cert-pecas svg:nth-child(1){left:-3%;top:-7%;fill:#FDC300}.educa-cert-pecas svg:nth-child(2){right:-3%;top:-7%;fill:#0A7FE0}.educa-cert-pecas svg:nth-child(3){left:-3%;bottom:-7%;fill:#00907C}.educa-cert-pecas svg:nth-child(4){right:-3%;bottom:-7%;fill:#C8102E}
+@media(max-width:900px){.educa-cartilhas ul{grid-template-columns:repeat(3,minmax(0,1fr))}.educa-curso .wrap{grid-template-columns:minmax(0,1fr)}.educa-passos{position:static}.educa-passos ol{display:flex;gap:0}.educa-passos li{flex:1}.ima-blue-site main .educa-passos a{display:flex;justify-content:center;padding:6px 0}.educa-passos a span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:640px){.educa-cursos li,.educa-cursos li:nth-child(even){grid-template-columns:minmax(0,1fr)}.educa-cursos li:nth-child(even) img{order:0}.educa-cartilhas ul{grid-template-columns:repeat(2,minmax(0,1fr))}.educa-cert-pecas{opacity:.9}.educa-cert-pecas svg{width:58px}}
+@media(prefers-reduced-motion:reduce){.educa-capa,.educa-passos svg{transition:none}}
+/* O tema fixa svg em 26px, usa nav em linha e anima todo h2: aqui o desenho cresce e o texto aparece de uma vez. */
+.educa-capa svg,.educa-passos svg,.educa-prancha svg,.educa-cert-pecas svg{height:auto;aspect-ratio:1}
+.ima-blue-site main .educa-passos{display:block;margin:0;padding:0;background:none;box-shadow:none;border:0;border-radius:0}.educa-capa svg,.educa-cert-pecas svg{stroke:none}.ima-blue-site main .educa-passos a{font-weight:500;white-space:normal}.ima-blue-site main .educa-passos a::after{content:none}
+.ima-blue-site main :is(.educa-aula,.educa-folha,.educa-certificado) :is(h2,h3){opacity:1!important;filter:none!important;transform:none!important;transition:none!important;animation:none!important}
+.ima-blue-site main :is(.educa-curso,.educa-cartilha,.educa-certificado) *{text-shadow:none!important}
+.ima-blue-site main .educa-capa,.ima-blue-site main .educa-capa strong{color:#fff!important;text-shadow:none!important}
+.ima-blue-site main .educa-capa[data-clara],.ima-blue-site main .educa-capa[data-clara] strong{color:#0B2A5B!important}
+.ima-blue-site main .educa-certificado .educa-cert-tipo{color:#0B47B8!important;font-weight:700}
+@page{size:A4;margin:15mm}
+@page certificado{size:A4 landscape;margin:0}
+@media print{
+ html,body.ima-blue-site,.ima-blue-site main,.ima-blue-site main section{background:#fff!important}
+ body>:not(main),main>:not(section),.breadcrumb,.educa-topo .button,.educa-passos,.educa-navega,.educa-consulta,.educa-perguntas{display:none!important}
+ .wrap{width:auto!important;max-width:none!important;padding:0!important;margin:0!important}
+ .educa-topo,.educa-cartilha,.educa-curso{padding:0 0 6mm!important}.educa-curso .wrap{display:block}.educa-aula[hidden]{display:block!important}
+ .educa-topo h1{font-size:26pt;max-width:none}.educa-folha{max-width:none}
+ .educa-aula p,.educa-aula li,.educa-folha p,.educa-folha li{font-size:11.5pt!important;line-height:1.42!important;color:#000!important;margin-bottom:2.5mm!important}
+ .educa-folha li,.educa-aula li{margin-bottom:1mm!important}.educa-folha h2{padding-top:2mm}
+ .educa-folha section{margin-bottom:5mm}.educa-folha h2,.educa-aula h2,.educa-aula h3{font-size:16pt;margin-bottom:3mm;break-after:avoid}
+ .educa-folha li,.educa-folha p,.educa-alerta{break-inside:avoid}
+ .educa-folha .educa-frase{font-size:15pt;margin-bottom:7mm;color:#000}
+ .educa-aula .educa-alerta,.educa-folha .educa-alerta{background:none;border:1.5pt solid #000;color:#000}
+ .educa-fontes-lista li,.educa-folha .educa-nota{font-size:9.5pt!important}.educa-folha .educa-fontes-lista h2{font-size:12pt;margin:3mm 0 1mm}.educa-folha .educa-assina{margin-top:4mm!important}
+ .educa-prancha{break-before:page;break-inside:avoid}.educa-prancha svg{width:44mm;stroke:#000}.educa-prancha li{border-color:#000;padding:8mm 2mm}
+ .ima-blue-site main *{text-shadow:none!important}main :is(h1,h2,h3){break-inside:avoid;break-after:avoid;opacity:1!important;filter:none!important;transform:none!important}
+ .educa-prancha svg{width:44mm!important}.educa-cert-pecas svg{width:42mm!important}
+ html,body.ima-blue-site,.ima-blue-site main{margin:0!important;padding:0!important;min-height:0!important;height:auto!important}
+ .educa-cert-topo{display:none}.educa-cert-area{page:certificado;padding:0}
+ .educa-certificado{width:287mm;max-width:none;box-sizing:border-box;height:200mm;margin:4mm auto;padding:14mm 34mm;border-radius:0;box-shadow:none;border:2mm solid #0B47B8;display:flex;flex-direction:column;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .educa-certificado>img{width:52mm}.educa-certificado h2{font-size:32pt}.educa-certificado p{font-size:14pt}.educa-cert-pecas svg{width:42mm}
+}

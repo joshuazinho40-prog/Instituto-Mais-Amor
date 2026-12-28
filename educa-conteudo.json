@@ -1,0 +1,445 @@
+{
+ "cursos": [
+  {
+   "id": "primeiros-passos",
+   "titulo": "Autismo e síndrome de Down: primeiros passos",
+   "resumo": "Para famílias que receberam um diagnóstico ou ainda esperam respostas. O que é, o que ajuda em casa e onde buscar apoio.",
+   "publico": "Mães, pais, responsáveis e cuidadores",
+   "carga_minutos": 40,
+   "publicado": true,
+   "certificado": true,
+   "ordem": 10,
+   "fontes": [
+    "Organização Mundial da Saúde: autismo (2023 e 2025)",
+    "Organização Pan-Americana da Saúde: transtorno do espectro autista",
+    "Ministério da Saúde: Diretrizes de Atenção à Pessoa com Síndrome de Down",
+    "Fiocruz: Saúde da Pessoa com Síndrome de Down (2024)",
+    "Secretaria da Saúde do Paraná: Síndrome de Down",
+    "Ministério da Saúde: Guia de Comunicação Aumentativa e Alternativa (consulta pública, 2026)"
+   ],
+   "aulas": [
+    {
+     "titulo": "Acolher a notícia",
+     "minutos": 7,
+     "texto": "Receber um diagnóstico mexe com a família toda. Pode vir medo, alívio, tristeza, dúvida ou tudo junto. Não existe jeito certo de reagir.\n\nSeu filho é a mesma criança de ontem. O diagnóstico não muda quem ele é. Ele ajuda a entender do que ele precisa.\n\n## O que fazer primeiro\n- Guarde laudos, exames e receitas em uma pasta só.\n- Anote suas dúvidas para levar à próxima consulta.\n- Peça ajuda prática: alguém para buscar um remédio, ficar com os irmãos ou fazer o almoço.\n- Conte para as pessoas no seu tempo. Você não deve explicação a ninguém.\n\n## Ainda está esperando o diagnóstico?\nVocê pode procurar a Unidade Básica de Saúde (UBS) mesmo sem ter certeza. Conte o que você observa em casa. Só profissionais habilitados podem avaliar e dar um diagnóstico.\n\n## Cuidado com promessas\nDesconfie de quem vende cura, dieta milagrosa ou produto que resolve tudo. Antes de começar qualquer tratamento, converse com a equipe de saúde.\n\n> Escreva três coisas de que seu filho gosta e três momentos do dia que são difíceis. Guarde essa lista. Ela vai ajudar nas próximas aulas e nas consultas.",
+     "video_url": "",
+     "materiais": []
+    },
+    {
+     "titulo": "Entender o autismo",
+     "minutos": 8,
+     "texto": "O autismo está ligado ao modo como o cérebro se desenvolve. O nome completo é Transtorno do Espectro Autista, ou TEA.\n\n## Onde ele pode aparecer\n- No jeito de se comunicar.\n- No jeito de conviver com outras pessoas.\n- Em interesses muito fortes e no gosto por rotina.\n- Em movimentos repetidos, como balançar as mãos.\n- No jeito de sentir sons, luzes, cheiros, toques e sabores.\n\n## Por que se fala em espectro\nPorque cada pessoa autista é de um jeito. Há quem viva com independência e há quem precise de apoio a vida toda. Precisar de mais apoio não faz ninguém valer menos.\n\n## O que não é verdade\n- **Vacina não causa autismo.** A Organização Mundial da Saúde acompanha esse assunto há mais de 20 anos e confirma isso.\n- **A culpa não é da mãe.** O jeito de criar não causa autismo. As causas ainda não são totalmente conhecidas, e a genética costuma ter um papel.\n- **Pessoa autista sente e ama.** Às vezes, mostra isso de outro jeito.\n\n## O que ajuda no dia a dia\n- Frases curtas e claras.\n- Avisar antes de mudar de atividade.\n- Dar tempo para a resposta.\n- Usar os interesses da criança para brincar e aprender.\n- Não forçar abraço, beijo ou olho no olho.\n\n> Durante um dia, observe quais sons, luzes ou toques incomodam seu filho e quais acalmam. Anote.",
+     "video_url": "",
+     "materiais": []
+    },
+    {
+     "titulo": "Entender a síndrome de Down",
+     "minutos": 8,
+     "texto": "A pessoa com síndrome de Down nasce com um cromossomo a mais, o 21. Por isso também se fala em trissomia do 21, ou T21. Isso acontece de forma natural. Ninguém fez nada errado.\n\nNão é doença. É uma característica da pessoa, que tem jeito, gostos e sonhos próprios.\n\n## O desenvolvimento\nÉ comum haver deficiência intelectual e músculos mais molinhos, a chamada hipotonia. A criança aprende a sentar, andar, falar e ler no ritmo dela. Comparar com outras crianças machuca e não ajuda.\n\nA estimulação precoce costuma ser indicada já nos primeiros dias de vida, quando a saúde do bebê permite. Pergunte à equipe da UBS ou da maternidade como conseguir o encaminhamento.\n\n## A saúde pede acompanhamento\nAlgumas condições são mais frequentes. Por isso, a equipe de saúde costuma acompanhar:\n- o coração, desde o nascimento;\n- a audição e a visão;\n- a tireoide e o sangue.\n\n! Isso não quer dizer que seu filho terá todos esses problemas. Acompanhar serve para descobrir cedo e cuidar bem. Siga o calendário de consultas combinado com a equipe.\n\n## Palavras que respeitam\n- Diga “pessoa com síndrome de Down”. Não diga “portador”, “doente” ou “Downzinho”.\n- Trate conforme a idade. Adulto com síndrome de Down é adulto.\n- Fale com a pessoa, não só com quem está ao lado dela.\n\n> Se seu filho tem síndrome de Down, confira na caderneta de saúde quais consultas já foram feitas e quais faltam. Leve a dúvida para a UBS.",
+     "video_url": "",
+     "materiais": []
+    },
+    {
+     "titulo": "Comunicação e rotina em casa",
+     "minutos": 9,
+     "texto": "Toda criança se comunica: com a fala, o olhar, o gesto, o choro ou o corpo. Nosso papel é perceber, responder e oferecer mais caminhos.\n\n## Figuras ajudam\nUm guia do Ministério da Saúde diz que usar figuras e outros recursos cedo não impede a fala e pode até favorecer. Isso não é promessa de que a criança vai falar. É garantia de que ela tenha como se expressar agora.\n\nComece com seis figuras: **água, comer, banheiro, brincar, parar e ajuda**. Desenhe, recorte ou use fotos.\n- Mostre você primeiro: aponte “água” e diga “vou beber água”.\n- Ofereça duas opções.\n- Espere. Conte até 10 em silêncio.\n- Quando a criança apontar ou olhar, responda na hora.\n\n## A rotina que dá para ver\nA fala some depois que a gente diz. A figura fica. Escolha um momento do dia e divida em três ou quatro passos: banho, pijama, história, dormir. Pendure na altura dos olhos da criança.\n\nQuando o plano mudar, avise e diga o que continua igual.\n\n! Se a criança perder palavras ou habilidades que já tinha, procure a UBS sem esperar.\n\n> Faça hoje três figuras para um momento da rotina. Pode ser desenho simples. Use durante uma semana e veja o que muda.",
+     "video_url": "",
+     "materiais": []
+    },
+    {
+     "titulo": "Crises, cuidado e rede de apoio",
+     "minutos": 8,
+     "texto": "Uma crise é uma sobrecarga tão grande que a criança perde o controle do que faz. Não é birra. Castigo não ajuda.\n\n## Na hora\n- Respire. Sua calma ajuda.\n- Afaste objetos que machucam. Fique entre a criança e a rua, a escada ou a janela.\n- Diminua a luz e o som.\n- Fale pouco: “Estou aqui. Você está seguro.”\n- Só abrace se você sabe que ela gosta.\n- Espere.\n\n! Ligue 192 (SAMU) se a criança tiver dificuldade para respirar, desmaiar, tiver convulsão ou se machucar com gravidade. Nunca deite a criança de bruços à força nem faça peso sobre o corpo dela.\n\nSe o comportamento mudou de repente, pode ser dor ou doença. Procure a UBS.\n\n## Quem cuida também precisa de cuidado\nCansaço não é fraqueza. Combine revezamento, aceite ajuda e reserve um tempo seu, mesmo que pequeno. Se estiver muito pesado, ligue **188 (CVV)**. É gratuito.\n\n## Sua rede\n- **UBS**: saúde e encaminhamentos.\n- **CRAS**: Cadastro Único, benefícios e apoio social.\n- **Escola**: direito de aprender junto com as outras crianças.\n- **Outras famílias**: quem vive algo parecido entende sem muita explicação.\n\n> Escreva o nome e o telefone de três pessoas ou serviços que você pode chamar em um dia difícil. Cole na geladeira.",
+     "video_url": "",
+     "materiais": []
+    }
+   ],
+   "perguntas": [
+    {
+     "pergunta": "O que é verdade sobre a causa do autismo?",
+     "opcoes": [
+      "As vacinas podem causar autismo",
+      "O jeito de criar a criança causa autismo",
+      "A genética costuma ter um papel, e a culpa não é da família"
+     ],
+     "certa": 2,
+     "explicacao": "As causas ainda não são totalmente conhecidas. Vacina e jeito de criar não causam autismo."
+    },
+    {
+     "pergunta": "Qual é o jeito respeitoso de falar?",
+     "opcoes": [
+      "Pessoa com síndrome de Down",
+      "Portador de Down",
+      "Doente de Down"
+     ],
+     "certa": 0,
+     "explicacao": "A síndrome é uma característica, não uma doença. A pessoa vem primeiro."
+    },
+    {
+     "pergunta": "Usar figuras para se comunicar atrapalha a fala?",
+     "opcoes": [
+      "Sim, a criança fica com preguiça de falar",
+      "Não impede a fala e ajuda a criança a se expressar agora",
+      "Só pode usar depois dos 6 anos"
+     ],
+     "certa": 1,
+     "explicacao": "Não é preciso esperar. As figuras são mais um caminho."
+    },
+    {
+     "pergunta": "O que fazer primeiro durante uma crise?",
+     "opcoes": [
+      "Dar bronca para a criança parar",
+      "Fazer muitas perguntas",
+      "Garantir a segurança e diminuir luz e barulho"
+     ],
+     "certa": 2,
+     "explicacao": "Primeiro a segurança, depois a calma. A conversa pode esperar."
+    },
+    {
+     "pergunta": "A criança perdeu palavras que já falava. O que fazer?",
+     "opcoes": [
+      "Procurar a UBS sem esperar",
+      "Esperar alguns meses",
+      "Parar de conversar com ela"
+     ],
+     "certa": 0,
+     "explicacao": "Perder habilidades que já tinha pede avaliação de um profissional."
+    }
+   ]
+  },
+  {
+   "id": "acolher-e-incluir",
+   "titulo": "Acolher e incluir: para voluntários e educadores",
+   "resumo": "Como receber, conversar e adaptar atividades para que pessoas com deficiência participem de verdade.",
+   "publico": "Voluntários, educadores e estudantes",
+   "carga_minutos": 40,
+   "publicado": true,
+   "certificado": true,
+   "ordem": 20,
+   "fontes": [
+    "Lei nº 13.146/2015 (Lei Brasileira de Inclusão)",
+    "Lei nº 10.048/2000 (atendimento prioritário)",
+    "Lei nº 8.069/1990 (Estatuto da Criança e do Adolescente)",
+    "Ministério dos Direitos Humanos e da Cidadania: Disque 100",
+    "National Autistic Society e Raising Children Network: crises e sobrecarga"
+   ],
+   "aulas": [
+    {
+     "titulo": "A barreira não está na pessoa",
+     "minutos": 7,
+     "texto": "Imagine uma pessoa em cadeira de rodas diante de uma escada. O problema é a cadeira ou a escada?\n\nA Lei Brasileira de Inclusão olha para as **barreiras**: tudo o que atrapalha a participação da pessoa. Incluir é tirar barreiras do caminho.\n\n## Tipos de barreira que você vai encontrar\n- **No espaço:** escada, porta estreita, piso ruim.\n- **Na comunicação:** letra pequena, fala rápida, vídeo sem legenda.\n- **Na atitude:** pena, pressa, preconceito, falar no lugar da pessoa.\n\nA barreira de atitude é a que depende mais de você. E mudar não custa dinheiro.\n\n## Deficiência que não aparece\nAutismo, baixa visão, surdez e deficiência intelectual podem não ser visíveis. Se alguém disser que precisa de apoio, acredite. Não peça que a pessoa prove.\n\n> Ande pelo lugar onde você atua e encontre três barreiras: uma no espaço, uma na comunicação e uma na atitude. Escolha uma para resolver nesta semana.",
+     "video_url": "",
+     "materiais": []
+    },
+    {
+     "titulo": "Conversar com respeito",
+     "minutos": 8,
+     "texto": "A melhor regra é simples: trate a pessoa como você gostaria de ser tratado, e pergunte quando não souber.\n\n## Na conversa\n- Fale direto com a pessoa, não com quem está ao lado.\n- Use tom normal. Adulto não é criança.\n- Faça uma pergunta por vez e espere a resposta.\n- Não complete a frase. Dê tempo.\n- Se não entendeu, diga: “Não entendi. Pode repetir ou mostrar?”\n\n## Na hora de ajudar\nPergunte antes: **“Posso ajudar? Como você prefere?”** Aceite o não.\n\nNão empurre a cadeira de rodas, não puxe pelo braço e não mexa na bengala ou no cão-guia sem combinar.\n\n## Palavras\n- Use “pessoa com deficiência”. Evite “portador”, “especial” e “deficiente”.\n- “Pessoa autista” e “pessoa com autismo” são usadas. Pergunte qual ela prefere.\n- Evite “guerreira”, “anjo” e “superação” para falar de coisas comuns do dia a dia.\n\n> Treine com um colega: um faz uma pergunta e espera dez segundos em silêncio. Parece muito tempo, e faz diferença.",
+     "video_url": "",
+     "materiais": []
+    },
+    {
+     "titulo": "Atividade para todo mundo",
+     "minutos": 9,
+     "texto": "Uma atividade inclusiva não é uma atividade separada. É a mesma, com mais de um jeito de participar.\n\n## Antes\n- Pergunte à família ou à própria pessoa: do que ela gosta, o que incomoda, como se comunica.\n- Mostre a programação em figuras ou em uma lista.\n- Prepare um canto calmo, com menos luz e barulho.\n- Confira o caminho até o banheiro e a água.\n\n## Durante\n- Explique em passos curtos e mostre como se faz.\n- Avise antes de mudar: “Mais cinco minutos e vamos guardar.”\n- Ofereça escolha: pintar, colar, apontar ou só olhar.\n- Valorize a participação, não o resultado bonito.\n\n## Um exemplo\nNa roda de música, uma criança pode cantar. Outra pode tocar um tambor, escolher a próxima música em figuras ou ouvir de longe com abafador. Todas participaram.\n\n## Depois\nPergunte o que funcionou. Anote para a próxima vez.\n\n> Pegue uma atividade que você já faz e escreva três jeitos diferentes de participar dela.",
+     "video_url": "",
+     "materiais": []
+    },
+    {
+     "titulo": "Sobrecarga e segurança",
+     "minutos": 8,
+     "texto": "Lugar cheio, barulho e mudança de última hora podem causar sobrecarga. Às vezes ela vira crise. Não é falta de educação.\n\n## Sinais de que está chegando\n- Tapar os ouvidos.\n- Andar de um lado para o outro.\n- Ficar muito quieta ou muito agitada.\n- Tentar sair do lugar.\n\nOfereça uma pausa antes de virar crise.\n\n## Durante uma crise\n- Chame o responsável, se ele estiver no local.\n- Só uma pessoa fala, com poucas palavras.\n- Afaste curiosos. Não deixe ninguém filmar.\n- Tire do caminho o que pode machucar.\n- Não segure a pessoa à força, a não ser para evitar um perigo imediato, como a rua.\n\n! Nunca deite ninguém de bruços à força nem faça peso sobre as costas, o peito ou o pescoço. Isso pode impedir a respiração. Em emergência, ligue 192.\n\n## Depois\nOfereça água e silêncio. Não exija explicação nem dê bronca. Conte à coordenação o que aconteceu.\n\n> Combine com a sua equipe: onde fica o canto calmo, quem chama o responsável e quem cuida do restante do grupo.",
+     "video_url": "",
+     "materiais": []
+    },
+    {
+     "titulo": "Proteção, sigilo e limites",
+     "minutos": 8,
+     "texto": "Quem acolhe cuida também da confiança que recebeu.\n\n## Sigilo\nDiagnóstico, história da família e situação de vida não se comentam fora da equipe. Nem em grupo de mensagens.\n\n## Fotos e vídeos\nSó fotografe com autorização. Para criança e adolescente, quem autoriza é o responsável. Não poste em perfil pessoal.\n\n## Contato com crianças\n- Fique em local visível e, de preferência, com outro adulto por perto.\n- Ajuda no banheiro ou na troca de roupa só com autorização do responsável e do jeito combinado com a coordenação.\n- Não combine encontros ou conversas particulares fora das atividades.\n\n## Se perceber violência ou abandono\nEscute sem fazer interrogatório. Não prometa segredo. Avise a coordenação na hora. O **Conselho Tutelar** e o **Disque 100** recebem denúncias. O Disque 100 é gratuito, funciona 24 horas e aceita denúncia anônima. Se houver perigo imediato, ligue 190.\n\n## Seu limite\nVoluntário não dá diagnóstico, não indica remédio e não promete atendimento. Dizer “não sei, vou perguntar à equipe” é uma boa resposta.\n\n> Anote o contato da coordenação e do Conselho Tutelar da sua região. Deixe salvo no celular.",
+     "video_url": "",
+     "materiais": []
+    }
+   ],
+   "perguntas": [
+    {
+     "pergunta": "Para a Lei Brasileira de Inclusão, o que é barreira?",
+     "opcoes": [
+      "O que atrapalha a participação da pessoa",
+      "A deficiência da pessoa",
+      "A falta de esforço da pessoa"
+     ],
+     "certa": 0,
+     "explicacao": "A barreira está no espaço, na comunicação ou na atitude."
+    },
+    {
+     "pergunta": "Você quer ajudar uma pessoa em cadeira de rodas. O que faz?",
+     "opcoes": [
+      "Empurra a cadeira logo",
+      "Pergunta se pode ajudar e como ela prefere",
+      "Fala com quem está ao lado dela"
+     ],
+     "certa": 1,
+     "explicacao": "Pergunte antes e aceite o não."
+    },
+    {
+     "pergunta": "O que torna uma atividade inclusiva?",
+     "opcoes": [
+      "Separar um grupo só de pessoas com deficiência",
+      "Fazer a atividade mais fácil para todos",
+      "Oferecer mais de um jeito de participar"
+     ],
+     "certa": 2,
+     "explicacao": "É a mesma atividade, com vários caminhos."
+    },
+    {
+     "pergunta": "Durante uma crise, o que nunca fazer?",
+     "opcoes": [
+      "Diminuir o barulho",
+      "Deitar a pessoa de bruços à força",
+      "Afastar os curiosos"
+     ],
+     "certa": 1,
+     "explicacao": "Deitar de bruços à força pode impedir a respiração."
+    },
+    {
+     "pergunta": "Uma criança conta que está sofrendo violência. O que fazer?",
+     "opcoes": [
+      "Prometer guardar segredo",
+      "Fazer muitas perguntas para ter certeza",
+      "Escutar e avisar a coordenação na hora"
+     ],
+     "certa": 2,
+     "explicacao": "Escute sem interrogar e avise. O Conselho Tutelar e o Disque 100 recebem denúncias."
+    }
+   ]
+  }
+ ],
+ "cartilhas": [
+  {
+   "id": "autismo-sem-mitos",
+   "titulo": "Entendendo o autismo sem mitos",
+   "resumo": "O que é o autismo, o que é mito e onde buscar apoio.",
+   "frase": "Seu filho não precisa ser outra pessoa. Ele precisa de apoio para ser quem é.",
+   "cor": "#FDC300",
+   "aviso": "Este material é um apoio para o dia a dia. Ele não faz diagnóstico e não substitui o acompanhamento de profissionais de saúde, educação ou assistência social. Cada criança é única. Use o que fizer sentido para a sua família.",
+   "fontes": [
+    "Organização Mundial da Saúde: autismo (2023 e 2025)",
+    "Organização Pan-Americana da Saúde: transtorno do espectro autista",
+    "Manual MSD: transtorno do espectro autista"
+   ],
+   "paginas": [
+    {
+     "titulo": "Para começar",
+     "texto": "Talvez você tenha recebido um diagnóstico agora. Talvez ainda esteja esperando respostas.\n\nDúvida, medo, alívio e cansaço podem aparecer juntos. Tudo isso é humano. Você não precisa aprender tudo hoje."
+    },
+    {
+     "titulo": "O que é o autismo",
+     "texto": "O autismo está ligado ao modo como o cérebro se desenvolve. O nome completo é Transtorno do Espectro Autista, ou TEA.\n\nEle pode aparecer:\n- no jeito de se comunicar;\n- no jeito de conviver com outras pessoas;\n- em interesses muito fortes e gosto por rotina;\n- em movimentos repetidos, como balançar as mãos;\n- no jeito de sentir sons, luzes, cheiros, toques e sabores."
+    },
+    {
+     "titulo": "Por que “espectro”?",
+     "texto": "Porque cada pessoa autista é de um jeito. Algumas falam muito. Outras falam pouco ou não falam.\n\nHá quem viva com independência e há quem precise de apoio a vida toda. Precisar de mais apoio não faz ninguém valer menos."
+    },
+    {
+     "titulo": "Mito ou fato?",
+     "texto": "**Mito:** “Vacina causa autismo.”\n**Fato:** Vacina não causa autismo. Especialistas que orientam a Organização Mundial da Saúde analisam o assunto desde 1999 e confirmam isso. Vacinar protege seu filho.\n\n**Mito:** “É culpa da mãe” ou “é falta de limite.”\n**Fato:** O jeito de criar não causa autismo. As causas ainda não são totalmente conhecidas, e a genética costuma ter um papel.\n\n**Mito:** “Autista não sente carinho.”\n**Fato:** Pessoas autistas sentem e amam. Podem mostrar isso de outro jeito, como ficar perto ou dividir algo de que gostam.\n\n**Mito:** “Quem não fala não entende.”\n**Fato:** Falar e entender são coisas diferentes. Converse com a criança. Não fale dela como se ela não estivesse ali.\n\n**Mito:** “Todo autista é gênio.”\n**Fato:** As capacidades variam muito de uma pessoa para outra. Ninguém precisa ter um talento especial para ser respeitado.\n\n**Mito:** “Existe cura.”\n**Fato:** Autismo não é doença a ser curada. Desconfie de quem vende cura, dieta milagrosa ou produto “que resolve”."
+    },
+    {
+     "titulo": "O que ajuda no dia a dia",
+     "texto": "- Fale com frases curtas e claras.\n- Avise antes de mudar de atividade.\n- Dê tempo para a criança responder.\n- Observe o que acalma e o que incomoda.\n- Use os interesses dela para brincar e aprender.\n- Não force abraço, beijo ou olho no olho.\n- Comemore cada passo sem comparar com outras crianças."
+    },
+    {
+     "titulo": "Onde buscar apoio",
+     "texto": "Se algo no desenvolvimento preocupa você, procure a **Unidade Básica de Saúde (UBS)**. Conte o que você observa em casa e leve anotações.\n\nSó profissionais habilitados podem avaliar e dar um diagnóstico.\n\nPara apoio social, procure o **CRAS** mais perto de você."
+    }
+   ]
+  },
+  {
+   "id": "comunicacao-em-casa",
+   "titulo": "Comunicação em casa",
+   "resumo": "Figuras e outras formas simples de conversar, com uma prancha para imprimir.",
+   "frase": "Quando a gente escuta de outros jeitos, a criança descobre que tem voz.",
+   "cor": "#0A7FE0",
+   "aviso": "Este material é um apoio para o dia a dia. Ele não faz diagnóstico e não substitui o acompanhamento de profissionais de saúde, educação ou assistência social. Cada criança é única. Use o que fizer sentido para a sua família.",
+   "prancha": [
+    "ÁGUA",
+    "COMER",
+    "BANHEIRO",
+    "BRINCAR",
+    "PARAR",
+    "AJUDA"
+   ],
+   "fontes": [
+    "Ministério da Saúde: Guia de Comunicação Aumentativa e Alternativa (versão da consulta pública, 2026)"
+   ],
+   "paginas": [
+    {
+     "titulo": "Toda criança se comunica",
+     "texto": "Ela pode usar a fala, mas também o olhar, o gesto, o choro, o corpo ou uma figura. Puxar você pela mão até a geladeira já é um recado.\n\nNosso papel é perceber, responder e oferecer mais caminhos."
+    },
+    {
+     "titulo": "O que é comunicação alternativa",
+     "texto": "São recursos que ajudam quem não fala, fala pouco ou tem dificuldade para falar em alguns momentos. Exemplos: figuras, fotos, gestos, escrita, pranchas de papel e aplicativos.\n\nO nome completo é **Comunicação Aumentativa e Alternativa**, ou **CAA**."
+    },
+    {
+     "titulo": "“Mas isso não atrapalha a fala?”",
+     "texto": "Não. Um guia do Ministério da Saúde afirma que começar cedo não impede a fala e pode até favorecer.\n\nNão é preciso esperar “tentar de tudo” antes. Crianças que já falam também podem usar.\n\nIsso não é promessa de que a criança vai falar. É garantia de que ela tenha como se expressar agora."
+    },
+    {
+     "titulo": "Comece com 6 figuras",
+     "texto": "Água, comer, banheiro, brincar, parar e ajuda.\n\nDesenhe, recorte de folhetos ou use fotos do celular. Escreva a palavra embaixo. Cole em papelão de caixa. O adulto recorta.\n\n“Parar” é tão importante quanto “querer”. Toda criança precisa poder dizer não."
+    },
+    {
+     "titulo": "Como usar",
+     "texto": "- Deixe as figuras onde a criança alcança.\n- Mostre você primeiro. Aponte “água” e diga: “Vou beber água.”\n- Ofereça duas opções: “Água ou suco?”\n- Espere. Conte até 10 em silêncio.\n- Se ela apontar, olhar ou pegar a figura, responda na hora.\n- Repita todos os dias, em momentos reais."
+    },
+    {
+     "titulo": "O que evitar",
+     "texto": "- Esconder as figuras como castigo.\n- Obrigar a criança a falar para ganhar o que pediu.\n- Transformar tudo em teste: “O que é isso? E isso?”\n- Pegar a mão dela à força para apontar.\n- Desistir na primeira semana. Aprender leva tempo."
+    },
+    {
+     "titulo": "Quem pode orientar",
+     "texto": "O **fonoaudiólogo** ajuda a escolher o melhor recurso. Pergunte na UBS como conseguir atendimento.\n\n! Se a criança perder palavras ou habilidades que já tinha, procure a UBS sem esperar."
+    }
+   ]
+  },
+  {
+   "id": "rotina-visual",
+   "titulo": "Rotina visual",
+   "resumo": "Por que ver o que vem depois ajuda, e como montar com papel e caneta.",
+   "frase": "Uma rotina clara diz para a criança: você está seguro, e eu estou com você.",
+   "cor": "#00907C",
+   "aviso": "Este material é um apoio para o dia a dia. Ele não faz diagnóstico e não substitui o acompanhamento de profissionais de saúde, educação ou assistência social. Cada criança é única. Use o que fizer sentido para a sua família.",
+   "fontes": [
+    "Revisão de práticas para pessoas autistas (NCAEP, Universidade da Carolina do Norte)"
+   ],
+   "paginas": [
+    {
+     "titulo": "O que é",
+     "texto": "É uma sequência de figuras que mostra o que vai acontecer. Funciona como a agenda de um adulto, só que com imagens.\n\nExemplo: acordar, banheiro, café, escola."
+    },
+    {
+     "titulo": "Por que pode ajudar",
+     "texto": "A fala some depois que a gente diz. A figura fica ali, e a criança pode olhar de novo.\n\nSaber o que vem depois pode diminuir a insegurança. Uma revisão de pesquisas reconhece os apoios visuais como prática com base científica para pessoas autistas.\n\nMesmo assim, cada criança responde de um jeito."
+    },
+    {
+     "titulo": "O que você precisa",
+     "texto": "- Papel ou papelão\n- Lápis ou caneta\n- Tesoura (para o adulto)\n- Cola, fita ou pregador de roupa\n- Desenhos, recortes ou fotos\n\nNão precisa de impressora. Desenho simples serve."
+    },
+    {
+     "titulo": "Monte em 5 passos",
+     "texto": "- **Escolha um momento só.** Comece pelo mais difícil, como a hora de dormir.\n- **Divida em 3 ou 4 passos.** Exemplo: banho, pijama, história, dormir.\n- **Faça uma figura para cada passo** e escreva a palavra embaixo.\n- **Coloque em ordem,** de cima para baixo ou da esquerda para a direita.\n- **Pendure na altura dos olhos da criança,** onde a ação acontece."
+    },
+    {
+     "titulo": "Como usar",
+     "texto": "- Antes de começar, olhem juntos a sequência.\n- Aponte: “Agora, banho. Depois, pijama.”\n- Quando terminar um passo, a criança vira ou tira a figura.\n- Use as mesmas palavras todos os dias.\n- Elogie o esforço: “Você olhou e foi para o banho!”"
+    },
+    {
+     "titulo": "Quando o plano muda",
+     "texto": "Faça uma figura de **“MUDOU”**, com um ponto de exclamação.\n\nMostre: “Hoje mudou. Não tem parque. Tem casa da vovó.” Avise assim que souber e diga o que continua igual."
+    },
+    {
+     "titulo": "Se não funcionar",
+     "texto": "- Tem passos demais? Fique com dois: **agora** e **depois**.\n- A criança não entende o desenho? Tente foto ou o próprio objeto.\n- Perdeu o interesse? Inclua algo de que ela gosta.\n- Foi um dia ruim? Tente amanhã.\n\nA rotina é um apoio, não uma prisão. Descanso e brincadeira também entram."
+    }
+   ]
+  },
+  {
+   "id": "crises-e-sobrecarga",
+   "titulo": "Crises e regulação sensorial",
+   "resumo": "O que fazer na hora, como prevenir e quando pedir ajuda.",
+   "frase": "Primeiro a segurança. Depois a calma. A conversa pode esperar.",
+   "cor": "#C8102E",
+   "aviso": "Este material é um apoio para o dia a dia. Ele não faz diagnóstico e não substitui o acompanhamento de profissionais de saúde, educação ou assistência social. Cada criança é única. Use o que fizer sentido para a sua família.",
+   "fontes": [
+    "National Autistic Society: crises (meltdowns)",
+    "Raising Children Network: crises em crianças e adolescentes autistas"
+   ],
+   "paginas": [
+    {
+     "titulo": "Em caso de emergência",
+     "texto": "! Ligue 192 (SAMU) se a criança tiver dificuldade para respirar, desmaiar, tiver convulsão, se machucar com gravidade, bater a cabeça com força ou estiver em perigo e você não conseguir protegê-la.\n\n! Nunca deite a criança de bruços à força. Nunca faça peso sobre o corpo nem aperte o peito ou o pescoço. Isso pode impedir a respiração."
+    },
+    {
+     "titulo": "O que é uma crise",
+     "texto": "É uma sobrecarga tão grande que a criança perde o controle do que faz. Ela pode gritar, chorar, bater, fugir ou se isolar. Às vezes a crise é silenciosa: a criança para, fica quieta ou não consegue falar.\n\nNão é birra nem falta de educação. Castigo não ajuda."
+    },
+    {
+     "titulo": "O que pode causar",
+     "texto": "- Barulho, luz forte, cheiro ou roupa que incomoda\n- Lugar cheio\n- Mudança sem aviso\n- Não conseguir dizer o que quer\n- Fome, sede, sono, calor ou **dor**\n- Vários incômodos pequenos no mesmo dia\n\n! Se o comportamento mudou de repente, pode ser dor ou doença. Procure a UBS."
+    },
+    {
+     "titulo": "Sinais de que está chegando",
+     "texto": "- Tapar os ouvidos\n- Andar de um lado para o outro\n- Balançar o corpo mais que o normal\n- Ficar irritada ou muito quieta\n- Tentar sair do lugar\n\nBalançar também pode ser só um jeito de se acalmar ou mostrar alegria. Se não machuca, não precisa impedir.\n\nViu os sinais? Diminua o barulho, ofereça uma pausa e fale menos."
+    },
+    {
+     "titulo": "Na hora da crise",
+     "texto": "- **Respire.** Sua calma ajuda.\n- **Proteja.** Afaste objetos que machucam. Fique entre a criança e a rua, a escada ou a janela.\n- **Diminua os estímulos.** Apague a luz e desligue o som.\n- **Dê espaço.** Peça para as pessoas se afastarem e não filmarem.\n- **Fale pouco.** “Estou aqui. Você está seguro.”\n- **Não toque sem necessidade.** Só abrace se você sabe que ela gosta.\n- **Espere.** Não tenha pressa.\n\nSe ela bater a cabeça, coloque algo macio entre a cabeça e o chão ou a parede."
+    },
+    {
+     "titulo": "Depois da crise",
+     "texto": "Ofereça água, silêncio e algo conhecido. Não dê bronca nem exija explicação.\n\nQuando os dois estiverem bem, anote:\n- O que aconteceu antes?\n- Onde estávamos? Que horas eram?\n- O que ajudou?"
+    },
+    {
+     "titulo": "Como prevenir",
+     "texto": "- Avise antes de mudar de atividade.\n- Faça pausas em dias cheios.\n- Vá a lugares movimentados em horários calmos.\n- Combine um sinal ou figura de “preciso sair”.\n- Monte um **cantinho calmo**: almofada, coberta leve, pouca luz.\n- Leve uma sacola de apoio: água, lanche, brinquedo preferido, boné ou abafador.\n\nO cantinho calmo é um lugar de descanso. Nunca use como castigo e nunca tranque a criança.\n\nNem toda crise pode ser evitada. Isso não é falha sua."
+    },
+    {
+     "titulo": "Cuide de você também",
+     "texto": "Depois da crise, o adulto também fica abalado. Beba água, respire e chame alguém de confiança.\n\nSe as crises são frequentes ou alguém se machuca, converse com a UBS ou com o CAPS infantil (CAPSi), onde houver.\n\nSe estiver muito difícil para você, ligue **188 (CVV)**. É gratuito."
+    }
+   ]
+  },
+  {
+   "id": "direitos",
+   "titulo": "Direitos da pessoa com deficiência",
+   "resumo": "BPC, passe livre e atendimento prioritário: quem pode e como pedir.",
+   "frase": "Pedir um direito não é pedir favor.",
+   "cor": "#0B47B8",
+   "conferido": "de 22 a 28/12/2026",
+   "aviso": "Material informativo. As regras podem mudar, então confirme no órgão responsável antes de pedir. Não substitui orientação jurídica nem o atendimento do INSS, do CRAS ou da Defensoria Pública. O Instituto não concede benefícios e não garante a aprovação de pedidos.",
+   "fontes": [
+    "Lei nº 8.742/1993 (LOAS)",
+    "Gov.br: Solicitar BPC à pessoa com deficiência",
+    "Lei nº 8.899/1994 e Portaria Interministerial nº 2/2026 (passe livre)",
+    "Lei nº 10.048/2000 (atendimento prioritário)",
+    "Lei nº 12.764/2012 (pessoa com autismo)",
+    "Lei nº 13.146/2015 (Lei Brasileira de Inclusão)"
+   ],
+   "paginas": [
+    {
+     "titulo": "Antes de tudo",
+     "texto": "Para a lei, a pessoa autista é pessoa com deficiência em todos os efeitos. (Lei 12.764/2012)\n\nEsta cartilha informa. Ela não garante que o pedido será aceito, porque cada caso é analisado pelo órgão responsável."
+    },
+    {
+     "titulo": "BPC: o que é",
+     "texto": "BPC é o **Benefício de Prestação Continuada**. Muita gente chama de **LOAS**, que é o nome da lei.\n\nEle paga um salário mínimo por mês, e não é preciso ter contribuído para o INSS. O BPC não tem 13º e não deixa pensão por morte."
+    },
+    {
+     "titulo": "BPC: quem pode pedir",
+     "texto": "A pessoa com deficiência, **de qualquer idade**, que atenda às regras:\n- **Deficiência:** as dificuldades precisam durar pelo menos 2 anos e, junto com as barreiras do dia a dia, atrapalhar a participação na sociedade.\n- **Renda:** em regra, até 1/4 do salário mínimo por pessoa da família.\n- **Cadastro Único:** atualizado há menos de 2 anos e com o CPF de todos da família.\n- **Biometria:** pedidos novos precisam de um registro em base oficial, como a nova identidade (CIN), a CNH ou o título de eleitor. Há casos de dispensa.\n\n! A regra da biometria muda em 2027: quem ainda não tem registro na CNH ou no título deve tirar a nova identidade (CIN). Na dúvida, ligue 135.\n\nO laudo ajuda, mas **não garante** o benefício. O INSS faz uma avaliação médica e uma avaliação social."
+    },
+    {
+     "titulo": "BPC: como pedir",
+     "texto": "- Vá ao **CRAS** ou ao posto do Cadastro Único e atualize os dados.\n- Separe documento e CPF de todos da casa, laudos, relatórios e receitas.\n- Peça no aplicativo ou site **Meu INSS**. Dúvidas: **telefone 135**.\n- Compareça às avaliações marcadas.\n- Acompanhe em “Consultar Pedidos”.\n\nO pedido é gratuito, e a resposta leva em média 45 dias.\n\n**Foi negado?** Leia o motivo no Meu INSS. Você pode apresentar recurso em até 30 dias depois de saber do resultado. Quem não pode pagar advogado pode procurar a **Defensoria Pública da União**.\n\n! Cuidado com golpe: ninguém pode garantir aprovação. Não passe sua senha do gov.br."
+    },
+    {
+     "titulo": "Passe livre para viajar entre estados",
+     "texto": "Dá passagem gratuita à pessoa com deficiência de baixa renda. Vale para ônibus, trem e barco entre estados. A regra não inclui avião.\n\n**Quem pode:** quem tem renda de até um salário mínimo por pessoa da família e comprova a deficiência pelo BPC ou pelo Registro de Referência da Pessoa com Deficiência.\n\n- Cada veículo do serviço convencional reserva pelo menos 2 vagas.\n- Em geral, a autorização de viagem deve ser pedida à empresa até 3 horas antes da saída do ponto inicial da linha.\n- O acompanhante também pode ter direito, se um médico confirmar que ele é necessário.\n\n**Como pedir:** em gov.br, busque “Passe Livre Interestadual”. O prazo de resposta é de 15 dias e pode ser prorrogado por mais 15."
+    },
+    {
+     "titulo": "Ônibus e metrô da sua cidade",
+     "texto": "O passe livre entre estados não vale no ônibus da cidade. Cada município ou estado tem sua regra. Pergunte no CRAS ou na secretaria de transporte.\n\n**Mora no Distrito Federal?** O nome é **Cartão Especial**. É pedido no BRB Mobilidade ou em postos do Na Hora que fazem esse serviço. Confirme antes os documentos e o limite de renda."
+    },
+    {
+     "titulo": "Atendimento prioritário",
+     "texto": "A lei dá prioridade à pessoa com deficiência e à pessoa autista. Quem acompanha é atendido junto. (Lei 10.048/2000)\n\n- Não tem fila ou guichê exclusivo? A pessoa deve ser a próxima, assim que terminar o atendimento em andamento.\n- No transporte coletivo, deve haver assentos reservados e identificados.\n- No pronto-socorro, a ordem segue os protocolos médicos. Casos mais graves podem passar na frente.\n\nA **Carteira da Pessoa Autista (CIPTEA)** ajuda a mostrar o direito quando a deficiência não é visível. Quem emite é o estado, o DF ou o município."
+    },
+    {
+     "titulo": "Se o direito for negado",
+     "texto": "- Peça o motivo por escrito ou anote o que disseram.\n- Anote data, hora, local e nome de quem atendeu.\n- Procure a ouvidoria do lugar.\n- Ligue para o **Disque 100**. É gratuito e funciona 24 horas.\n- Procure a Defensoria Pública ou o CRAS."
+    }
+   ]
+  }
+ ]
+}

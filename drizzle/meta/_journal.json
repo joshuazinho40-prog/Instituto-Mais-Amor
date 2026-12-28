@@ -204,6 +204,13 @@
       "when": 1795618800014,
       "tag": "0028_visitas",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1798459200000,
+      "tag": "0029_educa_certificados",
+      "breakpoints": true
     }
   ]
 }
