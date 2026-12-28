@@ -141,6 +141,16 @@ test('domínio secundário redireciona para o endereço oficial só quando ativa
   assert.equal((await fetch(origin + '/contato', {redirect: 'manual'})).status, 200);
 });
 
+test('contador soma a visita de navegador e ignora robôs no PostgreSQL', async () => {
+  const visit = agent => fetch(origin + '/api/visita', {method: 'POST',
+    headers: {Origin: publicOrigin, 'Content-Type': 'application/json', 'User-Agent': agent},
+    body: JSON.stringify({p: '/contato', e: 'pagina', r: '', u: ''})});
+  const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile Safari/604.1';
+  for (const agent of [phone, phone, 'Googlebot/2.1']) assert.equal((await visit(agent)).status, 204);
+  assert.deepEqual((await pg.query('SELECT caminho,evento,dispositivo,total::int AS total FROM visitas_diarias')).rows,
+    [{caminho: '/contato.html', evento: 'pagina', dispositivo: 'celular', total: 2}]);
+});
+
 test('login próprio valida a sessão e rejeita identidade fornecida pelo visitante', async () => {
   const redirect = await fetch(origin + '/admin', {redirect: 'manual'});
   assert.equal(redirect.headers.get('location'), publicOrigin + '/entrar?return_to=%2Fadmin');

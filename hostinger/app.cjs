@@ -58,7 +58,7 @@ function createApp({worker, env, origin, auth, proxyHops = 1, canonicalRedirect 
     // These identity headers are trusted by the original Sites Worker. Construct
     // them exclusively from the verified server-side Supabase session.
     const headers = new Headers();
-    for (const name of ['origin', 'content-type', 'content-length', 'if-none-match', 'if-range', 'range', 'x-file-name']) {
+    for (const name of ['origin', 'content-type', 'content-length', 'if-none-match', 'if-range', 'range', 'user-agent', 'x-file-name']) {
       const value = req.get(name);
       if (value !== undefined) headers.set(name, value);
     }
