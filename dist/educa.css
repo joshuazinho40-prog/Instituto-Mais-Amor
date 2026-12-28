@@ -12,7 +12,7 @@
 .educa-ilhas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 14px}
 .educa-ilhas li:nth-child(even){transform:translateY(22px)}
 .educa-ilhas a{display:block;text-align:center;text-decoration:none;border-radius:18px;padding:4px 4px 10px}
-.educa-ilhas img{display:block;width:100%;height:auto;transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.educa-ilhas img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;object-position:50% 100%;transition:transform .28s cubic-bezier(.16,1,.3,1)}
 .educa-ilhas a:hover img{transform:translateY(-8px)}
 .educa-ilhas strong{display:block;font:700 1.0625rem/1.25 Sora,Inter,sans-serif;color:#0B47B8!important;margin-top:4px}
 .educa-ilhas a:hover strong{text-decoration:underline;text-underline-offset:.2em}
