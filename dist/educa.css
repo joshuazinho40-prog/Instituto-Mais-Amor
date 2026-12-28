@@ -1,0 +1,42 @@
+/* Área Mais Amor Educa (projeto 3). Carregada só nessa página, depois do tema. */
+.educa-hero{padding:clamp(28px,5vw,64px) 0 clamp(36px,5vw,72px)}
+.educa-hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,60px);align-items:center}
+.educa-hero h1{font-size:clamp(2.5rem,5.4vw,4.4rem);line-height:1.02;letter-spacing:-.035em;margin:18px 0 20px;text-wrap:balance}
+.ima-blue-site main .educa-hero h1 b{color:#0B47B8!important;display:block}
+.educa-hero p{font-size:1.125rem;line-height:1.7;max-width:52ch}
+.educa-hero .actions,.educa-participar .actions{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0 22px}
+.educa-hero img{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 26px 50px -18px #0B2A5B80}
+.educa-jogos{padding:clamp(40px,6vw,84px) 0}
+.educa-jogos h2,.educa-texto h2,.educa-participar h2{font-size:clamp(1.8rem,3.6vw,2.8rem);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+.educa-jogos .wrap>p{font-size:1.0625rem;line-height:1.7;max-width:62ch;margin:0 0 30px}
+.educa-ilhas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 14px}
+.educa-ilhas li:nth-child(even){transform:translateY(22px)}
+.educa-ilhas a{display:block;text-align:center;text-decoration:none;border-radius:18px;padding:4px 4px 10px}
+.educa-ilhas img{display:block;width:100%;height:auto;transition:transform .28s cubic-bezier(.16,1,.3,1)}
+.educa-ilhas a:hover img{transform:translateY(-8px)}
+.educa-ilhas strong{display:block;font:700 1.0625rem/1.25 Sora,Inter,sans-serif;color:#0B47B8!important;margin-top:4px}
+.educa-ilhas a:hover strong{text-decoration:underline;text-underline-offset:.2em}
+.educa-ilhas span{display:block;font-size:.9375rem;line-height:1.45;color:#2B3F63;margin-top:4px}
+.educa-jogos .educa-aviso{margin:56px 0 0;font-size:.9375rem}
+.educa-texto{padding:clamp(40px,6vw,84px) 0}
+.educa-texto .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(32px,5vw,72px);align-items:start}
+.educa-texto p{font-size:1.0625rem;line-height:1.8;max-width:66ch;margin:0 0 18px}
+.educa-texto h2:not(:first-child){margin-top:52px}
+.educa-lista{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.educa-lista li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;font-size:1.0625rem;line-height:1.55;align-items:start}
+.educa-lista svg{width:34px;height:34px;margin-top:-4px}
+.educa-lista li:nth-child(4n+1) svg{fill:#FDC300}.educa-lista li:nth-child(4n+2) svg{fill:#0A7FE0}.educa-lista li:nth-child(4n+3) svg{fill:#C8102E}.educa-lista li:nth-child(4n) svg{fill:#00907C}
+.educa-texto .project-facts{position:sticky;top:130px}
+.educa-participar{background:#0B2A5B;padding:clamp(40px,6vw,76px) 0}
+.educa-participar .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px);align-items:center}
+.ima-blue-site main .educa-participar :is(h2,p){color:#fff!important}
+.educa-participar p{font-size:1.0625rem;line-height:1.75;max-width:66ch}
+.educa-participar .educa-logo{display:block;width:clamp(180px,24vw,290px);height:auto;background:#fff;border-radius:20px;padding:12px}
+@media(max-width:900px){.educa-hero .wrap,.educa-texto .wrap,.educa-participar .wrap{grid-template-columns:minmax(0,1fr)}.educa-ilhas{grid-template-columns:repeat(3,minmax(0,1fr))}.educa-texto .project-facts{position:static}}
+@media(max-width:560px){.educa-ilhas{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}.educa-participar .educa-logo{order:-1}}
+@media(prefers-reduced-motion:reduce){.educa-ilhas img{transition:none}}
+.ima-blue-site main #como-participar :is(h2,p){color:#fff!important;text-shadow:none!important}
+.ima-blue-site main .educa-participar .button.light{background:#fff!important}
+.ima-blue-site main .educa-ilhas a,.ima-blue-site main .educa-ilhas a span{text-decoration:none!important}
+.ima-blue-site main .educa-jogos .educa-aviso{margin-top:76px}
+.educa-participar{scroll-margin-top:110px}

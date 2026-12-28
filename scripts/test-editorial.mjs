@@ -75,7 +75,15 @@ try {
     assert.deepEqual(snapshot.tables[name], [], name);
   }
   assert.equal(snapshot.tables.site_configuracoes.find(row => row.chave === 'projeto_acoes_impacto').valor, '6');
-  console.log('PASS editorial: projetos, quatro imagens e vídeos com byte ranges sem rede; inventário público com tabelas privadas vazias.');
+  // Mais Amor Educa: página própria com o texto do painel, endereço curto e jogos sem script embutido (CSP).
+const educa = await (await request('/projeto-3.html')).text();
+assert.match(educa, /<h1>Mais Amor <b>Educa<\/b><\/h1>/);assert.match(educa, /Democratizar o acesso à educação e ao conhecimento\./);assert.equal(educa.match(/href="\/educa-jogos\.html#/g).length, 10);
+assert.equal(await (await request('/educa')).text(), educa);
+assert.doesNotMatch(await (await request('/projeto-2.html')).text(), /educa-jogos/);
+const games = await request('/educa-jogos.html'), gamesHtml = await games.text();
+assert.equal(games.status, 200);assert.doesNotMatch(gamesHtml, /<script(?![^>]*\bsrc=)/);assert.equal((await request('/educa-jogos.js')).status, 200);
+for (const [, src] of educa.matchAll(/src="(\/assets\/educa\/[^"]+)"/g)) assert.equal((await request(src)).status, 200, src);
+console.log('PASS editorial: projetos, quatro imagens e vídeos com byte ranges sem rede; inventário público com tabelas privadas vazias.');
 } finally {
   globalThis.fetch = network;
   db.close();
