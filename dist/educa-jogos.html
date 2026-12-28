@@ -51,10 +51,10 @@ button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2
 </section>
 
 <style>
-#jogo{position:relative;isolation:isolate;min-height:100dvh;overflow:clip;display:grid;grid-template-columns:minmax(220px,310px) auto 92px;justify-content:center;align-items:center;gap:clamp(14px,2vw,30px);padding:16px}
+#jogo{position:relative;isolation:isolate;min-height:100dvh;overflow:clip;display:grid;grid-template-columns:minmax(220px,310px) minmax(0,calc(min(100dvh - 32px,860px)*.9375)) 92px;justify-content:center;align-items:center;gap:clamp(14px,2vw,30px);padding:16px}
 #amb{position:absolute;z-index:-1;inset:-70px;width:calc(100% + 140px);height:calc(100% + 140px);filter:blur(30px) saturate(1.15);pointer-events:none}
 @keyframes abre{from{opacity:0;transform:scale(1.07)}}#jogo.abre{animation:abre .5s var(--sai)}
-#palco{display:block;height:min(calc(100dvh - 32px),860px);aspect-ratio:600/640;max-width:100%;border-radius:32px;box-shadow:0 0 0 6px #ffffffb8,0 30px 60px -18px #0b2a5b8c;user-select:none;-webkit-user-select:none;overflow:hidden;background:#fff}
+#palco{display:block;width:100%;height:auto;aspect-ratio:600/640;border-radius:32px;box-shadow:0 0 0 6px #ffffffb8,0 30px 60px -18px #0b2a5b8c;user-select:none;-webkit-user-select:none;overflow:hidden;background:#fff}
 #palco:focus:not(:focus-visible){outline:none}#palco text{font-family:Sora,system-ui,sans-serif;font-weight:700;fill:var(--ink);text-anchor:middle}
 .lado{display:grid;gap:14px;align-content:center}
 .topo{display:flex;align-items:center;gap:10px;background:#fffdf9;border-radius:22px;padding:8px;box-shadow:var(--sombra)}.topo h2{font-size:19px;flex:1}
