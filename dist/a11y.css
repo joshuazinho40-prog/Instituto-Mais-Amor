@@ -1,0 +1,112 @@
+@font-face { font-family: 'Atkinson Next'; src: url(assets/fonts/atkinson-next-var.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+
+/* ---------- Botão e painel ---------- */
+.a11y { position: fixed; left: 16px; bottom: 16px; z-index: 60; font-family: Inter, system-ui, sans-serif; color: #0B2A5B; }
+.a11y button { font: 600 1rem/1.25 Inter, system-ui, sans-serif; color: inherit; cursor: pointer; }
+.a11y-abrir { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 16px 8px 12px; border: 2px solid #FFF; border-radius: 12px; background: #0B47B8; color: #FFF !important; box-shadow: 0 6px 18px #0B2A5B59; }
+.a11y-abrir:hover { background: #08348C; }
+.a11y :focus-visible { outline: 3px solid #0B2A5B !important; outline-offset: 2px; box-shadow: 0 0 0 7px #FFC71F; }
+.a11y-painel { position: absolute; left: 0; bottom: calc(100% + 12px); box-sizing: border-box; width: min(380px, calc(100vw - 32px)); max-height: calc(100dvh - 110px); overflow-y: auto; overscroll-behavior: contain; padding: 16px; border: 2px solid #0B47B8; border-radius: 14px; background: #FFF; box-shadow: 0 18px 50px #0B2A5B59; }
+.a11y-painel[hidden] { display: none; }
+.a11y-painel:focus { outline: none !important; box-shadow: 0 18px 50px #0B2A5B59; }
+.a11y-topo { position: sticky; top: -16px; z-index: 1; margin: -16px -16px 0; padding: 12px 16px; background: #FFF; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.a11y-topo h2 { margin: 0; font: 700 1.25rem/1.2 Sora, system-ui, sans-serif; letter-spacing: 0; color: #0B2A5B; text-shadow: none !important; }
+.a11y-topo button, .a11y-letra button, .a11y-limpar { min-width: 48px; min-height: 48px; padding: 8px 14px; border: 2px solid #0B47B8; border-radius: 10px; background: #FFF; }
+.a11y-letra { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 12px 0; text-align: center; }
+.a11y-letra strong { grid-column: 1 / -1; text-align: left; }
+.a11y-letra button { font-size: 1.15rem; font-weight: 700; }
+.a11y-letra [aria-disabled="true"] { border-color: #6B7A93; color: #5A6780; cursor: default; }
+.a11y .a11y-opcao { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 10px 0; border: 0; border-top: 1px solid #C9D6EA; background: none; text-align: left; }
+.a11y-opcao strong { display: block; font-weight: 600; }
+.a11y-opcao small { display: block; margin-top: 2px; font-size: .875rem; font-weight: 400; color: #2B3F63; }
+.a11y-opcao i { flex: none; position: relative; width: 52px; height: 30px; box-sizing: border-box; border: 2px solid #55637C; border-radius: 15px; background: #FFF; }
+.a11y-opcao i::after { content: ""; position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; border-radius: 50%; background: #55637C; }
+.a11y-opcao[aria-checked="true"] i { border-color: #0B47B8; background: #0B47B8; }
+.a11y-opcao[aria-checked="true"] i::after { left: 26px; background: #FFF; }
+.a11y-limpar { width: 100%; margin-top: 8px; }
+.a11y-aviso { min-height: 1.4em; margin: 8px 0 0; font-size: .875rem; line-height: 1.4; color: #2B3F63; }
+.a11y-pronto .cine-pause { display: none; }
+.ima-blue-site .footer { padding-bottom: 88px; }
+@media (max-width: 760px) {
+  .a11y { left: 10px; bottom: 10px; }
+  .a11y-abrir { width: 52px; padding: 0; justify-content: center; }
+  .a11y-abrir span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .a11y-painel { position: fixed; left: 8px; right: 8px; bottom: 72px; width: auto; max-height: 62dvh; }
+}
+@media (forced-colors: active) { .a11y-opcao[aria-checked="true"] i { background: Highlight; forced-color-adjust: none; } }
+@media print { .a11y { display: none; } }
+
+/* ---------- Letra ---------- */
+html[data-a11y-letra="1"] { font-size: 115%; }
+html[data-a11y-letra="2"] { font-size: 130%; }
+html[data-a11y-letra="3"] { font-size: 150%; }
+html[data-a11y-letra] :is(main, .footer, header) :is(h1, h2, h3, h4, p, a, li, button, label) { overflow-wrap: break-word; }
+html[data-a11y-letra] body#topo main * { min-width: 0; }
+@media (max-width: 760px) {
+  html[data-a11y-letra] .footer-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  html[data-a11y-letra] body#topo header .header-row { gap: 8px; }
+  html[data-a11y-letra] body#topo header .header-row > :first-child { min-width: 0; flex-shrink: 1; }
+  html[data-a11y-letra] body#topo header .menu-toggle { flex: none; }
+  html[data-a11y-letra] body#topo header .header-cta { padding-inline: 10px; font-size: .75rem; white-space: normal; text-align: center; }
+}
+@media (min-width: 901px) {
+  html:is([data-a11y-letra="2"], [data-a11y-letra="3"]) body#topo header .header-row { flex-wrap: wrap; justify-content: space-between; }
+  html:is([data-a11y-letra="2"], [data-a11y-letra="3"]) body#topo header #navigation { order: 3; flex: 1 0 100%; flex-wrap: wrap; row-gap: 0; }
+}
+
+/* ---------- Espaço, fonte e links ---------- */
+html[data-a11y-espaco] body#topo :is(main, .footer) :is(p, li, dd, dt, td, label, a, small, summary, figcaption, blockquote) { line-height: 1.8 !important; letter-spacing: .06em !important; word-spacing: .16em !important; }
+html[data-a11y-espaco] body#topo main :is(h1, h2, h3, h4) { line-height: 1.4 !important; letter-spacing: .03em !important; }
+html[data-a11y-espaco] body#topo main p + p { margin-top: 1.5em; }
+html[data-a11y-fonte] body#topo, html[data-a11y-fonte] body#topo *:not(svg, svg *) { font-family: 'Atkinson Next', Inter, system-ui, sans-serif !important; font-style: normal !important; }
+html[data-a11y-links] body#topo :is(main, .footer) a:not(:has(img)) { text-decoration: underline 2px !important; text-underline-offset: .2em !important; }
+html[data-a11y-links] body#topo main a:not(:has(img)):not([class*="button"]) { font-weight: 700 !important; }
+
+/* ---------- Parar animações ---------- */
+html[data-a11y-parado] { scroll-behavior: auto !important; }
+html[data-a11y-parado] body *, html[data-a11y-parado] body *::before, html[data-a11y-parado] body *::after { animation: none !important; transition: none !important; }
+html[data-a11y-parado] body#topo [data-cine] { opacity: 1 !important; transform: none !important; filter: none !important; }
+html[data-a11y-parado] body#topo :is(.home-hero-visual, .portal-hero-copy, .cine-layer) { transform: none !important; opacity: 1 !important; }
+html[data-a11y-parado] .cine-on .portal-hero::after { display: none; }
+
+/* ---------- Modo calmo ---------- */
+/* filter no <html>, nunca no body: no body os elementos fixos se soltam. */
+html[data-a11y-calmo] { filter: saturate(.55); background: #E4EDF8 !important; }
+html:is([data-a11y-calmo], [data-a11y-contraste]) .cine-stage { display: none !important; }
+html[data-a11y-calmo] body#topo main :is(section, .page-intro) { background-image: none !important; }
+
+/* ---------- Alto contraste ---------- */
+html[data-a11y-contraste] .home-hero-visual { display: none !important; }
+html[data-a11y-contraste] { background: #000 !important; color-scheme: dark; }
+html[data-a11y-contraste] body#topo { background: #000 !important; }
+html[data-a11y-contraste] body#topo *:not(img, video, picture, svg, svg *, iframe, canvas) { background-color: #000 !important; background-image: none !important; color: #FFF !important; border-color: #FFF !important; box-shadow: none !important; text-shadow: none !important; }
+html[data-a11y-contraste] body#topo *:not(.a11y-opcao i)::before, html[data-a11y-contraste] body#topo *:not(.a11y-opcao i)::after { background: none !important; box-shadow: none !important; color: #FFF !important; }
+html[data-a11y-contraste] body#topo :is(a, a *):not(img, svg, svg *) { color: #FFE93B !important; }
+html[data-a11y-contraste] body#topo :is(button, input, select, textarea, .portal-button, .button, .header-cta) { border: 2px solid #FFE93B !important; }
+html[data-a11y-contraste] body#topo .a11y-opcao { border-width: 1px 0 0 !important; }
+html[data-a11y-contraste] body#topo :is(button, a):hover { outline: 2px solid #FFE93B; }
+html[data-a11y-contraste] body#topo :focus-visible { outline: 3px solid #FFF !important; outline-offset: 3px; box-shadow: 0 0 0 7px #0B47B8 !important; }
+html[data-a11y-contraste] body#topo .a11y-opcao[aria-checked="true"] i { background: #FFE93B !important; }
+html[data-a11y-contraste] body#topo .a11y-opcao i::after { background: #FFF !important; }
+html[data-a11y-contraste] body#topo .a11y-opcao[aria-checked="true"] i::after { background: #000 !important; }
+
+/* ---------- Correções da crítica do Claude (2026-12-29) ---------- */
+/* Com qualquer ajuste de leitura ligado, o conteúdo aparece sem esperar a animação de revelação. */
+html:is([data-a11y-letra], [data-a11y-espaco], [data-a11y-fonte], [data-a11y-links], [data-a11y-calmo], [data-a11y-contraste]) body#topo [data-cine] { opacity: 1 !important; transform: none !important; filter: none !important; }
+
+/* Alto contraste: ícone do menu em amarelo e A−/A+ desabilitado com borda tracejada branca. */
+html[data-a11y-contraste] body#topo .menu-toggle { color: #FFE93B !important; }
+html[data-a11y-contraste] body#topo .menu-toggle svg { stroke: #FFE93B !important; }
+html[data-a11y-contraste] body#topo .a11y-letra button[aria-disabled="true"] { border: 2px dashed #FFF !important; color: #FFF !important; }
+
+/* O painel acompanha o tamanho da letra até o teto, ganha largura no desktop e rola com barra fina. */
+.a11y-painel { font-size: min(1rem, 20px); scrollbar-width: thin; scrollbar-color: #0B47B8 #E4EDF8; }
+.a11y-painel::-webkit-scrollbar { width: 8px; }
+.a11y-painel::-webkit-scrollbar-thumb { background: #0B47B8; border-radius: 4px; }
+@media (min-width: 761px) { .a11y-painel { width: min(460px, calc(100vw - 32px)); } }
+
+/* Telas de até 400px com a letra ampliada: o CTA "Pedir acolhimento" desce para a segunda linha. */
+@media (max-width: 400px) {
+  html[data-a11y-letra] body#topo header .header-row { flex-wrap: wrap; }
+  html[data-a11y-letra] body#topo header .header-cta { order: 3; flex: 1 0 100%; margin-left: 0; }
+}
