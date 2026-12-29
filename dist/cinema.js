@@ -156,7 +156,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     'main section:not(.portal-hero) .portal-label',
     'main section:not(.portal-hero) .eyebrow',
     'main section:not(.portal-hero) .wrap > p',
-    'main :is(.card, .program-card, .project-card, .path-card, .portal-support-grid li, .institutional-gallery figure, .project-update, .impact-metric, .portal-video, .portal-form, .portal-aside, figure)',
+    'main :is(.card, .program-card, .project-card, .path-card, .portal-support-grid li, .institutional-gallery figure, .project-update, .impact-metric, .portal-video, .portal-aside, figure)',
   ].join(','));
   // Cada tipo de bloco entra como numa cena: títulos se revelam de baixo para cima,
   // cartões chegam em 3D alternando os lados e imagens saem do desfoque.
@@ -182,7 +182,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
     for (const entry of entries) {
       if (entry.isIntersecting || entry.boundingClientRect.top < 0) show(entry.target);
     }
-  }, {rootMargin: '0px 0px -12% 0px', threshold: .12});
+  }, {rootMargin: '0px 0px -12% 0px', threshold: 0});
   let sweeping = false;
   const sweep = () => {
     sweeping = false;
@@ -193,6 +193,7 @@ if (body && body.classList.contains('ima-blue-site') && !document.querySelector(
   addEventListener('scroll', () => { if (!sweeping) { sweeping = true; setTimeout(sweep, 160); } }, {passive: true});
   addEventListener('hashchange', sweep);
   document.querySelectorAll('[data-cine]').forEach(el => reveal.observe(el));
+  setTimeout(sweep, 1200); // garante que nada na tela fique invisível
   // Blocos acrescentados depois (projetos carregados do banco) também entram com efeito.
   new MutationObserver(records => {
     for (const record of records) for (const node of record.addedNodes) {

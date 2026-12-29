@@ -89,3 +89,24 @@ html[data-a11y-contraste] body#topo :focus-visible { outline: 3px solid #FFF !im
 html[data-a11y-contraste] body#topo .a11y-opcao[aria-checked="true"] i { background: #FFE93B !important; }
 html[data-a11y-contraste] body#topo .a11y-opcao i::after { background: #FFF !important; }
 html[data-a11y-contraste] body#topo .a11y-opcao[aria-checked="true"] i::after { background: #000 !important; }
+
+/* ---------- Correções da crítica do Claude (2026-12-29) ---------- */
+/* Com qualquer ajuste de leitura ligado, o conteúdo aparece sem esperar a animação de revelação. */
+html:is([data-a11y-letra], [data-a11y-espaco], [data-a11y-fonte], [data-a11y-links], [data-a11y-calmo], [data-a11y-contraste]) body#topo [data-cine] { opacity: 1 !important; transform: none !important; filter: none !important; }
+
+/* Alto contraste: ícone do menu em amarelo e A−/A+ desabilitado com borda tracejada branca. */
+html[data-a11y-contraste] body#topo .menu-toggle { color: #FFE93B !important; }
+html[data-a11y-contraste] body#topo .menu-toggle svg { stroke: #FFE93B !important; }
+html[data-a11y-contraste] body#topo .a11y-letra button[aria-disabled="true"] { border: 2px dashed #FFF !important; color: #FFF !important; }
+
+/* O painel acompanha o tamanho da letra até o teto, ganha largura no desktop e rola com barra fina. */
+.a11y-painel { font-size: min(1rem, 20px); scrollbar-width: thin; scrollbar-color: #0B47B8 #E4EDF8; }
+.a11y-painel::-webkit-scrollbar { width: 8px; }
+.a11y-painel::-webkit-scrollbar-thumb { background: #0B47B8; border-radius: 4px; }
+@media (min-width: 761px) { .a11y-painel { width: min(460px, calc(100vw - 32px)); } }
+
+/* Telas de até 400px com a letra ampliada: o CTA "Pedir acolhimento" desce para a segunda linha. */
+@media (max-width: 400px) {
+  html[data-a11y-letra] body#topo header .header-row { flex-wrap: wrap; }
+  html[data-a11y-letra] body#topo header .header-cta { order: 3; flex: 1 0 100%; margin-left: 0; }
+}
