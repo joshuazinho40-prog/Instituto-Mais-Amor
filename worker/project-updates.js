@@ -143,9 +143,29 @@ function updateHref(row){
  return '/acao-'+(slug||'relato')+'-'+row.id+'.html';
 }
 function updateSummary(row){
- const summary=(row.resumo.trim()||row.conteudo.trim()||row.titulo).replace(/\s+/g,' ');
+ const summary=(row.resumo.trim()||row.conteudo.trim()||row.titulo).replace(/\*\*/g,'').replace(/\s+/g,' ');
  return summary.length<=160?summary:summary.slice(0,157).replace(/\s+\S*$/,'')+'…';
 }
+// Corpo do relato/aula na página pública: parágrafos como os das páginas de
+// projeto, com três reforços de leitura — **negrito** simples (a mesma regra
+// das aulas do Educa), linha-título toda em CAIXA ALTA em negrito e abertura
+// em caixa alta terminada em "." ou ":" (ex.: "IMPORTANTE: AINDA NÃO É LEI.")
+// também em negrito. O escape vem sempre primeiro: HTML digitado no painel
+// nunca é interpretado; só estas regras geram <strong>.
+const updateInline = v => projectEscape(v).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>');
+function updateCapsLead(line){
+ const plain=line.trim();
+ if(plain.length>=3&&plain.length<=120&&/\p{L}/u.test(plain)&&!/\p{Ll}/u.test(plain))return 'full';
+ const lead=/^([\p{Lu}0-9][\p{Lu}0-9 .ºª:;()\/'’-]{10,118}[.:])\s+/u.exec(line);
+ if(lead&&(lead[1].match(/\p{Lu}{2,}/gu)||[]).length>=3)return lead[1].length;
+ return null;
+}
+const updateParagraphs = value => String(value||'').split(/\n\s*\n/).filter(v=>v.trim()).map(v=>'<p>'+v.split('\n').map(line=>{
+ const caps=updateCapsLead(line);
+ if(caps==='full')return '<strong>'+updateInline(line)+'</strong>';
+ if(caps)return '<strong>'+updateInline(line.slice(0,caps))+'</strong>'+updateInline(line.slice(caps));
+ return updateInline(line);
+}).join('<br>')+'</p>').join('');
 // Capa do card: primeira foto autorizada, depois a miniatura do vídeo da aula.
 function updateCover(row,preview){
  if(row.foto_capa&&(preview||row.fotos_autorizadas))return {src:row.foto_capa,alt:row.foto_capa_descricao||''};
@@ -330,7 +350,7 @@ async function publicUpdatesPage(req,env,url){
    +'</div></header>'
    +'<div class="section pst-body"><div class="wrap pst-body-wrap public-update-body pst-reading-card">'
    +(tipo==='aula'?updateVideoPlayer(row,photos):'')
-   +(row.conteudo?'<div class="pst-text">'+projectParagraphs(row.conteudo)+'</div>':'')
+   +(row.conteudo?'<div class="pst-text">'+updateParagraphs(row.conteudo)+'</div>':'')
    +(tipo==='aula'?updateMaterialsHtml(updateMaterialList(row.materiais)):'')
    +updateGallery(photos,row.titulo)
    +share
